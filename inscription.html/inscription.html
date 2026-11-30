@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inscription LoveWorld</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body {
+  font-family: Arial;
+  background: #fff5f7;
+  text-align: center;
+  padding: 20px;
+}
+.box {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  max-width: 400px;
+  margin: auto;
+}
+input {
+  width: 90%;
+  padding: 12px;
+  margin: 8px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+button {
+  background: #e91e63;
+  color: white;
+  border: 0;
+  padding: 13px 25px;
+  border-radius: 20px;
+  margin: 10px;
+}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h1>❤️ LoveWorld</h1>
+<p>L'amour n'a pas de frontières</p>
+
+<h2>Créer un compte</h2>
+
+<input id="name" placeholder="Ton nom">
+<input id="birth" type="date">
+<input id="city" placeholder="Ta ville">
+<input id="email" type="email" placeholder="Ton adresse e-mail">
+<input id="password" type="password" placeholder="Mot de passe">
+
+<button onclick="inscription()">S'inscrire</button>
+
+<hr>
+
+<h2>Déjà membre ?</h2>
+<input id="emailLogin" type="email" placeholder="Adresse e-mail">
+<input id="passwordLogin" type="password" placeholder="Mot de passe">
+
+<button onclick="connexion()">Se connecter</button>
+
+<p id="message"></p>
+</div>
+
+<script>
+const client = supabase.createClient(
+"https://eqlmdozkbzkbclxqpurg.supabase.co",
+"sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-"
+);
+
+async function inscription() {
+  const name = document.getElementById("name").value;
+  const birth = document.getElementById("birth").value;
+  const city = document.getElementById("city").value;
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  if (!name || !birth || !city || !email || !password) {
+    message.textContent = "Remplis tous les champs.";
+    return;
+  }
+
+  const age = (Date.now() - new Date(birth)) /
+    (365.25 * 24 * 60 * 60 * 1000);
+
+  if (age < 18) {
+    message.textContent = "LoveWorld est réservé aux adultes de 18 ans et plus.";
+    return;
+  }
+
+  const { error } = await client.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        full_name: name,
+        birth_date: birth,
+        city: city
+      }
+    }
+  });
+
+  message.textContent = error
+    ? error.message
+    : "Compte créé ! Vérifie tes e-mails pour confirmer ton inscription.";
+}
+
+async function connexion() {
+  const email = document.getElementById("emailLogin").value;
+  const password = document.getElementById("passwordLogin").value;
+
+  const { error } = await client.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  message.textContent = error
+    ? error.message
+    : "Connexion réussie ! ❤️";
+}
+</script>
+
+</body>
+</html>
