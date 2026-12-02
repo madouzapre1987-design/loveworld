@@ -51,7 +51,7 @@ msg.textContent=error?error.message:"Compte créé ! Vérifie tes e-mails pour c
 async function connexion(){
 const email=document.getElementById("emailLogin").value;
 const password=document.getElementById("passwordLogin").value;
-const {error}=await client.auth.signUp({email,password,options:{data:{full_name:name,birth_date:birth,city}}});
+const {error}=await client.auth.signUp
 document.getElementById("message").textContent=error?error.message:"Connexion réussie ! ❤️";
 }
 </script>
