@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon profil - LoveWorld</title>
+<style>
+body{font-family:Arial;background:#fff5f8;margin:0;color:#333}
+header{background:#e91e63;color:white;text-align:center;padding:20px}
+main{padding:18px}
+.profil{background:white;padding:20px;border-radius:15px;text-align:center;box-shadow:0 2px 8px #ddd}
+.photo{font-size:75px}
+input,textarea{width:90%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px}
+button{background:#e91e63;color:white;border:0;padding:13px 22px;border-radius:20px}
+a{color:#e91e63;text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+<h1>❤️ LoveWorld</h1>
+<p>L'amour n'a pas de frontières</p>
+</header>
+<main>
+<h2>👤 Mon profil</h2>
+<div class="profil">
+<div class="photo">👤</div>
+<h3>Bienvenue sur ton profil</h3>
+<p>Présente-toi aux autres membres.</p>
+
+<form onsubmit="event.preventDefault();alert('Ton profil de démonstration est prêt ❤️')">
+<input type="text" placeholder="Ton prénom" required>
+<input type="number" placeholder="Ton âge" min="18" required>
+<input type="text" placeholder="Ta ville" required>
+<textarea placeholder="Parle-nous de toi..." rows="4"></textarea>
+<button type="submit">Enregistrer mon profil</button>
+</form>
+</div>
+<p><a href="espace.html">🏠 Retour à mon espace</a></p>
+<p><a href="rencontres.html">💕 Rencontres</a></p>
+</main>
+</body>
+</html>
