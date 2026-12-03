@@ -4,39 +4,135 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mon profil - LoveWorld</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-body{font-family:Arial;background:#fff5f8;margin:0;color:#333}
-header{background:#e91e63;color:white;text-align:center;padding:20px}
-main{padding:18px}
-.profil{background:white;padding:20px;border-radius:15px;text-align:center;box-shadow:0 2px 8px #ddd}
-.photo{font-size:75px}
-input,textarea{width:90%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px}
-button{background:#e91e63;color:white;border:0;padding:13px 22px;border-radius:20px}
-a{color:#e91e63;text-decoration:none}
+body {
+  font-family: Arial;
+  background: #fff5f8;
+  color: #333;
+  margin: 0;
+}
+header {
+  background: #e91e63;
+  color: white;
+  text-align: center;
+  padding: 20px;
+}
+main {
+  padding: 18px;
+}
+.profil {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  text-align: center;
+}
+input, textarea, select {
+  width: 90%;
+  padding: 12px;
+  margin: 8px 0;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+button {
+  background: #e91e63;
+  color: white;
+  border: 0;
+  padding: 13px 22px;
+  border-radius: 20px;
+}
+a {
+  color: #e91e63;
+  text-decoration: none;
+}
+#message {
+  font-weight: bold;
+}
 </style>
 </head>
+
 <body>
+
 <header>
 <h1>❤️ LoveWorld</h1>
 <p>L'amour n'a pas de frontières</p>
 </header>
+
 <main>
 <h2>👤 Mon profil</h2>
-<div class="profil">
-<div class="photo">👤</div>
-<h3>Bienvenue sur ton profil</h3>
-<p>Présente-toi aux autres membres.</p>
 
-<form onsubmit="event.preventDefault();alert('Ton profil de démonstration est prêt ❤️')">
-<input type="text" placeholder="Ton prénom" required>
-<input type="number" placeholder="Ton âge" min="18" required>
-<input type="text" placeholder="Ta ville" required>
-<textarea placeholder="Parle-nous de toi..." rows="4"></textarea>
+<div class="profil">
+<h3>Présente-toi aux autres membres ❤️</h3>
+
+<form id="profilForm">
+
+<input id="ville" placeholder="Ta ville" required>
+
+<input id="pays" placeholder="Ton pays" required>
+
+<select id="genre" required>
+<option value="">Choisis ton genre</option>
+<option value="Homme">Homme</option>
+<option value="Femme">Femme</option>
+</select>
+
+<input id="photo" placeholder="Lien de ta photo (facultatif)">
+
+<textarea id="bio" placeholder="Parle-nous de toi..." rows="4"></textarea>
+
 <button type="submit">Enregistrer mon profil</button>
+
 </form>
+
+<p id="message"></p>
 </div>
+
 <p><a href="espace.html">🏠 Retour à mon espace</a></p>
 <p><a href="rencontres.html">💕 Rencontres</a></p>
+
 </main>
+
+<script>
+const client = supabase.createClient(
+"https://eqlmdozkbzkbclxqpurg.supabase.co",
+"sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-"
+);
+
+document.getElementById("profilForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("message");
+  message.textContent = "Enregistrement en cours...";
+
+  const { data: userData, error: userError } = await client.auth.getUser();
+
+  if (userError || !userData.user) {
+    message.textContent = "Connecte-toi avant d'enregistrer ton profil.";
+    return;
+  }
+
+  const profil = {
+    id: userData.user.id,
+    ville: document.getElementById("ville").value.trim(),
+    pays: document.getElementById("pays").value.trim(),
+    genre: document.getElementById("genre").value,
+    "photo de profil": document.getElementById("photo").value.trim() || null,
+    bio: document.getElementById("bio").value.trim()
+  };
+
+  const { error } = await client
+    .from("profils")
+    .upsert(profil, { onConflict: "id" });
+
+  if (error) {
+    message.textContent = "Erreur : " + error.message;
+  } else {
+    message.textContent = "Ton profil est enregistré ! ❤️";
+  }
+});
+</script>
+
 </body>
 </html>
