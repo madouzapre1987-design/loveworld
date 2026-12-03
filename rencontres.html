@@ -4,7 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rencontres - LoveWorld</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 body{font-family:Arial;background:#fff5f8;margin:0;color:#333}
 header{background:#e91e63;color:white;text-align:center;padding:20px}
@@ -13,9 +15,12 @@ h2{color:#e91e63}
 .profil{background:white;border-radius:15px;padding:15px;margin:15px 0;text-align:center;box-shadow:0 2px 8px #ddd}
 .photo{width:120px;height:120px;object-fit:cover;border-radius:50%}
 button{background:#e91e63;color:white;border:0;padding:12px 20px;border-radius:25px}
+button:disabled{background:#aaa}
+.message-like{font-size:14px;color:#555}
 a{color:#e91e63;text-decoration:none}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -36,57 +41,133 @@ const client = supabase.createClient(
 "sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-"
 );
 
-async function chargerProfils(){
-const liste = document.getElementById("liste");
+async function aimerProfil(profilId,bouton,message){
 
-const {data, error} = await client
-.from("profiles")
-.select("full_name,bio,gender,city,country,profile_photo")
-.order("created_at", {ascending:false});
+bouton.disabled=true;
+
+const {data,error:authError}=await client.auth.getUser();
+const utilisateur=data.user;
+
+if(authError || !utilisateur){
+message.textContent="Connecte-toi pour aimer ce profil.";
+bouton.disabled=false;
+return;
+}
+
+if(utilisateur.id===profilId){
+message.textContent="Tu ne peux pas aimer ton propre profil.";
+return;
+}
+
+const {data:deja,error:erreurLecture}=await client
+.from("likes")
+.select("id")
+.eq("user_id",utilisateur.id)
+.eq("liked_user_id",profilId)
+.maybeSingle();
+
+if(erreurLecture){
+message.textContent="Erreur : "+erreurLecture.message;
+bouton.disabled=false;
+return;
+}
+
+if(deja){
+bouton.textContent="❤️ Déjà aimé";
+message.textContent="Tu as déjà aimé ce profil.";
+return;
+}
+
+const {error}=await client.from("likes").insert({
+user_id:utilisateur.id,
+liked_user_id:profilId
+});
 
 if(error){
-liste.textContent = "Impossible de charger les profils : " + error.message;
+message.textContent="Erreur : "+error.message;
+bouton.disabled=false;
 return;
 }
 
-liste.innerHTML = "";
+bouton.textContent="❤️ Aimé";
+message.textContent="Ton J'aime a été envoyé !";
+}
 
-if(!data || data.length === 0){
-liste.textContent = "Aucun profil disponible pour le moment.";
+async function chargerProfils(){
+
+const liste=document.getElementById("liste");
+
+const {data:sessionData}=await client.auth.getUser();
+const utilisateur=sessionData.user;
+
+const {data,error}=await client
+.from("profiles")
+.select("id,full_name,bio,gender,city,country,profile_photo")
+.order("created_at",{ascending:false});
+
+if(error){
+liste.textContent="Impossible de charger les profils : "+error.message;
 return;
 }
 
-data.forEach(p => {
-const carte = document.createElement("div");
-carte.className = "profil";
+liste.innerHTML="";
+
+if(!data || data.length===0){
+liste.textContent="Aucun profil disponible pour le moment.";
+return;
+}
+
+data.forEach(p=>{
+
+const carte=document.createElement("div");
+carte.className="profil";
 
 if(p.profile_photo){
-const img = document.createElement("img");
-img.className = "photo";
-img.src = p.profile_photo;
-img.alt = "Photo de profil";
+const img=document.createElement("img");
+img.className="photo";
+img.src=p.profile_photo;
+img.alt="Photo de profil";
 carte.appendChild(img);
 }else{
-const emoji = document.createElement("div");
-emoji.textContent = p.gender === "Homme" ? "👨" : "👩";
-emoji.style.fontSize = "65px";
+const emoji=document.createElement("div");
+emoji.textContent=p.gender==="Homme"?"👨":"👩";
+emoji.style.fontSize="65px";
 carte.appendChild(emoji);
 }
 
-const nom = document.createElement("h3");
-nom.textContent = p.full_name || "Membre LoveWorld";
+const nom=document.createElement("h3");
+nom.textContent=p.full_name||"Membre LoveWorld";
 carte.appendChild(nom);
 
-const ville = document.createElement("p");
-ville.textContent = "📍 " + (p.city || "") + " " + (p.country || "");
+const ville=document.createElement("p");
+ville.textContent="📍 "+(p.city||"")+" "+(p.country||"");
 carte.appendChild(ville);
 
-const bio = document.createElement("p");
-bio.textContent = p.bio || "Ce membre n'a pas encore ajouté de présentation.";
+const bio=document.createElement("p");
+bio.textContent=p.bio||"Ce membre n'a pas encore ajouté de présentation.";
 carte.appendChild(bio);
 
-liste.appendChild(carte);
+const bouton=document.createElement("button");
+bouton.textContent="❤️ J'aime";
+
+const message=document.createElement("p");
+message.className="message-like";
+
+if(utilisateur && utilisateur.id===p.id){
+bouton.textContent="Ton profil";
+bouton.disabled=true;
+}else{
+bouton.addEventListener("click",()=>{
+aimerProfil(p.id,bouton,message);
 });
+}
+
+carte.appendChild(bouton);
+carte.appendChild(message);
+liste.appendChild(carte);
+
+});
+
 }
 
 chargerProfils();
