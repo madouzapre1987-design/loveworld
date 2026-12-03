@@ -58,7 +58,6 @@ a{color:#e91e63;text-decoration:none}
 
 <p><a href="espace.html">🏠 Retour à mon espace</a></p>
 <p><a href="rencontres.html">💕 Rencontres</a></p>
-
 </main>
 
 <script>
@@ -73,6 +72,7 @@ e.preventDefault();
 const message = document.getElementById("message");
 message.textContent = "Enregistrement en cours...";
 
+try {
 const { data, error: authError } = await client.auth.getUser();
 
 if (authError || !data.user) {
@@ -82,11 +82,11 @@ return;
 
 const profil = {
 id: data.user.id,
-nom_complet: document.getElementById("nom").value.trim(),
-ville: document.getElementById("ville").value.trim(),
-pays: document.getElementById("pays").value.trim(),
-genre: document.getElementById("genre").value,
-photo_de_profil: document.getElementById("photo").value.trim() || null,
+full_name: document.getElementById("nom").value.trim(),
+city: document.getElementById("ville").value.trim(),
+country: document.getElementById("pays").value.trim(),
+gender: document.getElementById("genre").value,
+profile_photo: document.getElementById("photo").value.trim() || null,
 bio: document.getElementById("bio").value.trim()
 };
 
@@ -98,6 +98,10 @@ if (error) {
 message.textContent = "Erreur : " + error.message;
 } else {
 message.textContent = "Ton profil est enregistré ! ❤️";
+}
+
+} catch (e) {
+message.textContent = "Une erreur est survenue : " + e.message;
 }
 });
 </script>
