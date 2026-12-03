@@ -2,21 +2,22 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rencontres - LoveWorld</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{font-family:Arial,sans-serif;background:#fff5f8;margin:0;color:#333}
-header{background:#e91e63;color:white;text-align:center;padding:22px}
-h1{margin:0}
+body{font-family:Arial;background:#fff5f8;margin:0;color:#333}
+header{background:#e91e63;color:white;text-align:center;padding:20px}
 main{padding:15px}
 h2{color:#e91e63}
 .profil{background:white;border-radius:15px;padding:15px;margin:15px 0;text-align:center;box-shadow:0 2px 8px #ddd}
-.photo{font-size:65px}
-button{background:#e91e63;color:white;border:0;padding:12px 20px;border-radius:25px;font-size:16px}
+.photo{width:120px;height:120px;object-fit:cover;border-radius:50%}
+button{background:#e91e63;color:white;border:0;padding:12px 20px;border-radius:25px}
 a{color:#e91e63;text-decoration:none}
 </style>
 </head>
 <body>
+
 <header>
 <h1>❤️ LoveWorld</h1>
 <p>L'amour n'a pas de frontières</p>
@@ -24,33 +25,72 @@ a{color:#e91e63;text-decoration:none}
 
 <main>
 <h2>💕 Faire des rencontres</h2>
-<p>Découvre des personnes qui recherchent une relation sérieuse et sincère.</p>
-
-<div class="profil">
-<div class="photo">👩🏽</div>
-<h3>Aïcha, 28 ans</h3>
-<p>📍 Abidjan</p>
-<p>Je recherche une belle histoire basée sur le respect et la confiance.</p>
-<button onclick="alert('Bientôt disponible ❤️')">❤️ J'aime</button>
-</div>
-
-<div class="profil">
-<div class="photo">👩🏻</div>
-<h3>Sarah, 26 ans</h3>
-<p>📍 Yamoussoukro</p>
-<p>Je souhaite rencontrer une personne sincère et attentionnée.</p>
-<button onclick="alert('Bientôt disponible ❤️')">❤️ J'aime</button>
-</div>
-
-<div class="profil">
-<div class="photo">👩🏿</div>
-<h3>Fatou, 30 ans</h3>
-<p>📍 Bouaké</p>
-<p>Je crois en l'amour, la fidélité et la complicité.</p>
-<button onclick="alert('Bientôt disponible ❤️')">❤️ J'aime</button>
-</div>
-
+<p>Découvre les personnes inscrites sur LoveWorld.</p>
+<div id="liste">Chargement des profils... ❤️</div>
 <p><a href="espace.html">🏠 Retour à mon espace</a></p>
 </main>
+
+<script>
+const client = supabase.createClient(
+"https://eqlmdozkbzkbclxqpurg.supabase.co",
+"sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-"
+);
+
+async function chargerProfils(){
+const liste = document.getElementById("liste");
+
+const {data, error} = await client
+.from("profiles")
+.select("full_name,bio,gender,city,country,profile_photo")
+.order("created_at", {ascending:false});
+
+if(error){
+liste.textContent = "Impossible de charger les profils : " + error.message;
+return;
+}
+
+liste.innerHTML = "";
+
+if(!data || data.length === 0){
+liste.textContent = "Aucun profil disponible pour le moment.";
+return;
+}
+
+data.forEach(p => {
+const carte = document.createElement("div");
+carte.className = "profil";
+
+if(p.profile_photo){
+const img = document.createElement("img");
+img.className = "photo";
+img.src = p.profile_photo;
+img.alt = "Photo de profil";
+carte.appendChild(img);
+}else{
+const emoji = document.createElement("div");
+emoji.textContent = p.gender === "Homme" ? "👨" : "👩";
+emoji.style.fontSize = "65px";
+carte.appendChild(emoji);
+}
+
+const nom = document.createElement("h3");
+nom.textContent = p.full_name || "Membre LoveWorld";
+carte.appendChild(nom);
+
+const ville = document.createElement("p");
+ville.textContent = "📍 " + (p.city || "") + " " + (p.country || "");
+carte.appendChild(ville);
+
+const bio = document.createElement("p");
+bio.textContent = p.bio || "Ce membre n'a pas encore ajouté de présentation.";
+carte.appendChild(bio);
+
+liste.appendChild(carte);
+});
+}
+
+chargerProfils();
+</script>
+
 </body>
 </html>
