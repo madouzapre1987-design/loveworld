@@ -7,49 +7,14 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-body {
-  font-family: Arial;
-  background: #fff5f8;
-  color: #333;
-  margin: 0;
-}
-header {
-  background: #e91e63;
-  color: white;
-  text-align: center;
-  padding: 20px;
-}
-main {
-  padding: 18px;
-}
-.profil {
-  background: white;
-  padding: 20px;
-  border-radius: 15px;
-  text-align: center;
-}
-input, textarea, select {
-  width: 90%;
-  padding: 12px;
-  margin: 8px 0;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  box-sizing: border-box;
-}
-button {
-  background: #e91e63;
-  color: white;
-  border: 0;
-  padding: 13px 22px;
-  border-radius: 20px;
-}
-a {
-  color: #e91e63;
-  text-decoration: none;
-}
-#message {
-  font-weight: bold;
-}
+body{font-family:Arial;background:#fff5f8;margin:0;color:#333}
+header{background:#e91e63;color:white;text-align:center;padding:20px}
+main{padding:18px}
+.profil{background:white;padding:20px;border-radius:15px;text-align:center}
+input,textarea,select{width:95%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+button{background:#e91e63;color:white;border:0;padding:13px 22px;border-radius:20px}
+a{color:#e91e63;text-decoration:none}
+#message{font-weight:bold}
 </style>
 </head>
 
@@ -67,6 +32,8 @@ a {
 <h3>Présente-toi aux autres membres ❤️</h3>
 
 <form id="profilForm">
+
+<input id="nom" placeholder="Ton nom complet" required>
 
 <input id="ville" placeholder="Ta ville" required>
 
@@ -101,36 +68,37 @@ const client = supabase.createClient(
 );
 
 document.getElementById("profilForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
+e.preventDefault();
 
-  const message = document.getElementById("message");
-  message.textContent = "Enregistrement en cours...";
+const message = document.getElementById("message");
+message.textContent = "Enregistrement en cours...";
 
-  const { data: userData, error: userError } = await client.auth.getUser();
+const { data, error: authError } = await client.auth.getUser();
 
-  if (userError || !userData.user) {
-    message.textContent = "Connecte-toi avant d'enregistrer ton profil.";
-    return;
-  }
+if (authError || !data.user) {
+message.textContent = "Connecte-toi avant d'enregistrer ton profil.";
+return;
+}
 
-  const profil = {
-    id: userData.user.id,
-    ville: document.getElementById("ville").value.trim(),
-    pays: document.getElementById("pays").value.trim(),
-    genre: document.getElementById("genre").value,
-    "photo de profil": document.getElementById("photo").value.trim() || null,
-    bio: document.getElementById("bio").value.trim()
-  };
+const profil = {
+id: data.user.id,
+nom_complet: document.getElementById("nom").value.trim(),
+ville: document.getElementById("ville").value.trim(),
+pays: document.getElementById("pays").value.trim(),
+genre: document.getElementById("genre").value,
+photo_de_profil: document.getElementById("photo").value.trim() || null,
+bio: document.getElementById("bio").value.trim()
+};
 
-  const { error } = await client
-    .from("profils")
-    .upsert(profil, { onConflict: "id" });
+const { error } = await client
+.from("profiles")
+.upsert(profil, { onConflict: "id" });
 
-  if (error) {
-    message.textContent = "Erreur : " + error.message;
-  } else {
-    message.textContent = "Ton profil est enregistré ! ❤️";
-  }
+if (error) {
+message.textContent = "Erreur : " + error.message;
+} else {
+message.textContent = "Ton profil est enregistré ! ❤️";
+}
 });
 </script>
 
