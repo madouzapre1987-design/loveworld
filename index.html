@@ -203,7 +203,19 @@ Enregistrer mon profil ❤️
 
 </section>
 
+<section id="rencontres" style="display:none; padding:20px; margin-bottom:90px;">
 
+  <h2>❤️ Nos rencontres</h2>
+
+  <p>Découvre les membres de LoveWorld.</p>
+
+  <div id="listeRencontres">
+
+    Chargement des profils...
+
+  </div>
+
+</section>
 <nav>
 
 <span onclick="ouvrirAccueil()">
@@ -248,7 +260,94 @@ const client = window.supabase.createClient(
 
 
 // OUVRIR ACCUEIL
+// OUVRIR RENCONTRES
 
+async function ouvrirRencontres() {
+
+  document.getElementById("accueil").style.display = "none";
+
+  document.getElementById("monProfil").style.display = "none";
+
+  document.getElementById("rencontres").style.display = "block";
+
+  await chargerRencontres();
+
+}
+
+
+// CHARGER LES AUTRES MEMBRES
+
+async function chargerRencontres() {
+
+  const liste = document.getElementById("listeRencontres");
+
+  liste.innerHTML = "❤️ Recherche des membres...";
+
+  const { data: utilisateur } = await client.auth.getUser();
+
+  if (!utilisateur.user) {
+
+    liste.innerHTML = "Connecte-toi pour découvrir les membres.";
+
+    return;
+
+  }
+
+  const { data: profils, error } = await client
+
+    .from("profiles")
+
+    .select("*")
+
+    .neq("id", utilisateur.user.id)
+
+    .order("created_at", { ascending: false });
+
+  if (error) {
+
+    liste.innerHTML = "Erreur : " + error.message;
+
+    return;
+
+  }
+
+  if (!profils || profils.length === 0) {
+
+    liste.innerHTML = "❤️ Aucun autre membre pour le moment. Reviens bientôt !";
+
+    return;
+
+  }
+
+  liste.innerHTML = "";
+
+  profils.forEach(profil => {
+
+    const carte = document.createElement("div");
+
+    carte.className = "card";
+
+    carte.innerHTML = `
+
+      <h3>❤️ ${profil.full_name || "Membre LoveWorld"}</h3>
+
+      <p>🌍 ${profil.ville || profil.city || ""}, ${profil.pays || profil.country || ""}</p>
+
+      <p>${profil.bio || "À découvrir..."}</p>
+
+      <button onclick="aimerProfil('${profil.id}')">
+
+        ❤️ J'aime
+
+      </button>
+
+    `;
+
+    liste.appendChild(carte);
+
+  });
+
+}
 function ouvrirAccueil() {
 
   document.getElementById("accueil").style.display = "block";
