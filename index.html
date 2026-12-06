@@ -79,8 +79,39 @@ Commencer.
 <span>❤️<br>Rencontres</span>
 <span>💬<br>Messages</span>
 <span>🎥<br>Vidéos</span>
-<span>👤<br>Profil</span>
+<span onclick="ouvrirProfil()">👤<br>Profil</span>
 </nav>
+<section id="monProfil" style="display:none;padding:20px;margin-bottom:80px;">
 
+<h2>❤️ Mon profil LoveWorld</h2>
+
+<input id="nomComplet" placeholder="Ton nom complet">
+
+<input id="dateNaissance" type="date">
+
+<input id="pays" placeholder="Ton pays">
+
+<input id="ville" placeholder="Ta ville">
+
+<select id="genre">
+<option value="">Choisir ton genre</option>
+<option value="Homme">Homme</option>
+<option value="Femme">Femme</option>
+</select>
+
+<textarea id="bio" placeholder="Présente-toi"></textarea>
+
+<button onclick="enregistrerProfil()">Enregistrer mon profil ❤️</button>
+
+<p id="messageProfil"></p>
+
+</section>
+
+<script>
+function ouvrirProfil() {
+  document.querySelector("main").style.display = "none";
+  document.getElementById("monProfil").style.display = "block";
+}
+</script>
 </body>
 </html>
