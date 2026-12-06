@@ -4,22 +4,41 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LoveWorld</title>
+
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: #fff5f7;
   color: #333;
 }
+
 header {
   background: #e91e63;
   color: white;
   text-align: center;
   padding: 25px;
 }
-h1 { margin: 0; font-size: 30px; }
-.subtitle { font-size: 14px; }
-main { padding: 20px; text-align: center; }
+
+h1 {
+  margin: 0;
+  font-size: 30px;
+}
+
+.subtitle {
+  font-size: 14px;
+}
+
+main {
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 80px;
+}
+
 .card {
   background: white;
   border-radius: 18px;
@@ -27,6 +46,7 @@ main { padding: 20px; text-align: center; }
   margin: 20px 0;
   box-shadow: 0 3px 12px #ddd;
 }
+
 button {
   background: #e91e63;
   color: white;
@@ -35,20 +55,59 @@ button {
   border-radius: 25px;
   font-size: 16px;
   margin: 8px;
+  cursor: pointer;
 }
+
+input, select, textarea {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin: 12px 0;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 16px;
+  background: white;
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+#monProfil {
+  display: none;
+  padding: 20px;
+  margin-bottom: 90px;
+  text-align: center;
+}
+
+#messageProfil {
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
 nav {
   position: fixed;
   bottom: 0;
+  left: 0;
   background: white;
   width: 100%;
   display: flex;
   justify-content: space-around;
-  padding: 15px 0;
+  padding: 12px 0;
   box-shadow: 0 -2px 8px #ddd;
+  z-index: 10;
 }
-nav span { font-size: 12px; }
+
+nav span {
+  font-size: 12px;
+  text-align: center;
+  cursor: pointer;
+}
 </style>
+
 </head>
+
 <body>
 
 <header>
@@ -56,62 +115,342 @@ nav span { font-size: 12px; }
 <p class="subtitle">L'amour n'a pas de frontières</p>
 </header>
 
-<main>
+<main id="accueil">
+
 <h2>Bienvenue sur LoveWorld !</h2>
-<p>Une application dédiée aux rencontres sérieuses et sincères.</p>
+
+<p>
+Une application dédiée aux rencontres sérieuses et sincères.
+</p>
 
 <div class="card">
+
 <h2>💕 Faites de belles rencontres</h2>
-<p>Découvrez des personnes qui recherchent le véritable amour.</p>
+
+<p>
+Découvrez des personnes qui recherchent le véritable amour.
+</p>
+
 <button onclick="window.location.href='inscription-page.html'">
-Commencer.
+Commencer
 </button>
+
 </div>
 
 <div class="card">
+
 <h2>❤️ Notre vision</h2>
-<p>L'amour, le respect, la confiance et la sincérité.</p>
+
+<p>
+L'amour, le respect, la confiance et la sincérité.
+</p>
+
 </div>
+
 </main>
 
-<nav>
-<span>🏠<br>Accueil</span>
-<span>❤️<br>Rencontres</span>
-<span>💬<br>Messages</span>
-<span>🎥<br>Vidéos</span>
-<span onclick="ouvrirProfil()">👤<br>Profil</span>
-</nav>
-<section id="monProfil" style="display:none;padding:20px;margin-bottom:80px;">
+
+<section id="monProfil">
 
 <h2>❤️ Mon profil LoveWorld</h2>
 
-<input id="nomComplet" placeholder="Ton nom complet">
+<input
+id="nomComplet"
+type="text"
+placeholder="Ton nom complet"
+>
 
-<input id="dateNaissance" type="date">
+<input
+id="dateNaissance"
+type="date"
+>
 
-<input id="pays" placeholder="Ton pays">
+<input
+id="pays"
+type="text"
+placeholder="Ton pays"
+>
 
-<input id="ville" placeholder="Ta ville">
+<input
+id="ville"
+type="text"
+placeholder="Ta ville"
+>
 
 <select id="genre">
+
 <option value="">Choisir ton genre</option>
+
 <option value="Homme">Homme</option>
+
 <option value="Femme">Femme</option>
+
 </select>
 
-<textarea id="bio" placeholder="Présente-toi"></textarea>
+<textarea
+id="bio"
+placeholder="Présente-toi"
+></textarea>
 
-<button onclick="enregistrerProfil()">Enregistrer mon profil ❤️</button>
+<button
+id="boutonProfil"
+onclick="enregistrerProfil()"
+>
+Enregistrer mon profil ❤️
+</button>
 
 <p id="messageProfil"></p>
 
 </section>
 
+
+<nav>
+
+<span onclick="ouvrirAccueil()">
+🏠<br>Accueil
+</span>
+
+<span onclick="ouvrirProfil()">
+❤️<br>Rencontres
+</span>
+
+<span>
+💬<br>Messages
+</span>
+
+<span>
+🎥<br>Vidéos
+</span>
+
+<span onclick="ouvrirProfil()">
+👤<br>Profil
+</span>
+
+</nav>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-function ouvrirProfil() {
-  document.querySelector("main").style.display = "none";
-  document.getElementById("monProfil").style.display = "block";
+
+// CONNEXION SUPABASE
+
+const SUPABASE_URL =
+"https://eqlmdozkbzkbclxqpurg.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+
+// OUVRIR ACCUEIL
+
+function ouvrirAccueil() {
+
+  document.getElementById("accueil").style.display = "block";
+
+  document.getElementById("monProfil").style.display = "none";
+
 }
+
+
+// OUVRIR PROFIL
+
+async function ouvrirProfil() {
+
+  document.getElementById("accueil").style.display = "none";
+
+  document.getElementById("monProfil").style.display = "block";
+
+  await chargerProfil();
+
+}
+
+
+// CHARGER LE PROFIL
+
+async function chargerProfil() {
+
+  const message = document.getElementById("messageProfil");
+
+  message.textContent = "Chargement du profil...";
+
+  const { data, error } = await client.auth.getUser();
+
+  if (error || !data.user) {
+
+    message.textContent =
+    "Connecte-toi pour accéder à ton profil.";
+
+    return;
+
+  }
+
+  const { data: profil, error: erreurProfil } = await client
+    .from("profiles")
+    .select("*")
+    .eq("id", data.user.id)
+    .maybeSingle();
+
+  if (erreurProfil) {
+
+    message.textContent =
+    "Erreur de chargement : " + erreurProfil.message;
+
+    return;
+
+  }
+
+  if (profil) {
+
+    document.getElementById("nomComplet").value =
+      profil.full_name || "";
+
+    document.getElementById("dateNaissance").value =
+      profil.date_naissance || "";
+
+    document.getElementById("pays").value =
+      profil.pays || profil.country || "";
+
+    document.getElementById("ville").value =
+      profil.ville || profil.city || "";
+
+    document.getElementById("genre").value =
+      profil.genre || profil.gender || "";
+
+    document.getElementById("bio").value =
+      profil.bio || "";
+
+  }
+
+  message.textContent = "";
+
+}
+
+
+// ENREGISTRER LE PROFIL
+
+async function enregistrerProfil() {
+
+  const bouton = document.getElementById("boutonProfil");
+
+  const message = document.getElementById("messageProfil");
+
+  const nom = document.getElementById("nomComplet").value.trim();
+
+  const date = document.getElementById("dateNaissance").value;
+
+  const pays = document.getElementById("pays").value.trim();
+
+  const ville = document.getElementById("ville").value.trim();
+
+  const genre = document.getElementById("genre").value;
+
+  const bio = document.getElementById("bio").value.trim();
+
+
+  if (!nom || !genre) {
+
+    message.textContent =
+    "Merci de renseigner ton nom et ton genre.";
+
+    return;
+
+  }
+
+
+  bouton.disabled = true;
+
+  bouton.textContent = "Enregistrement...";
+
+  message.textContent = "";
+
+
+  try {
+
+    const { data, error: erreurAuth } =
+      await client.auth.getUser();
+
+    if (erreurAuth || !data.user) {
+
+      throw new Error(
+        "Tu dois être connecté pour enregistrer ton profil."
+      );
+
+    }
+
+
+    const utilisateur = data.user;
+
+
+    const profil = {
+
+      id: utilisateur.id,
+
+      full_name: nom,
+
+      date_naissance: date || null,
+
+      pays: pays,
+
+      country: pays,
+
+      ville: ville,
+
+      city: ville,
+
+      genre: genre,
+
+      gender: genre,
+
+      bio: bio
+
+    };
+
+
+    const { error } = await client
+      .from("profiles")
+      .upsert(profil, {
+        onConflict: "id"
+      });
+
+
+    if (error) {
+
+      throw error;
+
+    }
+
+
+    message.textContent =
+      "❤️ Ton profil a été enregistré avec succès !";
+
+
+  }
+
+  catch (error) {
+
+    message.textContent =
+      "Erreur : " + error.message;
+
+  }
+
+  finally {
+
+    bouton.disabled = false;
+
+    bouton.textContent =
+      "Enregistrer mon profil ❤️";
+
+  }
+
+}
+
 </script>
+
 </body>
 </html>
