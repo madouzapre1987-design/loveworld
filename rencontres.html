@@ -102,7 +102,7 @@ const utilisateur=sessionData.user;
 
 const {data,error}=await client
 .from("profiles")
-.select("id,full_name,bio,gender,city,country,profile_photo")
+.select("id,full_name,bio,gender,city,country,profile_photo,date_naissance")
 .order("created_at",{ascending:false});
 
 if(error){
