@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes Matchs - LoveWorld</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+body{font-family:Arial;background:#fff5f8;margin:0;color:#333}
+header{background:#e91e63;color:white;text-align:center;padding:20px}
+main{padding:15px}
+.profil{background:white;border-radius:15px;padding:15px;margin:15px 0;text-align:center;box-shadow:0 2px 8px #ddd}
+.photo{width:110px;height:110px;border-radius:50%;object-fit:cover}
+button{background:#e91e63;color:white;border:0;padding:12px 20px;border-radius:25px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>💕 LoveWorld</h1>
+<p>Mes coups de cœur</p>
+</header>
+
+<main>
+<h2>❤️ Mes Matchs</h2>
+<div id="liste">Chargement de tes Matchs...</div>
+</main>
+
+<script>
+const client=supabase.createClient(
+"https://eqlmdozkbzkbclxqpurg.supabase.co",
+"sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-"
+);
+
+async function chargerMatchs(){
+
+const liste=document.getElementById("liste");
+
+const {data,error}=await client.auth.getUser();
+const utilisateur=data.user;
+
+if(error || !utilisateur){
+liste.textContent="Connecte-toi pour voir tes Matchs.";
+return;
+}
+
+const {data:matchs,error:erreur}=await client
+.from("matches")
+.select("id,user1_id,user2_id,created_at")
+.or("user1_id.eq."+utilisateur.id+",user2_id.eq."+utilisateur.id)
+.order("created_at",{ascending:false});
+
+if(erreur){
+liste.textContent="Erreur : "+erreur.message;
+return;
+}
+
+if(!matchs || matchs.length===0){
+liste.textContent="💕 Tu n'as pas encore de Match. Continue à faire de belles rencontres !";
+return;
+}
+
+liste.innerHTML="";
+
+for(const match of matchs){
+
+const autreId=match.user1_id===utilisateur.id
+?match.user2_id
+:match.user1_id;
+
+const {data:p,error:e}=await client
+.from("profiles")
+.select("full_name,city,country,profile_photo")
+.eq("id",autreId)
+.maybeSingle();
+
+if(e || !p) continue;
+
+const carte=document.createElement("div");
+carte.className="profil";
+
+if(p.profile_photo){
+const img=document.createElement("img");
+img.src=p.profile_photo;
+img.className="photo";
+carte.appendChild(img);
+}else{
+const emoji=document.createElement("div");
+emoji.textContent="❤️";
+emoji.style.fontSize="60px";
+carte.appendChild(emoji);
+}
+
+const nom=document.createElement("h3");
+nom.textContent=p.full_name||"Membre LoveWorld";
+
+const ville=document.createElement("p");
+ville.textContent="📍 "+(p.city||"")+" "+(p.country||"");
+
+const bouton=document.createElement("button");
+bouton.textContent="💬 Bientôt disponible";
+
+carte.append(nom,ville,bouton);
+liste.appendChild(carte);
+
+}
+
+}
+
+chargerMatchs();
+</script>
+
+</body>
+</html>
