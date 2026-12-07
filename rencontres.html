@@ -142,7 +142,26 @@ carte.appendChild(nom);
 const ville=document.createElement("p");
 ville.textContent="📍 "+(p.city||"")+" "+(p.country||"");
 carte.appendChild(ville);
+const age=document.createElement("p");
 
+if(p.date_naissance){
+const naissance=new Date(p.date_naissance);
+const aujourdHui=new Date();
+
+let ans=aujourdHui.getFullYear()-naissance.getFullYear();
+
+const mois=aujourdHui.getMonth()-naissance.getMonth();
+
+if(mois<0 || (mois===0 && aujourdHui.getDate()<naissance.getDate())){
+ans--;
+}
+
+age.textContent="🎂 "+ans+" ans";
+}else{
+age.textContent="🎂 Âge non renseigné";
+}
+
+carte.appendChild(age);
 const bio=document.createElement("p");
 bio.textContent=p.bio||"Ce membre n'a pas encore ajouté de présentation.";
 carte.appendChild(bio);
