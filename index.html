@@ -58,6 +58,10 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  opacity: 0.6;
+}
+
 input, select, textarea {
   display: block;
   width: 100%;
@@ -86,6 +90,28 @@ textarea {
   overflow-wrap: anywhere;
 }
 
+.photo-profil {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #e91e63;
+  margin: 15px auto;
+  display: block;
+  background: #ffe0eb;
+}
+
+.photo-rencontre {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #e91e63;
+  margin: 10px auto;
+  display: block;
+  background: #ffe0eb;
+}
+
 nav {
   position: fixed;
   bottom: 0;
@@ -105,7 +131,6 @@ nav span {
   cursor: pointer;
 }
 </style>
-
 </head>
 
 <body>
@@ -154,6 +179,25 @@ L'amour, le respect, la confiance et la sincérité.
 
 <h2>❤️ Mon profil LoveWorld</h2>
 
+<img
+id="apercuPhoto"
+class="photo-profil"
+alt="Ma photo de profil"
+style="display:none"
+>
+
+<p>📸 Ma photo de profil</p>
+
+<input
+id="photoProfil"
+type="file"
+accept="image/*"
+>
+
+<p style="font-size:13px;color:#777">
+Choisis une photo depuis ton téléphone (5 Mo maximum).
+</p>
+
 <input
 id="nomComplet"
 type="text"
@@ -180,9 +224,7 @@ placeholder="Ta ville"
 <select id="genre">
 
 <option value="">Choisir ton genre</option>
-
 <option value="Homme">Homme</option>
-
 <option value="Femme">Femme</option>
 
 </select>
@@ -203,19 +245,23 @@ Enregistrer mon profil ❤️
 
 </section>
 
-<section id="rencontres" style="display:none; padding:20px; margin-bottom:90px;">
 
-  <h2>❤️ Nos rencontres</h2>
+<section
+id="rencontres"
+style="display:none;padding:20px;margin-bottom:90px;"
+>
 
-  <p>Découvre les membres de LoveWorld.</p>
+<h2>❤️ Nos rencontres</h2>
 
-  <div id="listeRencontres">
+<p>Découvre les membres de LoveWorld.</p>
 
-    Chargement des profils...
-
-  </div>
+<div id="listeRencontres">
+Chargement des profils...
+</div>
 
 </section>
+
+
 <nav>
 
 <span onclick="ouvrirAccueil()">
@@ -225,9 +271,11 @@ Enregistrer mon profil ❤️
 <span onclick="ouvrirRencontres()">
 ❤️<br>Rencontres
 </span>
+
 <span onclick="window.location.href='matchs.html'">
 💕<br>Mes Matchs
 </span>
+
 <span>
 💬<br>Messages
 </span>
@@ -256,105 +304,245 @@ const SUPABASE_KEY =
 "sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
 
 const client = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
+SUPABASE_URL,
+SUPABASE_KEY
 );
 
 
+// PHOTO DE PROFIL
+
+let photoProfilUrl = "";
+
+
+// APERÇU DE LA PHOTO
+
+document.getElementById("photoProfil")
+.addEventListener("change", function(event) {
+
+const fichier = event.target.files[0];
+
+const apercu = document.getElementById("apercuPhoto");
+
+if (!fichier) return;
+
+if (!fichier.type.startsWith("image/")) {
+
+alert("Merci de choisir une image.");
+
+event.target.value = "";
+return;
+
+}
+
+if (fichier.size > 5 * 1024 * 1024) {
+
+alert("La photo ne doit pas dépasser 5 Mo.");
+
+event.target.value = "";
+return;
+
+}
+
+const lecteur = new FileReader();
+
+lecteur.onload = function(e) {
+
+apercu.src = e.target.result;
+
+apercu.style.display = "block";
+
+};
+
+lecteur.readAsDataURL(fichier);
+
+});
+
+
 // OUVRIR ACCUEIL
+
+function ouvrirAccueil() {
+
+document.getElementById("accueil").style.display = "block";
+
+document.getElementById("monProfil").style.display = "none";
+
+document.getElementById("rencontres").style.display = "none";
+
+}
+
+
 // OUVRIR RENCONTRES
 
 async function ouvrirRencontres() {
 
-  document.getElementById("accueil").style.display = "none";
+document.getElementById("accueil").style.display = "none";
 
-  document.getElementById("monProfil").style.display = "none";
+document.getElementById("monProfil").style.display = "none";
 
-  document.getElementById("rencontres").style.display = "block";
+document.getElementById("rencontres").style.display = "block";
 
-  await chargerRencontres();
+await chargerRencontres();
 
 }
 
 
-// CHARGER LES AUTRES MEMBRES
+// CHARGER LES RENCONTRES
 
 async function chargerRencontres() {
 
-  const liste = document.getElementById("listeRencontres");
+const liste = document.getElementById("listeRencontres");
 
-  liste.innerHTML = "❤️ Recherche des membres...";
+liste.innerHTML = "❤️ Recherche des membres...";
 
-  const { data: utilisateur } = await client.auth.getUser();
+const { data: utilisateur, error: erreurAuth } =
+await client.auth.getUser();
 
-  if (!utilisateur.user) {
+if (erreurAuth || !utilisateur.user) {
 
-    liste.innerHTML = "Connecte-toi pour découvrir les membres.";
+liste.textContent = "Connecte-toi pour découvrir les membres.";
 
-    return;
-
-  }
-
-  const { data: profils, error } = await client
-
-    .from("profiles")
-
-    .select("*")
-
-    .neq("id", utilisateur.user.id)
-
-    .order("created_at", { ascending: false });
-
-  if (error) {
-
-    liste.innerHTML = "Erreur : " + error.message;
-
-    return;
-
-  }
-
-  if (!profils || profils.length === 0) {
-
-    liste.innerHTML = "❤️ Aucun autre membre pour le moment. Reviens bientôt !";
-
-    return;
-
-  }
-
-  liste.innerHTML = "";
-
-  profils.forEach(profil => {
-
-    const carte = document.createElement("div");
-
-    carte.className = "card";
-
-    carte.innerHTML = `
-
-      <h3>❤️ ${profil.full_name || "Membre LoveWorld"}</h3>
-
-      <p>🌍 ${profil.ville || profil.city || ""}, ${profil.pays || profil.country || ""}</p>
-
-      <p>${profil.bio || "À découvrir..."}</p>
-
-      <button onclick="aimerProfil('${profil.id}')">
-
-        ❤️ J'aime
-
-      </button>
-
-    `;
-
-    liste.appendChild(carte);
-
-  });
+return;
 
 }
-function ouvrirAccueil() {
 
-  document.getElementById("accueil").style.display = "block";
+const { data: profils, error } = await client
 
-  document.getElementById("monProfil").style.display = "none";
+.from("profiles")
+
+.select("*")
+
+.neq("id", utilisateur.user.id)
+
+.order("created_at", { ascending: false });
+
+if (error) {
+
+liste.textContent = "Erreur : " + error.message;
+
+return;
+
+}
+
+if (!profils || profils.length === 0) {
+
+liste.textContent =
+"❤️ Aucun autre membre pour le moment. Reviens bientôt !";
+
+return;
+
+}
+
+liste.innerHTML = "";
+
+profils.forEach(profil => {
+
+const carte = document.createElement("div");
+
+carte.className = "card";
+
+const photo = document.createElement("img");
+
+photo.className = "photo-rencontre";
+
+photo.alt = "Photo du membre";
+
+photo.src = profil.profile_photo || profil.photo_url ||
+"";
+
+if (!photo.src || photo.src === window.location.href) {
+
+photo.src =
+"data:image/svg+xml," +
+encodeURIComponent(
+'<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#ffe0eb"/><text x="60" y="75" font-size="55" text-anchor="middle">❤️</text></svg>'
+);
+
+}
+
+const nom = document.createElement("h3");
+
+nom.textContent = "❤️ " +
+(profil.full_name || "Membre LoveWorld");
+
+const lieu = document.createElement("p");
+
+lieu.textContent = "🌍 " +
+(profil.ville || profil.city || "") +
+", " +
+(profil.pays || profil.country || "");
+
+const bio = document.createElement("p");
+
+bio.textContent = profil.bio || "À découvrir...";
+
+const bouton = document.createElement("button");
+
+bouton.textContent = "❤️ J'aime";
+
+bouton.addEventListener("click", function() {
+
+aimerProfil(profil.id);
+
+});
+
+carte.appendChild(photo);
+
+carte.appendChild(nom);
+
+carte.appendChild(lieu);
+
+carte.appendChild(bio);
+
+carte.appendChild(bouton);
+
+liste.appendChild(carte);
+
+});
+
+}
+
+
+// AIMER UN PROFIL
+
+async function aimerProfil(idProfil) {
+
+const { data, error } = await client.auth.getUser();
+
+if (error || !data.user) {
+
+alert("Connecte-toi pour aimer un profil.");
+
+return;
+
+}
+
+const { error: erreurLike } = await client
+.from("likes")
+.insert({
+
+user_id: data.user.id,
+
+liked_user_id: idProfil
+
+});
+
+if (erreurLike) {
+
+if (erreurLike.code === "23505") {
+
+alert("Tu as déjà aimé ce profil ❤️");
+
+} else {
+
+alert("Erreur : " + erreurLike.message);
+
+}
+
+return;
+
+}
+
+alert("❤️ Ton J'aime a été envoyé !");
 
 }
 
@@ -363,72 +551,95 @@ function ouvrirAccueil() {
 
 async function ouvrirProfil() {
 
-  document.getElementById("accueil").style.display = "none";
+document.getElementById("accueil").style.display = "none";
 
-  document.getElementById("monProfil").style.display = "block";
+document.getElementById("rencontres").style.display = "none";
 
-  await chargerProfil();
+document.getElementById("monProfil").style.display = "block";
+
+await chargerProfil();
 
 }
 
 
-// CHARGER LE PROFIL
+// CHARGER MON PROFIL
 
 async function chargerProfil() {
 
-  const message = document.getElementById("messageProfil");
+const message = document.getElementById("messageProfil");
 
-  message.textContent = "Chargement du profil...";
+message.textContent = "Chargement du profil...";
 
-  const { data, error } = await client.auth.getUser();
+const { data, error } = await client.auth.getUser();
 
-  if (error || !data.user) {
+if (error || !data.user) {
 
-    message.textContent =
-    "Connecte-toi pour accéder à ton profil.";
+message.textContent =
+"Connecte-toi pour accéder à ton profil.";
 
-    return;
+return;
 
-  }
+}
 
-  const { data: profil, error: erreurProfil } = await client
-    .from("profiles")
-    .select("*")
-    .eq("id", data.user.id)
-    .maybeSingle();
+const { data: profil, error: erreurProfil } = await client
 
-  if (erreurProfil) {
+.from("profiles")
 
-    message.textContent =
-    "Erreur de chargement : " + erreurProfil.message;
+.select("*")
 
-    return;
+.eq("id", data.user.id)
 
-  }
+.maybeSingle();
 
-  if (profil) {
+if (erreurProfil) {
 
-    document.getElementById("nomComplet").value =
-      profil.full_name || "";
+message.textContent =
+"Erreur de chargement : " + erreurProfil.message;
 
-    document.getElementById("dateNaissance").value =
-      profil.date_naissance || "";
+return;
 
-    document.getElementById("pays").value =
-      profil.pays || profil.country || "";
+}
 
-    document.getElementById("ville").value =
-      profil.ville || profil.city || "";
+if (profil) {
 
-    document.getElementById("genre").value =
-      profil.genre || profil.gender || "";
+document.getElementById("nomComplet").value =
+profil.full_name || "";
 
-    document.getElementById("bio").value =
-      profil.bio || "";
+document.getElementById("dateNaissance").value =
+profil.date_naissance || "";
 
-  }
+document.getElementById("pays").value =
+profil.pays || profil.country || "";
 
-  message.textContent = "";
+document.getElementById("ville").value =
+profil.ville || profil.city || "";
+
+document.getElementById("genre").value =
+profil.genre || profil.gender || "";
+
+document.getElementById("bio").value =
+profil.bio || "";
+
+photoProfilUrl =
+profil.profile_photo || profil.photo_url || "";
+
+const apercu = document.getElementById("apercuPhoto");
+
+if (photoProfilUrl) {
+
+apercu.src = photoProfilUrl;
+
+apercu.style.display = "block";
+
+} else {
+
+apercu.style.display = "none";
+
+}
+
+}
+
+message.textContent = "";
 
 }
 
@@ -437,117 +648,173 @@ async function chargerProfil() {
 
 async function enregistrerProfil() {
 
-  const bouton = document.getElementById("boutonProfil");
+const bouton = document.getElementById("boutonProfil");
 
-  const message = document.getElementById("messageProfil");
+const message = document.getElementById("messageProfil");
 
-  const nom = document.getElementById("nomComplet").value.trim();
+const nom = document.getElementById("nomComplet").value.trim();
 
-  const date = document.getElementById("dateNaissance").value;
+const date = document.getElementById("dateNaissance").value;
 
-  const pays = document.getElementById("pays").value.trim();
+const pays = document.getElementById("pays").value.trim();
 
-  const ville = document.getElementById("ville").value.trim();
+const ville = document.getElementById("ville").value.trim();
 
-  const genre = document.getElementById("genre").value;
+const genre = document.getElementById("genre").value;
 
-  const bio = document.getElementById("bio").value.trim();
+const bio = document.getElementById("bio").value.trim();
 
-
-  if (!nom || !genre) {
-
-    message.textContent =
-    "Merci de renseigner ton nom et ton genre.";
-
-    return;
-
-  }
+const fichier = document.getElementById("photoProfil").files[0];
 
 
-  bouton.disabled = true;
+if (!nom || !genre) {
 
-  bouton.textContent = "Enregistrement...";
+message.textContent =
+"Merci de renseigner ton nom et ton genre.";
 
-  message.textContent = "";
+return;
 
+}
 
-  try {
+if (fichier && fichier.size > 5 * 1024 * 1024) {
 
-    const { data, error: erreurAuth } =
-      await client.auth.getUser();
+message.textContent =
+"La photo ne doit pas dépasser 5 Mo.";
 
-    if (erreurAuth || !data.user) {
+return;
 
-      throw new Error(
-        "Tu dois être connecté pour enregistrer ton profil."
-      );
+}
 
-    }
+bouton.disabled = true;
 
+bouton.textContent = "Enregistrement...";
 
-    const utilisateur = data.user;
+message.textContent = "";
 
+try {
 
-    const profil = {
+const { data, error: erreurAuth } =
+await client.auth.getUser();
 
-      id: utilisateur.id,
+if (erreurAuth || !data.user) {
 
-      full_name: nom,
+throw new Error(
+"Tu dois être connecté pour enregistrer ton profil."
+);
 
-      date_naissance: date || null,
+}
 
-      pays: pays,
-
-      country: pays,
-
-      ville: ville,
-
-      city: ville,
-
-      genre: genre,
-
-      gender: genre,
-
-      bio: bio
-
-    };
+const utilisateur = data.user;
 
 
-    const { error } = await client
-      .from("profiles")
-      .upsert(profil, {
-        onConflict: "id"
-      });
+// ENREGISTRER LA PHOTO DANS SUPABASE
+
+if (fichier) {
+
+message.textContent = "📸 Envoi de ta photo...";
+
+const nomFichier =
+utilisateur.id + "/" + Date.now() + "-" +
+fichier.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+const { error: erreurUpload } = await client.storage
+
+.from("profile-photos")
+
+.upload(nomFichier, fichier, {
+
+cacheControl: "3600",
+
+upsert: false
+
+});
+
+if (erreurUpload) {
+
+throw erreurUpload;
+
+}
+
+const { data: urlPhoto } = client.storage
+
+.from("profile-photos")
+
+.getPublicUrl(nomFichier);
+
+photoProfilUrl = urlPhoto.publicUrl;
+
+}
 
 
-    if (error) {
+// ENREGISTRER LES INFORMATIONS
 
-      throw error;
+const profil = {
 
-    }
+id: utilisateur.id,
+
+full_name: nom,
+
+date_naissance: date || null,
+
+pays: pays,
+
+country: pays,
+
+ville: ville,
+
+city: ville,
+
+genre: genre,
+
+gender: genre,
+
+bio: bio,
+
+profile_photo: photoProfilUrl,
+
+photo_url: photoProfilUrl
+
+};
 
 
-    message.textContent =
-      "❤️ Ton profil a été enregistré avec succès !";
+message.textContent = "Enregistrement du profil...";
 
+const { error } = await client
 
-  }
+.from("profiles")
 
-  catch (error) {
+.upsert(profil, {
 
-    message.textContent =
-      "Erreur : " + error.message;
+onConflict: "id"
 
-  }
+});
 
-  finally {
+if (error) {
 
-    bouton.disabled = false;
+throw error;
 
-    bouton.textContent =
-      "Enregistrer mon profil ❤️";
+}
 
-  }
+message.textContent =
+"❤️ Ton profil et ta photo ont été enregistrés avec succès !";
+
+}
+
+catch (error) {
+
+message.textContent =
+"Erreur : " + error.message;
+
+}
+
+finally {
+
+bouton.disabled = false;
+
+bouton.textContent =
+"Enregistrer mon profil ❤️";
+
+}
 
 }
 
