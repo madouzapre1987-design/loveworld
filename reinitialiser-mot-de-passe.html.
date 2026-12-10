@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Réinitialiser mon mot de passe - LoveWorld</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #fff5f7;
+  margin: 0;
+  padding: 20px;
+  color: #333;
+}
+header {
+  background: #e91e63;
+  color: white;
+  padding: 20px;
+  text-align: center;
+  border-radius: 15px;
+}
+.card {
+  background: white;
+  padding: 25px;
+  margin-top: 25px;
+  border-radius: 18px;
+  box-shadow: 0 3px 12px #ddd;
+  text-align: center;
+}
+input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  margin: 15px 0;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 16px;
+}
+button {
+  background: #e91e63;
+  color: white;
+  border: none;
+  padding: 14px 25px;
+  border-radius: 25px;
+  font-size: 16px;
+  cursor: pointer;
+}
+#message {
+  overflow-wrap: anywhere;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>❤️ LoveWorld</h1>
+<p>L'amour n'a pas de frontières</p>
+</header>
+
+<div class="card">
+<h2>🔐 Nouveau mot de passe</h2>
+
+<p>Choisis ton nouveau mot de passe.</p>
+
+<form id="formulaire">
+
+<input
+id="nouveauMotDePasse"
+type="password"
+placeholder="Nouveau mot de passe"
+required
+minlength="8"
+>
+
+<input
+id="confirmation"
+type="password"
+placeholder="Confirmer le mot de passe"
+required
+minlength="8"
+>
+
+<button id="bouton" type="submit">
+Enregistrer mon mot de passe ❤️
+</button>
+
+</form>
+
+<p id="message"></p>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+const SUPABASE_URL =
+"https://eqlmdozkbzkbclxqpurg.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
+
+const client = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+const formulaire = document.getElementById("formulaire");
+const message = document.getElementById("message");
+const bouton = document.getElementById("bouton");
+
+formulaire.addEventListener("submit", async function(event) {
+
+event.preventDefault();
+
+const motDePasse =
+document.getElementById("nouveauMotDePasse").value;
+
+const confirmation =
+document.getElementById("confirmation").value;
+
+if (motDePasse.length < 8) {
+message.textContent =
+"Le mot de passe doit contenir au moins 8 caractères.";
+return;
+}
+
+if (motDePasse !== confirmation) {
+message.textContent =
+"Les deux mots de passe ne correspondent pas.";
+return;
+}
+
+bouton.disabled = true;
+bouton.textContent = "Enregistrement...";
+message.textContent = "";
+
+try {
+
+const { data: sessionData, error: sessionError } =
+await client.auth.getSession();
+
+if (sessionError) throw sessionError;
+
+if (!sessionData.session) {
+throw new Error(
+"Le lien de récupération est invalide ou expiré. Demande un nouveau lien."
+);
+}
+
+const { error } = await client.auth.updateUser({
+password: motDePasse
+});
+
+if (error) throw error;
+
+message.textContent =
+"❤️ Mot de passe modifié avec succès ! Tu peux maintenant te connecter.";
+
+formulaire.reset();
+
+} catch (error) {
+
+message.textContent =
+"Erreur : " + error.message;
+
+} finally {
+
+bouton.disabled = false;
+bouton.textContent =
+"Enregistrer mon mot de passe ❤️";
+
+}
+
+});
+
+</script>
+
+</body>
+</html>
