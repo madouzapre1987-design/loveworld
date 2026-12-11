@@ -50,7 +50,9 @@ button {
 <script>
 
 const SUPABASE_URL = "https://eqlmdozkbzkbclxqpurg.supabase.co";
-const SUPABASE_KEY = "COLLE_TA_CLE_PUBLIQUE_ICI";
+
+sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-
+
 const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 async function changerMotDePasse() {
