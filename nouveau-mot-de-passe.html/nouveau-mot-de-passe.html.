@@ -49,7 +49,7 @@ button {
 
 <script>
 const SUPABASE_URL = "https://eqlmdozkbzkbclxqpurg.supabase.co";
-const SUPABASE_KEY = "REMPLACE_PAR_TA_CLE_ANON_SUPABASE";
+sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-
 
 const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
