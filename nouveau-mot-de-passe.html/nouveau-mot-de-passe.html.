@@ -35,6 +35,7 @@ button {
 </style>
 </head>
 <body>
+
 <div class="container">
 <h1>❤️ LoveWorld</h1>
 <h2>Nouveau mot de passe</h2>
@@ -48,7 +49,6 @@ button {
 </div>
 
 <script>
-
 const SUPABASE_URL = "https://eqlmdozkbzkbclxqpurg.supabase.co";
 
 sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-
@@ -81,5 +81,6 @@ async function changerMotDePasse() {
   }
 }
 </script>
+
 </body>
 </html>
