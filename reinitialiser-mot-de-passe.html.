@@ -7,7 +7,7 @@
 
 <style>
 body {
-  font-family: Arial, sans-serif;
+  font-family: Arial, sans-serif; 
   background: #fff5f7;
   margin: 0;
   padding: 20px;
