@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -14,7 +15,6 @@ body {
   text-align: center;
   padding: 30px 15px;
 }
-
 .container {
   background: white;
   max-width: 400px;
@@ -22,7 +22,6 @@ body {
   padding: 25px;
   border-radius: 15px;
 }
-
 input, button {
   width: 100%;
   padding: 13px;
@@ -30,13 +29,11 @@ input, button {
   box-sizing: border-box;
   border-radius: 8px;
 }
-
 button {
   background: #e91e63;
   color: white;
   border: none;
   font-size: 16px;
-  cursor: pointer;
 }
 </style>
 </head>
@@ -75,19 +72,32 @@ const client = supabase.createClient(
   SUPABASE_KEY
 );
 
+const message = document.getElementById("message");
+
+async function verifierSession() {
+  const { data, error } = await client.auth.getSession();
+
+  if (error || !data.session) {
+    message.textContent =
+      "Lien invalide ou expiré. Demande un nouveau lien de réinitialisation.";
+  } else {
+    message.textContent =
+      "❤️ Tu peux maintenant choisir ton nouveau mot de passe.";
+  }
+}
+
 async function changerMotDePasse() {
 
   const password = document.getElementById("password").value;
   const confirm = document.getElementById("confirm").value;
-  const message = document.getElementById("message");
 
   if (password.length < 6) {
-    message.textContent = "Le mot de passe doit contenir au moins 6 caractères.";
+    message.textContent = "Minimum 6 caractères.";
     return;
   }
 
   if (password !== confirm) {
-    message.textContent = "Les deux mots de passe ne correspondent pas.";
+    message.textContent = "Les mots de passe ne correspondent pas.";
     return;
   }
 
@@ -100,9 +110,12 @@ async function changerMotDePasse() {
   if (error) {
     message.textContent = "Erreur : " + error.message;
   } else {
-    message.textContent = "❤️ Mot de passe modifié avec succès !";
+    message.textContent =
+      "❤️ Mot de passe modifié avec succès !";
   }
 }
+
+verifierSession();
 
 </script>
 
