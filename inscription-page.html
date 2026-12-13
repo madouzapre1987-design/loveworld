@@ -1,175 +1,91 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inscription LoveWorld</title>
-
+<title>Inscription et connexion - LoveWorld</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-body {
-  font-family: Arial;
-  background: #fff5f7;
-  text-align: center;
-  padding: 20px;
-}
-.box {
-  background: white;
-  padding: 20px;
-  border-radius: 15px;
-  max-width: 400px;
-  margin: auto;
-}
-input {
-  width: 90%;
-  padding: 12px;
-  margin: 8px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  box-sizing: border-box;
-}
-button {
-  background: #e91e63;
-  color: white;
-  border: 0;
-  padding: 13px 25px;
-  border-radius: 20px;
-  margin: 10px;
-}
-#message {
-  color: #e91e63;
-  font-weight: bold;
-}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#fff5f7;text-align:center;padding:20px;margin:0;color:#333}
+.box{background:#fff;padding:20px;border-radius:15px;max-width:420px;margin:20px auto;box-shadow:0 3px 12px #ddd}
+input{display:block;width:100%;padding:13px;margin:10px 0;border:1px solid #ddd;border-radius:8px;font-size:16px}
+button{background:#e91e63;color:#fff;border:0;padding:13px 22px;border-radius:22px;margin:8px;font-size:16px;cursor:pointer}
+button:disabled{opacity:.6}
+#message{color:#c2185b;font-weight:bold;overflow-wrap:anywhere;line-height:1.5}
+a{color:#c2185b}
+hr{border:0;border-top:1px solid #eee;margin:22px 0}
 </style>
 </head>
-
 <body>
-
 <div class="box">
-
 <h1>❤️ LoveWorld</h1>
 <p>L'amour n'a pas de frontières</p>
-
 <h2>Créer un compte</h2>
-
-<input id="name" placeholder="Ton nom">
+<input id="name" placeholder="Ton nom" autocomplete="name">
 <input id="birth" type="date">
-<input id="city" placeholder="Ta ville">
-<input id="email" type="email" placeholder="Ton adresse e-mail">
-<input id="password" type="password" placeholder="Mot de passe">
-
-<button onclick="inscription()">S'inscrire</button>
-
+<input id="city" placeholder="Ta ville" autocomplete="address-level2">
+<input id="email" type="email" placeholder="Ton adresse e-mail" autocomplete="email">
+<input id="password" type="password" placeholder="Mot de passe" autocomplete="new-password">
+<button id="signupButton" onclick="inscription()">S'inscrire</button>
 <hr>
-
 <h2>Déjà membre ?</h2>
-
-<input id="emailLogin" type="email" placeholder="Adresse e-mail">
-<input id="passwordLogin" type="password" placeholder="Mot de passe">
-
-<button onclick="connexion()">Se connecter</button>
-
-<p id="message"></p>
-
+<input id="emailLogin" type="email" placeholder="Adresse e-mail" autocomplete="username">
+<input id="passwordLogin" type="password" placeholder="Mot de passe" autocomplete="current-password">
+<button id="loginButton" onclick="connexion()">Se connecter</button>
+<p><button id="forgotButton" onclick="motDePasseOublie()">Mot de passe oublié ?</button></p>
+<p id="message" role="status" aria-live="polite"></p>
 </div>
-
 <script>
-
-const client = supabase.createClient(
-"https://eqlmdozkbzkbclxqpurg.supabase.co",
-"sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-"
-);
-
-async function inscription() {
-
-const name = document.getElementById("name").value.trim();
-const birth = document.getElementById("birth").value;
-const city = document.getElementById("city").value.trim();
-const email = document.getElementById("email").value.trim();
-const password = document.getElementById("password").value;
-const msg = document.getElementById("message");
-
-if (!name || !birth || !city || !email || !password) {
-msg.textContent = "Remplis tous les champs.";
-return;
-}
-
-const age = (Date.now() - new Date(birth)) / (365.25 * 24 * 60 * 60 * 1000);
-
-if (age < 18) {
-msg.textContent = "LoveWorld est réservé aux adultes de 18 ans et plus.";
-return;
-}
-
-if (password.length < 6) {
-msg.textContent = "Le mot de passe doit contenir au moins 6 caractères.";
-return;
-}
-
-msg.textContent = "Inscription en cours...";
-
-try {
-
-const { error } = await client.auth.signUp({
-email: email,
-password: password,
-options: {
-data: {
-full_name: name,
-birth_date: birth,
-city: city
-}
-}
+const SUPABASE_URL = "https://eqlmdozkbzkbclxqpurg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { flowType: "implicit", detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
 });
+const message = document.getElementById("message");
 
-if (error) {
-msg.textContent = error.message;
-} else {
-msg.textContent = "Compte créé ! Vérifie tes e-mails pour confirmer ton inscription.";
+async function inscription(){
+ const name=document.getElementById("name").value.trim();
+ const birth=document.getElementById("birth").value;
+ const city=document.getElementById("city").value.trim();
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!name||!birth||!city||!email||!password){message.textContent="Remplis tous les champs.";return;}
+ const age=(Date.now()-new Date(birth))/(365.25*24*60*60*1000);
+ if(age<18){message.textContent="LoveWorld est réservé aux adultes de 18 ans et plus.";return;}
+ if(password.length<8){message.textContent="Le mot de passe doit contenir au moins 8 caractères.";return;}
+ const button=document.getElementById("signupButton");button.disabled=true;message.textContent="Inscription en cours...";
+ try{
+  const {error}=await client.auth.signUp({email,password,options:{data:{full_name:name,birth_date:birth,city}}});
+  message.textContent=error?"Erreur : "+error.message:"Compte créé ! Vérifie tes e-mails pour confirmer ton inscription.";
+ }catch(e){message.textContent="Une erreur est survenue : "+e.message;}
+ finally{button.disabled=false;}
 }
 
-} catch (e) {
-msg.textContent = "Une erreur est survenue. Réessaie.";
+async function connexion(){
+ const email=document.getElementById("emailLogin").value.trim();
+ const password=document.getElementById("passwordLogin").value;
+ if(!email||!password){message.textContent="Entre ton e-mail et ton mot de passe.";return;}
+ const button=document.getElementById("loginButton");button.disabled=true;message.textContent="Connexion en cours...";
+ try{
+  const {error}=await client.auth.signInWithPassword({email,password});
+  if(error){message.textContent="Connexion impossible : "+error.message;}
+  else{message.textContent="Connexion réussie ! ❤️ Ouverture de LoveWorld...";setTimeout(()=>{window.location.href="https://madouzapre1987-design.github.io/loveworld/";},900);}
+ }catch(e){message.textContent="Une erreur est survenue : "+e.message;}
+ finally{button.disabled=false;}
 }
 
+async function motDePasseOublie(){
+ const email=document.getElementById("emailLogin").value.trim()||document.getElementById("email").value.trim();
+ if(!email){message.textContent="Entre d'abord l'adresse e-mail du compte Aicha dans le champ Adresse e-mail.";return;}
+ const button=document.getElementById("forgotButton");button.disabled=true;message.textContent="Envoi du lien de réinitialisation...";
+ try{
+  const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:"https://madouzapre1987-design.github.io/loveworld/"});
+  if(error){message.textContent="Erreur : "+error.message;}
+  else{message.textContent="Si cette adresse correspond à un compte, un e-mail de réinitialisation vient d'être envoyé. Ouvre le message et appuie sur le lien. Ne partage pas ce lien avec qui que ce soit.";}
+ }catch(e){message.textContent="Une erreur est survenue : "+e.message;}
+ finally{button.disabled=false;}
 }
-
-async function connexion() {
-
-const email = document.getElementById("emailLogin").value.trim();
-const password = document.getElementById("passwordLogin").value;
-const msg = document.getElementById("message");
-
-if (!email || !password) {
-msg.textContent = "Entre ton e-mail et ton mot de passe.";
-return;
-}
-
-msg.textContent = "Connexion en cours...";
-
-try {
-
-const { error } = await client.auth.signInWithPassword({
-email: email,
-password: password
-});
-
-if (error) {
-msg.textContent = error.message;
-} else {
-msg.textContent = "Connexion réussie ! ❤️";
-}
-
-} catch (e) {
-msg.textContent = "Une erreur est survenue.";
-}
-
-}
-
 </script>
-
 </body>
 </html>
- 
