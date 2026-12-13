@@ -4,863 +4,228 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LoveWorld</title>
-
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #fff5f7;
-  color: #333;
-}
-
-header {
-  background: #e91e63;
-  color: white;
-  text-align: center;
-  padding: 25px;
-}
-
-h1 {
-  margin: 0;
-  font-size: 30px;
-}
-
-.subtitle {
-  font-size: 14px;
-}
-
-main {
-  padding: 20px;
-  text-align: center;
-  margin-bottom: 80px;
-}
-
-.card {
-  background: white;
-  border-radius: 18px;
-  padding: 25px;
-  margin: 20px 0;
-  box-shadow: 0 3px 12px #ddd;
-}
-
-button {
-  background: #e91e63;
-  color: white;
-  border: none;
-  padding: 13px 25px;
-  border-radius: 25px;
-  font-size: 16px;
-  margin: 8px;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: 0.6;
-}
-
-input, select, textarea {
-  display: block;
-  width: 100%;
-  padding: 14px;
-  margin: 12px 0;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  font-size: 16px;
-  background: white;
-}
-
-textarea {
-  min-height: 110px;
-  resize: vertical;
-}
-
-#monProfil {
-  display: none;
-  padding: 20px;
-  margin-bottom: 90px;
-  text-align: center;
-}
-
-#messageProfil {
-  font-weight: bold;
-  overflow-wrap: anywhere;
-}
-
-.photo-profil {
-  width: 150px;
-  height: 150px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 4px solid #e91e63;
-  margin: 15px auto;
-  display: block;
-  background: #ffe0eb;
-}
-
-.photo-rencontre {
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 3px solid #e91e63;
-  margin: 10px auto;
-  display: block;
-  background: #ffe0eb;
-}
-
-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  background: white;
-  width: 100%;
-  display: flex;
-  justify-content: space-around;
-  padding: 12px 0;
-  box-shadow: 0 -2px 8px #ddd;
-  z-index: 10;
-}
-
-nav span {
-  font-size: 12px;
-  text-align: center;
-  cursor: pointer;
-}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#fff5f7;color:#333}header{background:#e91e63;color:white;text-align:center;padding:25px}h1{margin:0;font-size:30px}.subtitle{font-size:14px}main{padding:20px;text-align:center;margin-bottom:80px}.card{background:white;border-radius:18px;padding:25px;margin:20px 0;box-shadow:0 3px 12px #ddd}button{background:#e91e63;color:white;border:0;padding:13px 25px;border-radius:25px;font-size:16px;margin:8px;cursor:pointer}button:disabled{opacity:.6}input,select,textarea{display:block;width:100%;padding:14px;margin:12px 0;border:1px solid #ddd;border-radius:10px;font-size:16px;background:white}textarea{min-height:110px;resize:vertical}#monProfil,#rencontres,#reinitialiserMotDePasse{display:none;padding:20px;margin-bottom:90px;text-align:center}#messageProfil,#messageNouveauMotDePasse{font-weight:bold;overflow-wrap:anywhere}.photo-profil{width:150px;height:150px;border-radius:50%;object-fit:cover;border:4px solid #e91e63;margin:15px auto;display:block;background:#ffe0eb}.photo-rencontre{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #e91e63;margin:10px auto;display:block;background:#ffe0eb}nav{position:fixed;bottom:0;left:0;background:white;width:100%;display:flex;justify-content:space-around;padding:12px 0;box-shadow:0 -2px 8px #ddd;z-index:10}nav span{font-size:12px;text-align:center;cursor:pointer}body.mode-recuperation nav{display:none}#reinitialiserMotDePasse{max-width:550px;margin:25px auto;background:white;border-radius:18px;box-shadow:0 3px 12px #ddd}
 </style>
 </head>
-
 <body>
-
 <header>
 <h1>❤️ LoveWorld</h1>
 <p class="subtitle">L'amour n'a pas de frontières</p>
-<section id="reinitialiserMotDePasse" style="display:none;padding:20px;text-align:center;background:white;">
-<h2>🔐 Nouveau mot de passe</h2>
-<input id="nouveauMotDePasse" type="password" placeholder="Nouveau mot de passe">
-<input id="confirmerMotDePasse" type="password" placeholder="Confirmer le mot de passe">
-<button onclick="enregistrerNouveauMotDePasse()">Enregistrer</button>
-<p id="messageNouveauMotDePasse"></p>
-</section>
-
 </header>
 
 <main id="accueil">
-
 <h2>Bienvenue sur LoveWorld !</h2>
-
-<p>
-Une application dédiée aux rencontres sérieuses et sincères.
-</p>
-
-<div class="card">
-
-<h2>💕 Faites de belles rencontres</h2>
-
-<p>
-Découvrez des personnes qui recherchent le véritable amour.
-</p>
-
-<button onclick="window.location.href='inscription-page.html'">
-Commencer
-</button>
-
-</div>
-
-<div class="card">
-
-<h2>❤️ Notre vision</h2>
-
-<p>
-L'amour, le respect, la confiance et la sincérité.
-</p>
-
-</div>
-
+<p>Une application dédiée aux rencontres sérieuses et sincères.</p>
+<div class="card"><h2>💕 Faites de belles rencontres</h2><p>Découvrez des personnes qui recherchent le véritable amour.</p><button onclick="window.location.href='inscription-page.html'">Commencer</button></div>
+<div class="card"><h2>❤️ Notre vision</h2><p>L'amour, le respect, la confiance et la sincérité.</p></div>
 </main>
 
-
 <section id="monProfil">
-
 <h2>❤️ Mon profil LoveWorld</h2>
-
-<img
-id="apercuPhoto"
-class="photo-profil"
-alt="Ma photo de profil"
-style="display:none"
->
-
+<img id="apercuPhoto" class="photo-profil" alt="Ma photo de profil" style="display:none">
 <p>📸 Ma photo de profil</p>
-
-<input
-id="photoProfil"
-type="file"
-accept="image/*"
->
-
-<p style="font-size:13px;color:#777">
-Choisis une photo depuis ton téléphone (5 Mo maximum).
-</p>
-
-<input
-id="nomComplet"
-type="text"
-placeholder="Ton nom complet"
->
-
-<input
-id="dateNaissance"
-type="date"
->
-
-<input
-id="pays"
-type="text"
-placeholder="Ton pays"
->
-
-<input
-id="ville"
-type="text"
-placeholder="Ta ville"
->
-
-<select id="genre">
-
-<option value="">Choisir ton genre</option>
-<option value="Homme">Homme</option>
-<option value="Femme">Femme</option>
-
-</select>
-
-<textarea
-id="bio"
-placeholder="Présente-toi"
-></textarea>
-
-<button
-id="boutonProfil"
-onclick="enregistrerProfil()"
->
-Enregistrer mon profil ❤️
-</button>
-
+<input id="photoProfil" type="file" accept="image/*">
+<p style="font-size:13px;color:#777">Choisis une photo depuis ton téléphone (5 Mo maximum).</p>
+<input id="nomComplet" type="text" placeholder="Ton nom complet">
+<input id="dateNaissance" type="date">
+<input id="pays" type="text" placeholder="Ton pays">
+<input id="ville" type="text" placeholder="Ta ville">
+<select id="genre"><option value="">Choisir ton genre</option><option value="Homme">Homme</option><option value="Femme">Femme</option></select>
+<textarea id="bio" placeholder="Présente-toi"></textarea>
+<button id="boutonProfil" onclick="enregistrerProfil()">Enregistrer mon profil ❤️</button>
 <p id="messageProfil"></p>
-
 </section>
 
-
-<section
-id="rencontres"
-style="display:none;padding:20px;margin-bottom:90px;"
->
-
-<h2>❤️ Nos rencontres</h2>
-
-<p>Découvre les membres de LoveWorld.</p>
-
-<div id="listeRencontres">
-Chargement des profils...
-</div>
-
+<section id="rencontres">
+<h2>❤️ Nos rencontres</h2><p>Découvre les membres de LoveWorld.</p>
+<div id="listeRencontres">Chargement des profils...</div>
 </section>
 
+<section id="reinitialiserMotDePasse">
+<h2>🔐 Nouveau mot de passe</h2>
+<p>Choisis un nouveau mot de passe pour ton compte LoveWorld.</p>
+<input id="nouveauMotDePasse" type="password" autocomplete="new-password" placeholder="Nouveau mot de passe (8 caractères minimum)">
+<input id="confirmerMotDePasse" type="password" autocomplete="new-password" placeholder="Confirmer le nouveau mot de passe">
+<button id="boutonNouveauMotDePasse" onclick="enregistrerNouveauMotDePasse()">Enregistrer mon nouveau mot de passe</button>
+<p id="messageNouveauMotDePasse" role="status"></p>
+</section>
 
 <nav>
-
-<span onclick="ouvrirAccueil()">
-🏠<br>Accueil
-</span>
-
-<span onclick="ouvrirRencontres()">
-❤️<br>Rencontres
-</span>
-
-<span onclick="window.location.href='matchs.html'">
-💕<br>Mes Matchs
-</span>
-
-<span>
-💬<br>Messages
-</span>
-
-<span>
-🎥<br>Vidéos
-</span>
-
-<span onclick="ouvrirProfil()">
-👤<br>Profil
-</span>
-
+<span onclick="ouvrirAccueil()">🏠<br>Accueil</span>
+<span onclick="ouvrirRencontres()">❤️<br>Rencontres</span>
+<span onclick="window.location.href='matchs.html'">💕<br>Mes Matchs</span>
+<span>💬<br>Messages</span>
+<span>🎥<br>Vidéos</span>
+<span onclick="ouvrirProfil()">👤<br>Profil</span>
 </nav>
 
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-
 // CONNEXION SUPABASE
-
-const SUPABASE_URL =
-"https://eqlmdozkbzkbclxqpurg.supabase.co";
-
-const SUPABASE_KEY =
-"sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
-
-const client = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
-
-
-// PHOTO DE PROFIL
-
+const SUPABASE_URL = "https://eqlmdozkbzkbclxqpurg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { flowType: "implicit", detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
+});
 let photoProfilUrl = "";
 
-
-// APERÇU DE LA PHOTO
-
-document.getElementById("photoProfil")
-.addEventListener("change", function(event) {
-
-const fichier = event.target.files[0];
-
-const apercu = document.getElementById("apercuPhoto");
-
-if (!fichier) return;
-
-if (!fichier.type.startsWith("image/")) {
-
-alert("Merci de choisir une image.");
-
-event.target.value = "";
-return;
-
+// GESTION DE LA RÉINITIALISATION DU MOT DE PASSE
+function afficherReinitialisation() {
+  document.body.classList.add("mode-recuperation");
+  document.getElementById("accueil").style.display = "none";
+  document.getElementById("monProfil").style.display = "none";
+  document.getElementById("rencontres").style.display = "none";
+  document.getElementById("reinitialiserMotDePasse").style.display = "block";
 }
-
-if (fichier.size > 5 * 1024 * 1024) {
-
-alert("La photo ne doit pas dépasser 5 Mo.");
-
-event.target.value = "";
-return;
-
+function estLienRecuperation() {
+  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const query = new URLSearchParams(window.location.search);
+  return hash.get("type") === "recovery" || query.get("type") === "recovery";
 }
-
-const lecteur = new FileReader();
-
-lecteur.onload = function(e) {
-
-apercu.src = e.target.result;
-
-apercu.style.display = "block";
-
-};
-
-lecteur.readAsDataURL(fichier);
-
+client.auth.onAuthStateChange((event) => {
+  if (event === "PASSWORD_RECOVERY") afficherReinitialisation();
 });
-
-
-// OUVRIR ACCUEIL
-
-function ouvrirAccueil() {
-
-document.getElementById("accueil").style.display = "block";
-
-document.getElementById("monProfil").style.display = "none";
-
-document.getElementById("rencontres").style.display = "none";
-
-}
-
-
-// OUVRIR RENCONTRES
-
-async function ouvrirRencontres() {
-
-document.getElementById("accueil").style.display = "none";
-
-document.getElementById("monProfil").style.display = "none";
-
-document.getElementById("rencontres").style.display = "block";
-
-await chargerRencontres();
-
-}
-
-
-// CHARGER LES RENCONTRES
-
-async function chargerRencontres() {
-
-const liste = document.getElementById("listeRencontres");
-
-liste.innerHTML = "❤️ Recherche des membres...";
-
-const { data: utilisateur, error: erreurAuth } =
-await client.auth.getUser();
-
-if (erreurAuth || !utilisateur.user) {
-
-liste.textContent = "Connecte-toi pour découvrir les membres.";
-
-return;
-
-}
-
-const { data: profils, error } = await client
-
-.from("profiles")
-
-.select("*")
-
-.neq("id", utilisateur.user.id)
-
-.order("created_at", { ascending: false });
-
-if (error) {
-
-liste.textContent = "Erreur : " + error.message;
-
-return;
-
-}
-
-if (!profils || profils.length === 0) {
-
-liste.textContent =
-"❤️ Aucun autre membre pour le moment. Reviens bientôt !";
-
-return;
-
-}
-
-liste.innerHTML = "";
-
-profils.forEach(profil => {
-
-const carte = document.createElement("div");
-
-carte.className = "card";
-
-const photo = document.createElement("img");
-
-photo.className = "photo-rencontre";
-
-photo.alt = "Photo du membre";
-
-photo.src = profil.profile_photo || profil.photo_url ||
-"";
-
-if (!photo.src || photo.src === window.location.href) {
-
-photo.src =
-"data:image/svg+xml," +
-encodeURIComponent(
-'<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#ffe0eb"/><text x="60" y="75" font-size="55" text-anchor="middle">❤️</text></svg>'
-);
-
-}
-
-const nom = document.createElement("h3");
-
-nom.textContent = "❤️ " +
-(profil.full_name || "Membre LoveWorld");
-
-const lieu = document.createElement("p");
-
-lieu.textContent = "🌍 " +
-(profil.ville || profil.city || "") +
-", " +
-(profil.pays || profil.country || "");
-
-const bio = document.createElement("p");
-
-bio.textContent = profil.bio || "À découvrir...";
-
-const bouton = document.createElement("button");
-
-bouton.textContent = "❤️ J'aime";
-
-bouton.addEventListener("click", function() {
-
-aimerProfil(profil.id);
-
-});
-
-carte.appendChild(photo);
-
-carte.appendChild(nom);
-
-carte.appendChild(lieu);
-
-carte.appendChild(bio);
-
-carte.appendChild(bouton);
-
-liste.appendChild(carte);
-
-});
-
-}
-
-
-// AIMER UN PROFIL
-
-async function aimerProfil(idProfil) {
-
-const { data, error } = await client.auth.getUser();
-
-if (error || !data.user) {
-
-alert("Connecte-toi pour aimer un profil.");
-
-return;
-
-}
-
-const { error: erreurLike } = await client
-.from("likes")
-.insert({
-
-user_id: data.user.id,
-
-liked_user_id: idProfil
-
-});
-
-if (erreurLike) {
-
-if (erreurLike.code === "23505") {
-
-alert("Tu as déjà aimé ce profil ❤️");
-
-} else {
-
-alert("Erreur : " + erreurLike.message);
-
-}
-
-return;
-
-}
-
-alert("❤️ Ton J'aime a été envoyé !");
-
-}
-
-
-// OUVRIR PROFIL
-
-async function ouvrirProfil() {
-
-document.getElementById("accueil").style.display = "none";
-
-document.getElementById("rencontres").style.display = "none";
-
-document.getElementById("monProfil").style.display = "block";
-
-await chargerProfil();
-
-}
-
-
-// CHARGER MON PROFIL
-
-async function chargerProfil() {
-
-const message = document.getElementById("messageProfil");
-
-message.textContent = "Chargement du profil...";
-
-const { data, error } = await client.auth.getUser();
-
-if (error || !data.user) {
-
-message.textContent =
-"Connecte-toi pour accéder à ton profil.";
-
-return;
-
-}
-
-const { data: profil, error: erreurProfil } = await client
-
-.from("profiles")
-
-.select("*")
-
-.eq("id", data.user.id)
-
-.maybeSingle();
-
-if (erreurProfil) {
-
-message.textContent =
-"Erreur de chargement : " + erreurProfil.message;
-
-return;
-
-}
-
-if (profil) {
-
-document.getElementById("nomComplet").value =
-profil.full_name || "";
-
-document.getElementById("dateNaissance").value =
-profil.date_naissance || "";
-
-document.getElementById("pays").value =
-profil.pays || profil.country || "";
-
-document.getElementById("ville").value =
-profil.ville || profil.city || "";
-
-document.getElementById("genre").value =
-profil.genre || profil.gender || "";
-
-document.getElementById("bio").value =
-profil.bio || "";
-
-photoProfilUrl =
-profil.profile_photo || profil.photo_url || "";
-
-const apercu = document.getElementById("apercuPhoto");
-
-if (photoProfilUrl) {
-
-apercu.src = photoProfilUrl;
-
-apercu.style.display = "block";
-
-} else {
-
-apercu.style.display = "none";
-
-}
-
-}
-
-message.textContent = "";
-
-}
-
-
-// ENREGISTRER LE PROFIL
-
-async function enregistrerProfil() {
-
-const bouton = document.getElementById("boutonProfil");
-
-const message = document.getElementById("messageProfil");
-
-const nom = document.getElementById("nomComplet").value.trim();
-
-const date = document.getElementById("dateNaissance").value;
-
-const pays = document.getElementById("pays").value.trim();
-
-const ville = document.getElementById("ville").value.trim();
-
-const genre = document.getElementById("genre").value;
-
-const bio = document.getElementById("bio").value.trim();
-
-const fichier = document.getElementById("photoProfil").files[0];
-
-
-if (!nom || !genre) {
-
-message.textContent =
-"Merci de renseigner ton nom et ton genre.";
-
-return;
-
-}
-
-if (fichier && fichier.size > 5 * 1024 * 1024) {
-
-message.textContent =
-"La photo ne doit pas dépasser 5 Mo.";
-
-return;
-
-}
-
-bouton.disabled = true;
-
-bouton.textContent = "Enregistrement...";
-
-message.textContent = "";
-
-try {
-
-const { data, error: erreurAuth } =
-await client.auth.getUser();
-
-if (erreurAuth || !data.user) {
-
-throw new Error(
-"Tu dois être connecté pour enregistrer ton profil."
-);
-
-}
-
-const utilisateur = data.user;
-
-
-// ENREGISTRER LA PHOTO DANS SUPABASE
-
-if (fichier) {
-
-message.textContent = "📸 Envoi de ta photo...";
-
-const nomFichier =
-utilisateur.id + "/" + Date.now() + "-" +
-fichier.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-
-const { error: erreurUpload } = await client.storage
-
-.from("profile-photos")
-
-.upload(nomFichier, fichier, {
-
-cacheControl: "3600",
-
-upsert: false
-
-});
-
-if (erreurUpload) {
-
-throw erreurUpload;
-
-}
-
-const { data: urlPhoto } = client.storage
-
-.from("profile-photos")
-
-.getPublicUrl(nomFichier);
-
-photoProfilUrl = urlPhoto.publicUrl;
-
-}
-
-
-// ENREGISTRER LES INFORMATIONS
-
-const profil = {
-
-id: utilisateur.id,
-
-full_name: nom,
-
-date_naissance: date || null,
-
-pays: pays,
-
-country: pays,
-
-ville: ville,
-
-city: ville,
-
-genre: genre,
-
-gender: genre,
-
-bio: bio,
-
-profile_photo: photoProfilUrl,
-
-photo_url: photoProfilUrl
-
-};
-
-
-message.textContent = "Enregistrement du profil...";
-
-const { error } = await client
-
-.from("profiles")
-
-.upsert(profil, {
-
-onConflict: "id"
-
-});
-
-if (error) {
-
-throw error;
-
-}
-
-message.textContent =
-"❤️ Ton profil et ta photo ont été enregistrés avec succès !";
-
-}
-
-catch (error) {
-
-message.textContent =
-"Erreur : " + error.message;
-
-}
-
-finally {
-
-bouton.disabled = false;
-
-bouton.textContent =
-"Enregistrer mon profil ❤️";
-
-}
-
-}
-client.auth.onAuthStateChange((event, session) => {
-  if (event === "PASSWORD_RECOVERY") {
-    document.getElementById("accueil").style.display = "none";
-    document.getElementById("monProfil").style.display = "none";
-    document.getElementById("rencontres").style.display = "none";
-    document.getElementById("reinitialiserMotDePasse").style.display = "block";
+window.addEventListener("load", async () => {
+  if (estLienRecuperation()) {
+    // Laisse Supabase terminer la lecture du lien avant d'afficher le formulaire.
+    setTimeout(async () => {
+      const { data } = await client.auth.getSession();
+      if (data && data.session) afficherReinitialisation();
+      else document.getElementById("messageNouveauMotDePasse").textContent = "Le lien de récupération est invalide ou expiré. Demande un nouvel e-mail de réinitialisation.";
+    }, 500);
   }
 });
 
+// APERÇU DE LA PHOTO
+ document.getElementById("photoProfil").addEventListener("change", function(event) {
+  const fichier = event.target.files[0];
+  const apercu = document.getElementById("apercuPhoto");
+  if (!fichier) return;
+  if (!fichier.type.startsWith("image/")) { alert("Merci de choisir une image."); event.target.value = ""; return; }
+  if (fichier.size > 5 * 1024 * 1024) { alert("La photo ne doit pas dépasser 5 Mo."); event.target.value = ""; return; }
+  const lecteur = new FileReader();
+  lecteur.onload = function(e) { apercu.src = e.target.result; apercu.style.display = "block"; };
+  lecteur.readAsDataURL(fichier);
+});
+
+function ouvrirAccueil() {
+  if (document.body.classList.contains("mode-recuperation")) return;
+  document.getElementById("accueil").style.display = "block";
+  document.getElementById("monProfil").style.display = "none";
+  document.getElementById("rencontres").style.display = "none";
+}
+async function ouvrirRencontres() {
+  if (document.body.classList.contains("mode-recuperation")) return;
+  document.getElementById("accueil").style.display = "none";
+  document.getElementById("monProfil").style.display = "none";
+  document.getElementById("rencontres").style.display = "block";
+  await chargerRencontres();
+}
+async function chargerRencontres() {
+  const liste = document.getElementById("listeRencontres");
+  liste.textContent = "❤️ Recherche des membres...";
+  const { data: utilisateur, error: erreurAuth } = await client.auth.getUser();
+  if (erreurAuth || !utilisateur.user) { liste.textContent = "Connecte-toi pour découvrir les membres."; return; }
+  const { data: profils, error } = await client.from("profiles").select("*").neq("id", utilisateur.user.id).order("created_at", { ascending: false });
+  if (error) { liste.textContent = "Erreur : " + error.message; return; }
+  if (!profils || profils.length === 0) { liste.textContent = "❤️ Aucun autre membre pour le moment. Reviens bientôt !"; return; }
+  liste.innerHTML = "";
+  profils.forEach(profil => {
+    const carte = document.createElement("div"); carte.className = "card";
+    const photo = document.createElement("img"); photo.className = "photo-rencontre"; photo.alt = "Photo du membre";
+    photo.src = profil.profile_photo || profil.photo_url || "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#ffe0eb"/><text x="60" y="75" font-size="55" text-anchor="middle">❤️</text></svg>');
+    const nom = document.createElement("h3"); nom.textContent = "❤️ " + (profil.full_name || "Membre LoveWorld");
+    const lieu = document.createElement("p"); lieu.textContent = "🌍 " + (profil.ville || profil.city || "") + ", " + (profil.pays || profil.country || "");
+    const bio = document.createElement("p"); bio.textContent = profil.bio || "À découvrir...";
+    const bouton = document.createElement("button"); bouton.textContent = "❤️ J'aime"; bouton.addEventListener("click", () => aimerProfil(profil.id));
+    carte.append(photo, nom, lieu, bio, bouton); liste.appendChild(carte);
+  });
+}
+async function aimerProfil(idProfil) {
+  const { data, error } = await client.auth.getUser();
+  if (error || !data.user) { alert("Connecte-toi pour aimer un profil."); return; }
+  const { error: erreurLike } = await client.from("likes").insert({ user_id: data.user.id, liked_user_id: idProfil });
+  if (erreurLike) { alert(erreurLike.code === "23505" ? "Tu as déjà aimé ce profil ❤️" : "Erreur : " + erreurLike.message); return; }
+  alert("❤️ Ton J'aime a été envoyé !");
+}
+async function ouvrirProfil() {
+  if (document.body.classList.contains("mode-recuperation")) return;
+  document.getElementById("accueil").style.display = "none";
+  document.getElementById("rencontres").style.display = "none";
+  document.getElementById("monProfil").style.display = "block";
+  await chargerProfil();
+}
+async function chargerProfil() {
+  const message = document.getElementById("messageProfil"); message.textContent = "Chargement du profil...";
+  const { data, error } = await client.auth.getUser();
+  if (error || !data.user) { message.textContent = "Connecte-toi pour accéder à ton profil."; return; }
+  const { data: profil, error: erreurProfil } = await client.from("profiles").select("*").eq("id", data.user.id).maybeSingle();
+  if (erreurProfil) { message.textContent = "Erreur de chargement : " + erreurProfil.message; return; }
+  if (profil) {
+    document.getElementById("nomComplet").value = profil.full_name || "";
+    document.getElementById("dateNaissance").value = profil.date_naissance || "";
+    document.getElementById("pays").value = profil.pays || profil.country || "";
+    document.getElementById("ville").value = profil.ville || profil.city || "";
+    document.getElementById("genre").value = profil.genre || profil.gender || "";
+    document.getElementById("bio").value = profil.bio || "";
+    photoProfilUrl = profil.profile_photo || profil.photo_url || "";
+    const apercu = document.getElementById("apercuPhoto");
+    if (photoProfilUrl) { apercu.src = photoProfilUrl; apercu.style.display = "block"; } else { apercu.style.display = "none"; }
+  }
+  message.textContent = "";
+}
+async function enregistrerProfil() {
+  const bouton = document.getElementById("boutonProfil"), message = document.getElementById("messageProfil");
+  const nom = document.getElementById("nomComplet").value.trim(), date = document.getElementById("dateNaissance").value;
+  const pays = document.getElementById("pays").value.trim(), ville = document.getElementById("ville").value.trim();
+  const genre = document.getElementById("genre").value, bio = document.getElementById("bio").value.trim();
+  const fichier = document.getElementById("photoProfil").files[0];
+  if (!nom || !genre) { message.textContent = "Merci de renseigner ton nom et ton genre."; return; }
+  if (fichier && fichier.size > 5 * 1024 * 1024) { message.textContent = "La photo ne doit pas dépasser 5 Mo."; return; }
+  bouton.disabled = true; bouton.textContent = "Enregistrement..."; message.textContent = "";
+  try {
+    const { data, error: erreurAuth } = await client.auth.getUser();
+    if (erreurAuth || !data.user) throw new Error("Tu dois être connecté pour enregistrer ton profil.");
+    const utilisateur = data.user;
+    if (fichier) {
+      message.textContent = "📸 Envoi de ta photo...";
+      const nomFichier = utilisateur.id + "/" + Date.now() + "-" + fichier.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const { error: erreurUpload } = await client.storage.from("profile-photos").upload(nomFichier, fichier, { cacheControl: "3600", upsert: false });
+      if (erreurUpload) throw erreurUpload;
+      const { data: urlPhoto } = client.storage.from("profile-photos").getPublicUrl(nomFichier);
+      photoProfilUrl = urlPhoto.publicUrl;
+    }
+    const profil = { id: utilisateur.id, full_name: nom, date_naissance: date || null, pays, country: pays, ville, city: ville, genre, gender: genre, bio, profile_photo: photoProfilUrl, photo_url: photoProfilUrl };
+    message.textContent = "Enregistrement du profil...";
+    const { error } = await client.from("profiles").upsert(profil, { onConflict: "id" });
+    if (error) throw error;
+    message.textContent = "❤️ Ton profil et ta photo ont été enregistrés avec succès !";
+  } catch (error) { message.textContent = "Erreur : " + error.message; }
+  finally { bouton.disabled = false; bouton.textContent = "Enregistrer mon profil ❤️"; }
+}
+
+// ENREGISTRER LE NOUVEAU MOT DE PASSE
 async function enregistrerNouveauMotDePasse() {
   const mot = document.getElementById("nouveauMotDePasse").value;
   const confirmation = document.getElementById("confirmerMotDePasse").value;
   const message = document.getElementById("messageNouveauMotDePasse");
-
-  if (mot.length < 8) {
-    message.textContent = "Minimum 8 caractères.";
-    return;
-  }
-
-  if (mot !== confirmation) {
-    message.textContent = "Les mots de passe ne correspondent pas.";
-    return;
-  }
-
-  message.textContent = "Enregistrement...";
-
-  const { error } = await client.auth.updateUser({ password: mot });
-
-  if (error) {
-    message.textContent = "Erreur : " + error.message;
-    return;
-  }
-
-  message.textContent = "✅ Nouveau mot de passe enregistré !";
+  const bouton = document.getElementById("boutonNouveauMotDePasse");
+  if (mot.length < 8) { message.textContent = "Le mot de passe doit contenir au moins 8 caractères."; return; }
+  if (mot !== confirmation) { message.textContent = "Les mots de passe ne correspondent pas."; return; }
+  bouton.disabled = true; message.textContent = "Enregistrement...";
+  try {
+    const { data, error: erreurSession } = await client.auth.getSession();
+    if (erreurSession) throw erreurSession;
+    if (!data.session) throw new Error("Le lien de récupération est invalide ou expiré. Demande un nouvel e-mail.");
+    const { error } = await client.auth.updateUser({ password: mot });
+    if (error) throw error;
+    message.textContent = "✅ Nouveau mot de passe enregistré ! Tu peux maintenant te connecter avec ce mot de passe.";
+    document.getElementById("nouveauMotDePasse").value = "";
+    document.getElementById("confirmerMotDePasse").value = "";
+  } catch (error) { message.textContent = "Erreur : " + error.message; }
+  finally { bouton.disabled = false; }
 }
 </script>
-
 </body>
 </html>
