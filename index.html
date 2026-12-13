@@ -138,6 +138,14 @@ nav span {
 <header>
 <h1>❤️ LoveWorld</h1>
 <p class="subtitle">L'amour n'a pas de frontières</p>
+<section id="reinitialiserMotDePasse" style="display:none;padding:20px;text-align:center;background:white;">
+<h2>🔐 Nouveau mot de passe</h2>
+<input id="nouveauMotDePasse" type="password" placeholder="Nouveau mot de passe">
+<input id="confirmerMotDePasse" type="password" placeholder="Confirmer le mot de passe">
+<button onclick="enregistrerNouveauMotDePasse()">Enregistrer</button>
+<p id="messageNouveauMotDePasse"></p>
+</section>
+
 </header>
 
 <main id="accueil">
@@ -817,7 +825,41 @@ bouton.textContent =
 }
 
 }
+client.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    document.getElementById("accueil").style.display = "none";
+    document.getElementById("monProfil").style.display = "none";
+    document.getElementById("rencontres").style.display = "none";
+    document.getElementById("reinitialiserMotDePasse").style.display = "block";
+  }
+});
 
+async function enregistrerNouveauMotDePasse() {
+  const mot = document.getElementById("nouveauMotDePasse").value;
+  const confirmation = document.getElementById("confirmerMotDePasse").value;
+  const message = document.getElementById("messageNouveauMotDePasse");
+
+  if (mot.length < 8) {
+    message.textContent = "Minimum 8 caractères.";
+    return;
+  }
+
+  if (mot !== confirmation) {
+    message.textContent = "Les mots de passe ne correspondent pas.";
+    return;
+  }
+
+  message.textContent = "Enregistrement...";
+
+  const { error } = await client.auth.updateUser({ password: mot });
+
+  if (error) {
+    message.textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  message.textContent = "✅ Nouveau mot de passe enregistré !";
+}
 </script>
 
 </body>
