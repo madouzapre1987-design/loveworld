@@ -88,15 +88,20 @@ client.auth.onAuthStateChange((event) => {
 });
 window.addEventListener("load", async () => {
   if (estLienRecuperation()) {
-    // Laisse Supabase terminer la lecture du lien avant d'afficher le formulaire.
-    setTimeout(async () => {
-      const { data } = await client.auth.getSession();
-      if (data && data.session) afficherReinitialisation();
-      else document.getElementById("messageNouveauMotDePasse").textContent = "Le lien de récupération est invalide ou expiré. Demande un nouvel e-mail de réinitialisation.";
-    }, 500);
+    afficherReinitialisation();
+
+    const message = document.getElementById("messageNouveauMotDePasse");
+    message.textContent = "Vérification du lien de récupération...";
+
+    const { data, error } = await client.auth.getSession();
+
+    if (error || !data.session) {
+      message.textContent = "Lien invalide ou expiré. Demande un nouvel e-mail de réinitialisation.";
+    } else {
+      message.textContent = "Choisis ton nouveau mot de passe.";
+    }
   }
 });
-
 // APERÇU DE LA PHOTO
  document.getElementById("photoProfil").addEventListener("change", function(event) {
   const fichier = event.target.files[0];
