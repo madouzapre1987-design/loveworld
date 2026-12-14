@@ -4,59 +4,173 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vidéos - LoveWorld</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="loveworld-mobile.css">
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#fff5f7;color:#333;font-size:20px;line-height:1.6}
-header{background:#e91e63;color:white;text-align:center;padding:24px}
-main{padding:18px;padding-bottom:120px;max-width:750px;margin:auto}
-.card{background:white;padding:24px;margin:20px 0;border-radius:20px;box-shadow:0 2px 8px #ddd}
-h2{color:#e91e63;font-size:27px}
-p{font-size:20px}
-button,.choisir{
-display:block;width:100%;padding:18px;margin:14px 0;
-border:0;border-radius:16px;background:#e91e63;color:white;
-font-size:21px;font-weight:bold;text-align:center;
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#fff5f7;
+ color:#333;
+ font-size:20px;
+ line-height:1.7;
 }
-input[type=file]{display:none}
+
+header{
+ background:#e91e63;
+ color:white;
+ text-align:center;
+ padding:25px 15px;
+}
+
+header h1{font-size:32px}
+
+main{
+ padding:18px;
+ padding-bottom:120px;
+ max-width:750px;
+ margin:auto;
+}
+
+.card{
+ background:white;
+ padding:24px;
+ margin:20px 0;
+ border-radius:20px;
+ box-shadow:0 2px 8px #ddd;
+}
+
+h2{
+ color:#e91e63;
+ font-size:27px;
+}
+
+p{font-size:20px}
+
+button{
+ display:block;
+ width:100%;
+ padding:18px;
+ margin:15px 0;
+ border:0;
+ border-radius:16px;
+ background:#e91e63;
+ color:white;
+ font-size:21px;
+ font-weight:bold;
+}
+
 button:disabled{background:#aaa}
-#status{text-align:center;font-weight:bold;color:#e91e63;margin:15px 0}
-video{width:100%;max-height:420px;background:#000;border-radius:15px;margin-top:12px}
-nav{position:fixed;bottom:0;left:0;width:100%;background:white;display:flex;overflow-x:auto;padding:10px;box-shadow:0 -2px 8px #ddd;z-index:10}
-nav a{color:#e91e63;text-decoration:none;text-align:center;flex:0 0 82px;font-size:14px;padding:5px}
+
+input[type=file]{
+ display:block;
+ width:100%;
+ padding:18px;
+ margin:15px 0;
+ font-size:19px;
+ background:#fff0f5;
+ border:2px solid #e91e63;
+ border-radius:15px;
+}
+
+#status{
+ text-align:center;
+ font-weight:bold;
+ color:#e91e63;
+ margin:18px 0;
+ overflow-wrap:anywhere;
+}
+
+video{
+ width:100%;
+ max-height:420px;
+ background:#000;
+ border-radius:15px;
+ margin-top:12px;
+}
+
+nav{
+ position:fixed;
+ bottom:0;
+ left:0;
+ width:100%;
+ background:white;
+ display:flex;
+ overflow-x:auto;
+ padding:10px;
+ box-shadow:0 -2px 8px #ddd;
+ z-index:10;
+}
+
+nav a{
+ color:#e91e63;
+ text-decoration:none;
+ text-align:center;
+ flex:0 0 82px;
+ font-size:14px;
+ padding:5px;
+}
 </style>
 </head>
 
 <body>
+
 <header>
 <h1>🎥 LoveWorld</h1>
 <p>L'amour n'a pas de frontières</p>
 </header>
 
 <main>
+
 <h2>🎬 Espace Vidéos</h2>
 
 <div class="card">
-<h2>❤️ Publier une vidéo</h2>
-<p>Choisis une vidéo dans ton téléphone et partage-la avec les membres de LoveWorld.</p>
 
-<label for="videoFile" class="choisir">📁 CHOISIR MA VIDÉO</label>
-<input type="file" id="videoFile" accept="video/*">
+<h2>❤️ Publier une vidéo</h2>
+
+<p>
+Choisis une vidéo dans ton téléphone
+et partage-la avec les membres de LoveWorld.
+</p>
+
+<label for="videoFile">📁 Sélectionner une vidéo :</label>
+
+<input
+ type="file"
+ id="videoFile"
+ accept="video/*"
+>
 
 <div id="preview"></div>
 
-<button id="publish">📤 PUBLIER MA VIDÉO</button>
-<div id="status"></div>
+<button type="button" id="publish">
+📤 PUBLIER MA VIDÉO
+</button>
+
+<div id="status" role="status"></div>
+
 </div>
 
 <div class="card">
+
 <h2>💕 Vidéos des membres</h2>
+
 <p>Découvre les vidéos partagées sur LoveWorld.</p>
-<div id="videoList">Chargement des vidéos...</div>
-<button id="refresh">🔄 ACTUALISER</button>
+
+<div id="videoList">
+Chargement des vidéos...
 </div>
+
+<button type="button" id="refresh">
+🔄 ACTUALISER
+</button>
+
+</div>
+
 </main>
 
 <nav>
@@ -71,127 +185,248 @@ nav a{color:#e91e63;text-decoration:none;text-align:center;flex:0 0 82px;font-si
 </nav>
 
 <script>
-const SUPABASE_URL="https://eqlmdozkbzkbclxqpurg.supabase.co";
-const SUPABASE_KEY="sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
-const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const fileInput=document.getElementById("videoFile");
-const publish=document.getElementById("publish");
-const status=document.getElementById("status");
-const videoList=document.getElementById("videoList");
-const preview=document.getElementById("preview");
+const SUPABASE_URL =
+"https://eqlmdozkbzkbclxqpurg.supabase.co";
 
-async function verifierConnexion(){
- const {data,error}=await supabase.auth.getUser();
- if(error||!data.user){
-  status.textContent="Connecte-toi à LoveWorld avant de publier.";
-  return null;
- }
- return data.user;
+const SUPABASE_KEY =
+"sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
+
+const supabase = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+const fileInput = document.getElementById("videoFile");
+const publish = document.getElementById("publish");
+const status = document.getElementById("status");
+const preview = document.getElementById("preview");
+const videoList = document.getElementById("videoList");
+
+let utilisateur = null;
+
+function message(texte){
+ status.textContent = texte;
 }
 
-fileInput.addEventListener("change",()=>{
- preview.innerHTML="";
- const file=fileInput.files[0];
- if(!file)return;
+// Vérification de connexion
 
- if(!file.type.startsWith("video/")){
-  status.textContent="Choisis un fichier vidéo valide.";
-  fileInput.value="";
+async function verifierConnexion(){
+
+ const {data,error} = await supabase.auth.getUser();
+
+ if(error){
+  message("Erreur de connexion : " + error.message);
+  return null;
+ }
+
+ if(!data.user){
+  message("Connecte-toi à LoveWorld avant de publier.");
+  return null;
+ }
+
+ utilisateur = data.user;
+ return utilisateur;
+}
+
+// Sélection et aperçu vidéo
+
+fileInput.addEventListener("change",function(){
+
+ preview.innerHTML = "";
+
+ const file = fileInput.files[0];
+
+ if(!file){
+  message("Aucune vidéo sélectionnée.");
   return;
  }
 
- const lecteur=document.createElement("video");
- lecteur.controls=true;
- lecteur.src=URL.createObjectURL(file);
+ if(!file.type.startsWith("video/")){
+  message("Ce fichier n'est pas une vidéo.");
+  fileInput.value = "";
+  return;
+ }
+
+ if(file.size > 50 * 1024 * 1024){
+  message("Vidéo trop volumineuse : maximum 50 Mo.");
+  fileInput.value = "";
+  return;
+ }
+
+ const lecteur = document.createElement("video");
+
+ lecteur.controls = true;
+ lecteur.playsInline = true;
+ lecteur.src = URL.createObjectURL(file);
+
  preview.appendChild(lecteur);
- status.textContent="Vidéo sélectionnée. Tu peux la publier.";
+
+ message("❤️ Vidéo sélectionnée. Tu peux la publier.");
+
 });
 
-publish.addEventListener("click",async()=>{
+// Publication
+
+publish.addEventListener("click",async function(){
+
  try{
-  const user=await verifierConnexion();
-  if(!user)return;
 
-  const file=fileInput.files[0];
+  publish.disabled = true;
+
+  message("Vérification de ta connexion...");
+
+  const user = await verifierConnexion();
+
+  if(!user){
+   return;
+  }
+
+  const file = fileInput.files[0];
+
   if(!file){
-   status.textContent="Choisis d'abord une vidéo.";
+   message("Choisis d'abord une vidéo dans ton téléphone.");
    return;
   }
 
-  if(file.size>50*1024*1024){
-   status.textContent="Vidéo trop volumineuse. Choisis une vidéo de moins de 50 Mo.";
+  if(!file.type.startsWith("video/")){
+   message("Fichier vidéo non valide.");
    return;
   }
 
-  publish.disabled=true;
-  status.textContent="Publication en cours. Patiente...";
+  if(file.size > 50 * 1024 * 1024){
+   message("Vidéo trop volumineuse. Maximum 50 Mo.");
+   return;
+  }
 
-  const extension=file.name.split(".").pop().toLowerCase();
-  const fileName=user.id+"/"+Date.now()+"."+extension;
+  message("Publication en cours. Patiente...");
 
-  const {error}=await supabase.storage.from("videos").upload(fileName,file,{
-   contentType:file.type,
-   upsert:false
-  });
+  const extension =
+   file.name.split(".").pop().toLowerCase();
 
-  if(error)throw error;
+  const nomFichier =
+   user.id + "_" + Date.now() + "." + extension;
 
-  status.textContent="❤️ Ta vidéo a été publiée avec succès !";
-  fileInput.value="";
-  preview.innerHTML="";
+  const {data,error} = await supabase.storage
+   .from("videos")
+   .upload(nomFichier,file,{
+    contentType:file.type,
+    upsert:false
+   });
+
+  if(error){
+   throw error;
+  }
+
+  message("❤️ Ta vidéo a été publiée avec succès !");
+
+  fileInput.value = "";
+  preview.innerHTML = "";
+
   await chargerVideos();
 
  }catch(error){
-  status.textContent="Échec de publication : "+error.message;
+
+  message("Erreur de publication : " + error.message);
+
  }finally{
-  publish.disabled=false;
+
+  publish.disabled = false;
+
  }
+
 });
+
+// Chargement des vidéos
 
 async function chargerVideos(){
- videoList.textContent="Chargement des vidéos...";
- const {data,error}=await supabase.storage.from("videos").list("",{
-  limit:100,
-  sortBy:{column:"created_at",order:"desc"}
- });
 
- if(error){
-  videoList.textContent="Erreur de chargement : "+error.message;
-  return;
+ videoList.textContent = "Chargement des vidéos...";
+
+ try{
+
+  const {data,error} = await supabase.storage
+   .from("videos")
+   .list("",{
+    limit:100,
+    sortBy:{
+     column:"created_at",
+     order:"desc"
+    }
+   });
+
+  if(error){
+   throw error;
+  }
+
+  const fichiers = (data || []).filter(file =>
+   file.name && !file.name.startsWith(".")
+  );
+
+  if(fichiers.length === 0){
+
+   videoList.textContent =
+    "Aucune vidéo publiée pour le moment. ❤️";
+
+   return;
+  }
+
+  videoList.innerHTML = "";
+
+  fichiers.forEach(file=>{
+
+   const {data:urlData} = supabase.storage
+    .from("videos")
+    .getPublicUrl(file.name);
+
+   const bloc = document.createElement("div");
+   bloc.className = "card";
+
+   const titre = document.createElement("h3");
+   titre.textContent = "🎥 Vidéo LoveWorld";
+
+   const lecteur = document.createElement("video");
+
+   lecteur.controls = true;
+   lecteur.playsInline = true;
+   lecteur.preload = "metadata";
+   lecteur.src = urlData.publicUrl;
+
+   bloc.appendChild(titre);
+   bloc.appendChild(lecteur);
+
+   videoList.appendChild(bloc);
+
+  });
+
+ }catch(error){
+
+  videoList.textContent =
+   "Erreur de chargement : " + error.message;
+
  }
 
- const fichiers=(data||[]).filter(f=>f.name&&!f.name.startsWith("."));
- if(!fichiers.length){
-  videoList.textContent="Aucune vidéo publiée pour le moment. ❤️";
-  return;
- }
-
- videoList.innerHTML="";
- fichiers.forEach(file=>{
-  const chemin=file.name;
-  const {data:urlData}=supabase.storage.from("videos").getPublicUrl(chemin);
-
-  const bloc=document.createElement("div");
-  bloc.className="card";
-  const titre=document.createElement("h3");
-  titre.textContent="🎥 Vidéo LoveWorld";
-  const lecteur=document.createElement("video");
-  lecteur.controls=true;
-  lecteur.playsInline=true;
-  lecteur.preload="metadata";
-  lecteur.src=urlData.publicUrl;
-  bloc.appendChild(titre);
-  bloc.appendChild(lecteur);
-  videoList.appendChild(bloc);
- });
 }
 
-document.getElementById("refresh").addEventListener("click",chargerVideos);
+// Actualiser
+
+document.getElementById("refresh")
+ .addEventListener("click",chargerVideos);
+
+// Initialisation
 
 verifierConnexion().then(user=>{
- if(user)chargerVideos();
+
+ if(user){
+  chargerVideos();
+ }else{
+  videoList.textContent =
+   "Connecte-toi pour découvrir les vidéos des membres.";
+ }
+
 });
+
 </script>
+
 </body>
 </html>
