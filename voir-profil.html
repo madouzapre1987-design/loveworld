@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profil membre - LoveWorld</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#fff5f8;color:#333}
+header{background:#e91e63;color:white;text-align:center;padding:20px}
+main{max-width:600px;margin:auto;padding:18px}
+.carte{background:white;border-radius:18px;padding:20px;text-align:center;box-shadow:0 3px 12px #ddd}
+.photo{width:160px;height:160px;border-radius:50%;object-fit:cover;border:4px solid #ffe0eb}
+h2{color:#e91e63}
+p{line-height:1.6}
+button{background:#e91e63;color:white;border:0;padding:13px 22px;border-radius:25px;margin:8px;font-size:15px}
+a{color:#e91e63;text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+<h1>❤️ LoveWorld</h1>
+<p>L'amour n'a pas de frontières</p>
+</header>
+<main>
+<div class="carte" id="profil">Chargement du profil... ❤️</div>
+<p style="text-align:center">
+<a href="rencontres.html">💕 Retour aux rencontres</a>
+</p>
+</main>
+<script>
+const client=supabase.createClient(
+ "https://eqlmdozkbzkbclxqpurg.supabase.co",
+ "sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-"
+);
+
+async function chargerProfil(){
+ const zone=document.getElementById("profil");
+ const id=new URLSearchParams(location.search).get("id");
+ if(!id){
+  zone.textContent="Aucun profil sélectionné.";
+  return;
+ }
+ const {data,error}=await client.from("profiles")
+  .select("id,full_name,bio,gender,genre,city,ville,country,pays,profile_photo,photo_url,date_naissance")
+  .eq("id",id).maybeSingle();
+ if(error||!data){
+  zone.textContent="Impossible de charger ce profil.";
+  return;
+ }
+ zone.innerHTML="";
+ const photo=data.profile_photo||data.photo_url;
+ if(photo){
+  const img=document.createElement("img");
+  img.src=photo;
+  img.className="photo";
+  img.alt="Photo de profil";
+  img.onerror=()=>img.remove();
+  zone.appendChild(img);
+ }
+ const nom=document.createElement("h2");
+ nom.textContent=data.full_name||"Membre LoveWorld";
+ zone.appendChild(nom);
+ const lieu=document.createElement("p");
+ lieu.textContent="📍 "+(data.city||data.ville||"")+" "+(data.country||data.pays||"");
+ zone.appendChild(lieu);
+ if(data.date_naissance){
+  const naissance=new Date(data.date_naissance);
+  if(!Number.isNaN(naissance.getTime())){
+   let age=new Date().getFullYear()-naissance.getFullYear();
+   const m=new Date().getMonth()-naissance.getMonth();
+   if(m<0||(m===0&&new Date().getDate()<naissance.getDate())) age--;
+   const p=document.createElement("p");
+   p.textContent="🎂 "+age+" ans";
+   zone.appendChild(p);
+  }
+ }
+ const genre=document.createElement("p");
+ genre.textContent="👤 "+(data.gender||data.genre||"Non renseigné");
+ zone.appendChild(genre);
+ const bio=document.createElement("p");
+ bio.textContent=data.bio||"Aucune présentation pour le moment.";
+ zone.appendChild(bio);
+}
+chargerProfil();
+</script>
+</body>
+</html>
