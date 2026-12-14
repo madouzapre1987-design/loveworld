@@ -130,14 +130,12 @@ async function ouvrirRencontres() {
 async function chargerRencontres() {
   const liste = document.getElementById("listeRencontres");
   liste.textContent = "❤️ Recherche des membres...";
-  const { data: utilisateur, error: erreurAuth } = await client.auth.getUser();
-  if (erreurAuth || !utilisateur.user) { liste.textContent = "Connecte-toi pour découvrir les membres."; return; }
-  const { data: profils, error } = await client.from("profiles").select("*").neq("id", utilisateur.user.id).order("created_at", { ascending: false });
+  const { data: profils, error } = await client.from("profiles").select("*").neq("id", utilisateur.user.id).neq("id", "37b728c9-42a0-48c8-8150-3e012d8440fc").order("created_at", { ascending: false });
   if (error) { liste.textContent = "Erreur : " + error.message; return; }
   if (!profils || profils.length === 0) { liste.textContent = "❤️ Aucun autre membre pour le moment. Reviens bientôt !"; return; }
   liste.innerHTML = "";
   profils.forEach(profil => {
-    const carte = document.createElement("div"); carte.className = "card";
+    const carte = document.createElement("div"); je carte.className = "card";
     const photo = document.createElement("img"); photo.className = "photo-rencontre"; photo.alt = "Photo du membre";
     photo.src = profil.profile_photo || profil.photo_url || "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#ffe0eb"/><text x="60" y="75" font-size="55" text-anchor="middle">❤️</text></svg>');
     const nom = document.createElement("h3"); nom.textContent = "❤️ " + (profil.full_name || "Membre LoveWorld");
