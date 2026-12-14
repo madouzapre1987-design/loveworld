@@ -1,21 +1,64 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Accueil LoveWorld</title>
+
 <style>
-body{margin:0;font-family:Arial;background:#fff5f7;color:#333}
-header{background:#e91e63;color:white;text-align:center;padding:20px}
-main{padding:15px;padding-bottom:90px}
-.card{background:white;padding:18px;margin:15px 0;border-radius:15px;box-shadow:0 2px 8px #ddd}
-button{background:#e91e63;color:white;border:0;padding:12px 20px;border-radius:20px}
-nav{position:fixed;bottom:0;background:white;width:100%;display:flex;justify-content:space-around;padding:12px 0;box-shadow:0 -2px 8px #ddd}
-nav a{color:#e91e63;text-decoration:none;text-align:center;font-size:12px}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#fff5f7;
+  color:#333;
+}
+header{
+  background:#e91e63;
+  color:white;
+  text-align:center;
+  padding:20px;
+}
+main{
+  padding:15px;
+  padding-bottom:100px;
+}
+.card{
+  background:white;
+  padding:18px;
+  margin:15px 0;
+  border-radius:15px;
+  box-shadow:0 2px 8px #ddd;
+}
+button{
+  background:#e91e63;
+  color:white;
+  border:0;
+  padding:12px 20px;
+  border-radius:20px;
+}
+nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  background:white;
+  width:100%;
+  display:flex;
+  justify-content:space-around;
+  padding:10px 2px;
+  box-shadow:0 -2px 8px #ddd;
+}
+nav a{
+  color:#e91e63;
+  text-decoration:none;
+  text-align:center;
+  font-size:10px;
+  flex:1;
+}
 h2{color:#e91e63}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -24,6 +67,7 @@ h2{color:#e91e63}
 </header>
 
 <main>
+
 <h2>Bienvenue sur LoveWorld ❤️</h2>
 <p>Faites de belles rencontres sérieuses et sincères.</p>
 
@@ -40,9 +84,21 @@ h2{color:#e91e63}
 </div>
 
 <div class="card">
+<h2>💕 Mes Matchs</h2>
+<p>Retrouvez les personnes avec qui l'intérêt est réciproque.</p>
+<a href="matchs.html"><button>Voir mes Matchs</button></a>
+</div>
+
+<div class="card">
 <h2>💌 Messages</h2>
 <p>Discutez avec les personnes que vous appréciez.</p>
 <a href="messages.html"><button>Voir mes messages</button></a>
+</div>
+
+<div class="card">
+<h2>🎥 Vidéos</h2>
+<p>Découvrez notre espace vidéo LoveWorld.</p>
+<a href="videos.html"><button>Voir les vidéos</button></a>
 </div>
 
 <div class="card">
@@ -50,13 +106,16 @@ h2{color:#e91e63}
 <p>Votre espace personnel LoveWorld.</p>
 <a href="profil.html"><button>Mon profil</button></a>
 </div>
+
 </main>
 
 <nav>
 <a href="espace.html">🏠<br>Accueil</a>
 <a href="rencontres.html">❤️<br>Rencontres</a>
 <a href="favoris.html">⭐<br>Favoris</a>
+<a href="matchs.html">💕<br>Matchs</a>
 <a href="messages.html">💌<br>Messages</a>
+<a href="videos.html">🎥<br>Vidéos</a>
 <a href="profil.html">👤<br>Profil</a>
 </nav>
 
