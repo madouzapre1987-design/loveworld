@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes notifications - LoveWorld</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#fff5f8;color:#333}
+header{background:#e91e63;color:white;text-align:center;padding:20px}
+main{max-width:650px;margin:auto;padding:18px}
+h2{color:#e91e63}
+.notification{background:white;padding:16px;margin:12px 0;border-radius:14px;box-shadow:0 2px 8px #ddd;border-left:5px solid #e91e63}
+.notification.non-lue{background:#ffeaf1}
+.notification p{line-height:1.5}
+.date{font-size:12px;color:#888}
+button{background:#e91e63;color:white;border:0;padding:11px 17px;border-radius:20px;margin-top:8px}
+a{color:#e91e63;text-decoration:none}
+#statut{background:white;padding:14px;border-radius:10px}
+</style>
+</head>
+
+<body>
+<header>
+<h1>❤️ LoveWorld</h1>
+<p>L'amour n'a pas de frontières</p>
+</header>
+
+<main>
+<h2>🔔 Mes notifications</h2>
+<p>Retrouve ici les nouvelles de tes rencontres.</p>
+
+<div id="statut">Chargement des notifications...</div>
+<div id="liste"></div>
+
+<p><a href="espace.html">🏠 Retour à mon espace</a></p>
+<p><a href="messages.html">💬 Mes messages</a></p>
+</main>
+
+<script>
+const client=supabase.createClient(
+"https://eqlmdozkbzkbclxqpurg.supabase.co",
+"sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-"
+);
+
+async function chargerNotifications(){
+const statut=document.getElementById("statut");
+const liste=document.getElementById("liste");
+
+const {data:auth,error:authError}=await client.auth.getUser();
+
+if(authError){
+statut.textContent="Erreur : "+authError.message;
+return;
+}
+
+if(!auth.user){
+statut.textContent="Connecte-toi pour voir tes notifications.";
+return;
+}
+
+const {data,error}=await client
+.from("notifications")
+.select("id,title,content,is_read,created_at")
+.eq("user_id",auth.user.id)
+.order("created_at",{ascending:false});
+
+if(error){
+statut.textContent="Erreur : "+error.message;
+return;
+}
+
+liste.innerHTML="";
+
+if(!data||data.length===0){
+statut.textContent="Tu n'as aucune notification pour le moment. ❤️";
+return;
+}
+
+statut.textContent="Tu as "+data.length+" notification(s). ❤️";
+
+data.forEach(n=>{
+const carte=document.createElement("div");
+carte.className="notification "+(!n.is_read?"non-lue":"");
+
+const titre=document.createElement("h3");
+titre.textContent=n.title||"Notification LoveWorld";
+
+const contenu=document.createElement("p");
+contenu.textContent=n.content||"Nouvelle notification.";
+
+const date=document.createElement("div");
+date.className="date";
+date.textContent=new Date(n.created_at).toLocaleString("fr-FR");
+
+carte.append(titre,contenu,date);
+
+if(!n.is_read){
+const bouton=document.createElement("button");
+bouton.textContent="Marquer comme lue ❤️";
+
+bouton.onclick=async()=>{
+bouton.disabled=true;
+
+const {error}=await client
+.from("notifications")
+.update({is_read:true})
+.eq("id",n.id)
+.eq("user_id",auth.user.id);
+
+if(error){
+bouton.disabled=false;
+alert("Erreur : "+error.message);
+return;
+}
+
+chargerNotifications();
+};
+
+carte.appendChild(bouton);
+}
+
+liste.appendChild(carte);
+});
+}
+
+chargerNotifications();
+</script>
+</body>
+</html>
