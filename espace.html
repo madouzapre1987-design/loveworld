@@ -5,38 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Accueil LoveWorld</title>
 
+<link rel="stylesheet" href="loveworld-mobile.css">
+
 <style>
 *{box-sizing:border-box}
+
 body{
   margin:0;
   font-family:Arial,sans-serif;
   background:#fff5f7;
   color:#333;
+  font-size:19px;
+  line-height:1.6;
 }
+
 header{
   background:#e91e63;
   color:white;
   text-align:center;
-  padding:20px;
+  padding:25px 15px;
 }
+
+header h1{font-size:32px}
+header p{font-size:19px}
+
 main{
-  padding:15px;
-  padding-bottom:110px;
+  padding:20px;
+  padding-bottom:130px;
+  max-width:750px;
+  margin:auto;
 }
+
 .card{
   background:white;
-  padding:18px;
-  margin:15px 0;
-  border-radius:15px;
+  padding:24px;
+  margin:20px 0;
+  border-radius:18px;
   box-shadow:0 2px 8px #ddd;
 }
+
 button{
   background:#e91e63;
   color:white;
   border:0;
-  padding:12px 20px;
-  border-radius:20px;
+  padding:15px 22px;
+  border-radius:25px;
+  font-size:18px;
+  min-height:52px;
+  cursor:pointer;
 }
+
+a{text-decoration:none}
+
 nav{
   position:fixed;
   bottom:0;
@@ -44,18 +64,32 @@ nav{
   background:white;
   width:100%;
   display:flex;
-  justify-content:space-around;
-  padding:10px 2px;
+  overflow-x:auto;
+  justify-content:flex-start;
+  padding:12px 5px;
   box-shadow:0 -2px 8px #ddd;
+  z-index:1000;
 }
+
 nav a{
   color:#e91e63;
   text-decoration:none;
   text-align:center;
-  font-size:9px;
-  flex:1;
+  font-size:14px;
+  flex:0 0 82px;
+  min-width:82px;
+  padding:5px;
 }
-h2{color:#e91e63}
+
+h2{
+  color:#e91e63;
+  font-size:26px;
+}
+
+p{
+  font-size:19px;
+  line-height:1.7;
+}
 </style>
 </head>
 
