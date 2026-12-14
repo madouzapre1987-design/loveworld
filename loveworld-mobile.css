@@ -1,0 +1,74 @@
+/* LOVEWORLD - DESIGN MOBILE */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 19px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  font-size: 19px;
+  line-height: 1.7;
+}
+
+h1 {
+  font-size: 32px;
+}
+
+h2 {
+  font-size: 26px;
+}
+
+h3 {
+  font-size: 22px;
+}
+
+p, label, li {
+  font-size: 19px;
+  line-height: 1.7;
+}
+
+button {
+  font-size: 18px;
+  min-height: 52px;
+  padding: 14px 20px;
+}
+
+input, select, textarea {
+  width: 100%;
+  font-size: 18px;
+  min-height: 50px;
+  padding: 13px;
+}
+
+.card, .profil, .container, .box {
+  padding: 22px;
+  margin: 18px 0;
+}
+
+img, audio, video {
+  max-width: 100%;
+}
+
+nav {
+  overflow-x: auto;
+  justify-content: flex-start;
+}
+
+nav a {
+  flex: 0 0 75px;
+  min-width: 75px;
+  font-size: 13px;
+  padding: 5px;
+  text-align: center;
+}
+
+@media (max-width: 380px) {
+  html {
+    font-size: 17px;
+  }
+}
