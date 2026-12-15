@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abonnés - LoveWorld</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+body{margin:0;font-family:Arial;background:#fff3f7;color:#333}
+header{background:#e91e63;color:white;text-align:center;padding:20px}
+nav{background:white;padding:14px;text-align:center}
+nav a{color:#e91e63;text-decoration:none;font-weight:bold}
+.container{max-width:650px;margin:20px auto;padding:12px}
+.card{background:white;padding:15px;border-radius:12px;margin-bottom:12px}
+.tabs{display:flex;gap:10px}
+.tabs button{flex:1;padding:13px;border:0;border-radius:9px;background:#f8dce7;color:#d81b60;font-weight:bold}
+.tabs button.active{background:#e91e63;color:white}
+.member{display:flex;align-items:center;gap:12px}
+.avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;background:#eee}
+.info{flex:1}
+.name{font-weight:bold}
+button.action{border:0;background:#e91e63;color:white;padding:10px;border-radius:8px}
+.status{text-align:center;color:#e91e63;padding:15px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>❤️ LoveWorld</h2>
+<div>Abonnés et abonnements</div>
+</header>
+
+<nav>
+<a href="communaute.html">← Retour à la communauté</a>
+</nav>
+
+<div class="container">
+
+<div class="card">
+<h3>👥 Mon réseau</h3>
+<div class="tabs">
+<button id="followersTab" class="active">Abonnés</button>
+<button id="followingTab">Abonnements</button>
+</div>
+</div>
+
+<div id="status" class="status">Chargement...</div>
+<div id="list"></div>
+
+</div>
+
+<script>
+const db=window.supabase.createClient(
+"https://eqlmdozkbzkbclxqpurg.supabase.co",
+"sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-"
+);
+
+let user=null;
+let mode="followers";
+
+function escapeHTML(v){
+ return String(v||"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#039;"
+ })[c]);
+}
+
+function nameOf(p){
+ return p?.full_name||"Membre LoveWorld";
+}
+
+function photoOf(p){
+ return p?.profile_photo||p?.photo_url||
+ "https://ui-avatars.com/api/?name=Membre&background=e91e63&color=fff";
+}
+
+async function showList(){
+
+ const list=document.getElementById("list");
+ const status=document.getElementById("status");
+
+ list.innerHTML="";
+ status.textContent="Chargement...";
+
+ const column=mode==="followers"?"following_id":"follower_id";
+ const other=mode==="followers"?"follower_id":"following_id";
+
+ const {data:rows,error}=await db
+ .from("community_follows")
+ .select("follower_id,following_id")
+ .eq(column,user.id);
+
+ if(error){
+  status.textContent="Erreur : "+error.message;
+  return;
+ }
+
+ if(!rows || rows.length===0){
+  status.textContent=mode==="followers"
+  ?"Tu n'as pas encore d'abonnés ❤️"
+  :"Tu ne suis encore aucun membre ❤️";
+  return;
+ }
+
+ const ids=rows.map(r=>r[other]);
+
+ const {data:profiles,error:profileError}=await db
+ .from("profiles")
+ .select("id,full_name,profile_photo,photo_url")
+ .in("id",ids);
+
+ if(profileError){
+  status.textContent="Erreur : "+profileError.message;
+  return;
+ }
+
+ status.textContent=rows.length+
+ (mode==="followers"?" abonné(s) ❤️":" abonnement(s) ❤️");
+
+ for(const row of rows){
+
+  const id=row[other];
+  const p=(profiles||[]).find(x=>x.id===id);
+  if(!p) continue;
+
+  const div=document.createElement("div");
+  div.className="card";
+
+  div.innerHTML=`
+   <div class="member">
+    <img class="avatar" src="${escapeHTML(photoOf(p))}">
+    <div class="info">
+     <div class="name">${escapeHTML(nameOf(p))}</div>
+     <small>❤️ Membre LoveWorld</small>
+    </div>
+    <button class="action"></button>
+   </div>
+  `;
+
+  const btn=div.querySelector("button");
+
+  if(mode==="following"){
+   btn.textContent="Se désabonner";
+   btn.onclick=()=>unfollow(id);
+  }else{
+   const {data:existing}=await db
+    .from("community_follows")
+    .select("id")
+    .eq("follower_id",user.id)
+    .eq("following_id",id)
+    .maybeSingle();
+
+   btn.textContent=existing?"Abonné(e)":"Suivre";
+
+   btn.onclick=()=>follow(id);
+  }
+
+  list.appendChild(div);
+ }
+}
+
+async function follow(id){
+
+ const {error}=await db
+ .from("community_follows")
+ .insert({
+  follower_id:user.id,
+  following_id:id
+ });
+
+ if(error){
+  alert("Erreur : "+error.message);
+  return;
+ }
+
+ showList();
+}
+
+async function unfollow(id){
+
+ if(!confirm("Veux-tu te désabonner de ce membre ?"))return;
+
+ const {error}=await db
+ .from("community_follows")
+ .delete()
+ .eq("follower_id",user.id)
+ .eq("following_id",id);
+
+ if(error){
+  alert(error.message);
+  return;
+ }
+
+ showList();
+}
+
+document.getElementById("followersTab").onclick=()=>{
+ mode="followers";
+ followersTab.classList.add("active");
+ followingTab.classList.remove("active");
+ showList();
+};
+
+document.getElementById("followingTab").onclick=()=>{
+ mode="following";
+ followingTab.classList.add("active");
+ followersTab.classList.remove("active");
+ showList();
+};
+
+async function init(){
+
+ const {data,error}=await db.auth.getUser();
+
+ if(error||!data.user){
+  status.textContent="Connecte-toi pour voir ton réseau.";
+  return;
+ }
+
+ user=data.user;
+ showList();
+}
+
+init();
+</script>
+
+</body>
+</html>
