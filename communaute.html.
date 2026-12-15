@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Communauté - LoveWorld</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#fff5f8;
+ color:#333;
+}
+
+header{
+ background:#e91e63;
+ color:white;
+ text-align:center;
+ padding:20px;
+}
+
+main{
+ max-width:700px;
+ margin:auto;
+ padding:15px;
+ padding-bottom:100px;
+}
+
+h2{color:#e91e63}
+
+.card{
+ background:white;
+ border-radius:16px;
+ padding:18px;
+ margin:18px 0;
+ box-shadow:0 2px 8px #ddd;
+}
+
+textarea{
+ width:100%;
+ min-height:110px;
+ padding:14px;
+ border:1px solid #ddd;
+ border-radius:12px;
+ font-size:16px;
+ resize:vertical;
+}
+
+button{
+ background:#e91e63;
+ color:white;
+ border:0;
+ border-radius:25px;
+ padding:12px 18px;
+ margin:5px;
+ font-size:15px;
+ cursor:pointer;
+}
+
+button:disabled{background:#aaa}
+
+.post{
+ background:white;
+ border-radius:16px;
+ padding:18px;
+ margin:18px 0;
+ box-shadow:0 2px 8px #ddd;
+}
+
+.auteur{
+ font-weight:bold;
+ color:#e91e63;
+ font-size:18px;
+}
+
+.date{
+ color:#888;
+ font-size:12px;
+}
+
+.contenu{
+ font-size:17px;
+ line-height:1.6;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+
+.actions{
+ display:flex;
+ flex-wrap:wrap;
+ gap:5px;
+ margin-top:12px;
+}
+
+.commentaire{
+ background:#fff1f5;
+ padding:10px;
+ border-radius:10px;
+ margin:8px 0;
+}
+
+.commentaire strong{
+ color:#e91e63;
+}
+
+.zone-commentaire{
+ display:flex;
+ gap:5px;
+ margin-top:12px;
+}
+
+.zone-commentaire input{
+ flex:1;
+ min-width:0;
+ padding:12px;
+ border:1px solid #ddd;
+ border-radius:20px;
+ font-size:15px;
+}
+
+.message{
+ color:#e91e63;
+ font-size:14px;
+}
+
+nav{
+ position:fixed;
+ bottom:0;
+ left:0;
+ width:100%;
+ background:white;
+ display:flex;
+ overflow-x:auto;
+ padding:10px;
+ box-shadow:0 -2px 8px #ddd;
+}
+
+nav a{
+ flex:0 0 85px;
+ text-align:center;
+ color:#e91e63;
+ text-decoration:none;
+ font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>❤️ LoveWorld</h1>
+<p>L'amour n'a pas de frontières</p>
+</header>
+
+<main>
+
+<h2>👥 Communauté LoveWorld</h2>
+
+<p>
+Bienvenue dans notre communauté !
+Partage tes idées et échange avec les autres membres.
+</p>
+
+<div class="card">
+
+<h3>📝 Quoi de neuf ?</h3>
+
+<textarea id="nouveauPost"
+placeholder="Exprime-toi avec toute la communauté..."></textarea>
+
+<button id="publier">📤 Publier</button>
+
+<p id="messagePublication" class="message"></p>
+
+</div>
+
+<h2>🌍 Publications des membres</h2>
+
+<button id="actualiser">🔄 Actualiser</button>
+
+<div id="fil">
+Chargement des publications... ❤️
+</div>
+
+</main>
+
+<nav>
+<a href="espace.html">🏠<br>Accueil</a>
+<a href="communaute.html">👥<br>Communauté</a>
+<a href="rencontres.html">❤️<br>Rencontres</a>
+<a href="matchs.html">💕<br>Matchs</a>
+<a href="messages.html">💌<br>Messages</a>
+<a href="videos.html">🎥<br>Vidéos</a>
+<a href="profil.html">👤<br>Profil</a>
+</nav>
+
+<script>
+
+const client=supabase.createClient(
+ "https://eqlmdozkbzkbclxqpurg.supabase.co",
+ "sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-"
+);
+
+let utilisateur=null;
+
+
+// CONNEXION
+
+async function verifierConnexion(){
+
+ const {data,error}=await client.auth.getUser();
+
+ if(error || !data.user){
+
+  document.getElementById("fil").textContent=
+  "Connecte-toi pour accéder à la communauté LoveWorld.";
+
+  document.getElementById("publier").disabled=true;
+
+  return false;
+ }
+
+ utilisateur=data.user;
+
+ return true;
+}
+
+
+// PUBLIER
+
+async function publier(){
+
+ const texte=document.getElementById("nouveauPost").value.trim();
+
+ const message=document.getElementById("messagePublication");
+
+ if(!texte){
+  message.textContent="Écris un message avant de publier.";
+  return;
+ }
+
+ if(texte.length>5000){
+  message.textContent="Ton message est trop long (5000 caractères maximum).";
+  return;
+ }
+
+ const bouton=document.getElementById("publier");
+
+ bouton.disabled=true;
+
+ const {error}=await client
+ .from("community_posts")
+ .insert({
+  user_id:utilisateur.id,
+  content:texte
+ });
+
+ if(error){
+
+  message.textContent="Erreur : "+error.message;
+
+ }else{
+
+  document.getElementById("nouveauPost").value="";
+
+  message.textContent="Publication partagée avec succès ! ❤️";
+
+  await chargerPublications();
+
+ }
+
+ bouton.disabled=false;
+
+}
+
+
+// CHARGER LES PUBLICATIONS
+
+async function chargerPublications(){
+
+ const fil=document.getElementById("fil");
+
+ fil.textContent="Chargement... ❤️";
+
+ const {data:posts,error}=await client
+ .from("community_posts")
+ .select("id,user_id,content,created_at")
+ .order("created_at",{ascending:false});
+
+ if(error){
+
+  fil.textContent="Erreur : "+error.message;
+
+  return;
+ }
+
+ fil.innerHTML="";
+
+ if(!posts || posts.length===0){
+
+  fil.textContent="Aucune publication pour le moment. Sois le premier à partager ! ❤️";
+
+  return;
+ }
+
+ const ids=[...new Set(posts.map(p=>p.user_id))];
+
+ const {data:profils,error:erreurProfils}=await client
+ .from("profiles")
+ .select("id,full_name")
+ .in("id",ids);
+
+ if(erreurProfils){
+
+  fil.textContent="Impossible de charger les auteurs : "+erreurProfils.message;
+
+  return;
+ }
+
+ const noms={};
+
+ (profils||[]).forEach(p=>{
+  noms[p.id]=p.full_name||"Membre LoveWorld";
+ });
+
+ for(const post of posts){
+
+  await afficherPublication(post,noms[post.user_id]||"Membre LoveWorld");
+
+ }
+
+}
+
+
+// AFFICHER UNE PUBLICATION
+
+async function afficherPublication(post,nomAuteur){
+
+ const fil=document.getElementById("fil");
+
+ const carte=document.createElement("div");
+
+ carte.className="post";
+
+ const auteur=document.createElement("div");
+
+ auteur.className="auteur";
+
+ auteur.textContent="👤 "+nomAuteur;
+
+ carte.appendChild(auteur);
+
+ const date=document.createElement("div");
+
+ date.className="date";
+
+ date.textContent=new Date(post.created_at).toLocaleString("fr-FR");
+
+ carte.appendChild(date);
+
+ const contenu=document.createElement("p");
+
+ contenu.className="contenu";
+
+ contenu.textContent=post.content||"";
+
+ carte.appendChild(contenu);
+
+
+ // J'AIME
+
+ const {data:likes,error:erreurLikes}=await client
+ .from("community_post_likes")
+ .select("id,user_id")
+ .eq("post_id",post.id);
+
+ if(erreurLikes){
+
+  const erreur=document.createElement("p");
+  erreur.className="message";
+  erreur.textContent="Impossible de charger les J'aime : "+erreurLikes.message;
+  carte.appendChild(erreur);
+  fil.appendChild(carte);
+  return;
+ }
+
+ const dejaAime=likes.some(l=>l.user_id===utilisateur.id);
+
+ const boutonLike=document.createElement("button");
+
+ boutonLike.textContent=(dejaAime?"❤️ J'aime déjà":"🤍 J'aime")+" ("+likes.length+")";
+
+ boutonLike.addEventListener("click",async()=>{
+
+  boutonLike.disabled=true;
+
+  if(dejaAime){
+
+   const monLike=likes.find(l=>l.user_id===utilisateur.id);
+
+   const {error}=await client
+    .from("community_post_likes")
+    .delete()
+    .eq("id",monLike.id);
+
+   if(error) alert(error.message);
+
+  }else{
+
+   const {error}=await client
+    .from("community_post_likes")
+    .insert({
+     post_id:post.id,
+     user_id:utilisateur.id
+    });
+
+   if(error) alert(error.message);
+
+  }
+
+  await chargerPublications();
+
+ });
+
+ const actions=document.createElement("div");
+
+ actions.className="actions";
+
+ actions.appendChild(boutonLike);
+
+
+ // SUPPRIMER SA PUBLICATION
+
+ if(post.user_id===utilisateur.id){
+
+  const supprimer=document.createElement("button");
+
+  supprimer.textContent="🗑️ Supprimer";
+
+  supprimer.addEventListener("click",async()=>{
+
+   if(!confirm("Supprimer cette publication ?"))return;
+
+   const {error}=await client
+    .from("community_posts")
+    .delete()
+    .eq("id",post.id)
+    .eq("user_id",utilisateur.id);
+
+   if(error){
+
+    alert("Erreur : "+error.message);
+
+   }else{
+
+    await chargerPublications();
+
+   }
+
+  });
+
+  actions.appendChild(supprimer);
+
+ }
+
+ carte.appendChild(actions);
+
+
+ // COMMENTAIRES
+
+ const titre=document.createElement("h4");
+
+ titre.textContent="💬 Commentaires";
+
+ carte.appendChild(titre);
+
+ const zoneCommentaires=document.createElement("div");
+
+ carte.appendChild(zoneCommentaires);
+
+ const {data:commentaires,error:erreurCommentaires}=await client
+  .from("community_comments")
+  .select("id,user_id,content,created_at")
+  .eq("post_id",post.id)
+  .order("created_at",{ascending:true});
+
+ if(erreurCommentaires){
+
+  const erreur=document.createElement("p");
+  erreur.className="message";
+  erreur.textContent="Erreur commentaires : "+erreurCommentaires.message;
+  zoneCommentaires.appendChild(erreur);
+
+ }else{
+
+  const idsCommentaires=[...new Set((commentaires||[]).map(c=>c.user_id))];
+
+  let nomsCommentaires={};
+
+  if(idsCommentaires.length){
+
+   const {data:pc}=await client
+    .from("profiles")
+    .select("id,full_name")
+    .in("id",idsCommentaires);
+
+   (pc||[]).forEach(p=>{
+    nomsCommentaires[p.id]=p.full_name||"Membre LoveWorld";
+   });
+
+  }
+
+  (commentaires||[]).forEach(c=>{
+
+   const bloc=document.createElement("div");
+
+   bloc.className="commentaire";
+
+   const nom=document.createElement("strong");
+
+   nom.textContent=(nomsCommentaires[c.user_id]||"Membre LoveWorld")+" : ";
+
+   const texte=document.createElement("span");
+
+   texte.textContent=c.content;
+
+   bloc.appendChild(nom);
+   bloc.appendChild(texte);
+
+   if(c.user_id===utilisateur.id){
+
+    const supprimerCommentaire=document.createElement("button");
+
+    supprimerCommentaire.textContent="🗑️";
+
+    supprimerCommentaire.addEventListener("click",async()=>{
+
+     if(!confirm("Supprimer ce commentaire ?"))return;
+
+     const {error}=await client
+      .from("community_comments")
+      .delete()
+      .eq("id",c.id)
+      .eq("user_id",utilisateur.id);
+
+     if(error){
+      alert(error.message);
+     }else{
+      await chargerPublications();
+     }
+
+    });
+
+    bloc.appendChild(supprimerCommentaire);
+
+   }
+
+   zoneCommentaires.appendChild(bloc);
+
+  });
+
+  if(!commentaires.length){
+
+   zoneCommentaires.textContent="Aucun commentaire pour le moment.";
+
+  }
+
+ }
+
+
+ // AJOUTER UN COMMENTAIRE
+
+ const zone=document.createElement("div");
+
+ zone.className="zone-commentaire";
+
+ const input=document.createElement("input");
+
+ input.placeholder="Écrire un commentaire...";
+
+ input.maxLength=2000;
+
+ const envoyer=document.createElement("button");
+
+ envoyer.textContent="Envoyer";
+
+ envoyer.addEventListener("click",async()=>{
+
+  const texte=input.value.trim();
+
+  if(!texte)return;
+
+  envoyer.disabled=true;
+
+  const {error}=await client
+   .from("community_comments")
+   .insert({
+    post_id:post.id,
+    user_id:utilisateur.id,
+    content:texte
+   });
+
+  if(error){
+
+   alert("Erreur : "+error.message);
+   envoyer.disabled=false;
+
+  }else{
+
+   await chargerPublications();
+
+  }
+
+ });
+
+ zone.appendChild(input);
+
+ zone.appendChild(envoyer);
+
+ carte.appendChild(zone);
+
+ fil.appendChild(carte);
+
+}
+
+
+// INITIALISATION
+
+document.getElementById("publier").addEventListener("click",publier);
+
+document.getElementById("actualiser").addEventListener("click",chargerPublications);
+
+async function demarrer(){
+
+ const ok=await verifierConnexion();
+
+ if(ok){
+
+  await chargerPublications();
+
+ }
+
+}
+
+demarrer();
+
+</script>
+
+</body>
+</html>
