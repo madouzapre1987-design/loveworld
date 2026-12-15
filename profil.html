@@ -2,98 +2,70 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mon profil - LoveWorld</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+
+body{
+ margin:0;padding:15px;
+ font-family:Arial,sans-serif;
+ background:#fff5f7;color:#333;
 }
 
-body {
-  margin: 0;
-  padding: 20px;
-  font-family: Arial, sans-serif;
-  background: #fff5f7;
-  color: #333;
+header{text-align:center;color:#e91e63}
+
+.container{
+ max-width:550px;margin:20px auto;
+ background:white;padding:22px;
+ border-radius:18px;
+ box-shadow:0 3px 12px #0001;
 }
 
-header {
-  text-align: center;
-  color: #e91e63;
-  margin-bottom: 20px;
+h2{text-align:center;color:#e91e63}
+
+label{
+ display:block;margin-top:18px;
+ font-weight:bold;font-size:17px;
 }
 
-.container {
-  max-width: 500px;
-  margin: auto;
-  background: white;
-  padding: 22px;
-  border-radius: 15px;
-  box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+input,select,textarea{
+ width:100%;padding:14px;
+ margin-top:7px;border:1px solid #ddd;
+ border-radius:10px;font-size:17px;
 }
 
-h2 {
-  text-align: center;
-  color: #e91e63;
+textarea{min-height:110px}
+
+#photoPreview{
+ display:block;width:160px;height:160px;
+ margin:15px auto;border-radius:50%;
+ object-fit:cover;border:4px solid #e91e63;
+ background:#fff0f5;
 }
 
-label {
-  display: block;
-  margin-top: 15px;
-  font-weight: bold;
+button{
+ width:100%;padding:16px;margin-top:22px;
+ border:0;border-radius:12px;
+ background:#e91e63;color:white;
+ font-size:18px;font-weight:bold;
 }
 
-input, select, textarea {
-  width: 100%;
-  padding: 12px;
-  margin-top: 6px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  font-size: 16px;
+button:disabled{opacity:.6}
+
+.message{
+ padding:12px;margin:15px 0;
+ text-align:center;border-radius:10px;
+ overflow-wrap:anywhere;
 }
 
-textarea {
-  min-height: 110px;
-  resize: vertical;
-}
-
-button {
-  width: 100%;
-  padding: 14px;
-  margin-top: 20px;
-  border: none;
-  border-radius: 8px;
-  background: #e91e63;
-  color: white;
-  font-size: 16px;
-  font-weight: bold;
-}
-
-button:disabled {
-  opacity: 0.6;
-}
-
-.message {
-  text-align: center;
-  margin: 15px 0;
-  padding: 10px;
-  border-radius: 8px;
-  overflow-wrap: anywhere;
-}
-
-.liens {
-  text-align: center;
-  margin-top: 20px;
-}
-
-.liens a {
-  display: inline-block;
-  margin: 7px;
-  color: #e91e63;
-  text-decoration: none;
+.liens{text-align:center;margin-top:20px}
+.liens a{
+ display:inline-block;margin:8px;
+ color:#e91e63;text-decoration:none;
 }
 </style>
 </head>
@@ -101,216 +73,274 @@ button:disabled {
 <body>
 
 <header>
-  <h1>❤️ LoveWorld</h1>
-  <p>L'amour n'a pas de frontières</p>
+<h1>❤️ LoveWorld</h1>
+<p>L'amour n'a pas de frontières</p>
 </header>
 
 <div class="container">
 
-  <h2>Mon profil</h2>
+<h2>👤 Mon profil</h2>
 
-  <div id="message" class="message">
-    Chargement de ton profil...
-  </div>
+<div id="message" class="message">
+Chargement de ton profil...
+</div>
 
-  <form id="profilForm">
+<form id="profilForm">
 
-    <label for="nom">Nom complet</label>
-    <input type="text" id="nom" required>
+<label>📷 Ma photo de profil</label>
 
-    <label for="ville">Ville</label>
-    <input type="text" id="ville">
+<img id="photoPreview"
+src="https://placehold.co/200x200/fff0f5/e91e63?text=Ma+photo"
+alt="Ma photo de profil">
 
-    <label for="pays">Pays</label>
-    <input type="text" id="pays">
+<input
+type="file"
+id="photoFichier"
+accept="image/*">
 
-    <label for="genre">Genre</label>
-    <select id="genre" required>
-      <option value="">Choisir</option>
-      <option value="Homme">Homme</option>
-      <option value="Femme">Femme</option>
-    </select>
+<label for="nom">Nom complet</label>
+<input type="text" id="nom" required>
 
-    <label for="photo">Lien de la photo de profil</label>
-    <input type="url" id="photo" placeholder="https://...">
+<label for="ville">Ville</label>
+<input type="text" id="ville">
 
-    <label for="bio">À propos de moi</label>
-    <textarea id="bio" placeholder="Présente-toi..."></textarea>
+<label for="pays">Pays</label>
+<input type="text" id="pays">
 
-    <button type="submit" id="boutonEnregistrer">
-      Enregistrer mon profil
-    </button>
+<label for="genre">Genre</label>
+<select id="genre" required>
+<option value="">Choisir</option>
+<option value="Homme">Homme</option>
+<option value="Femme">Femme</option>
+</select>
 
-  </form>
+<label for="bio">À propos de moi</label>
+<textarea id="bio" placeholder="Présente-toi..."></textarea>
 
-  <div class="liens">
-    
-    <a href="espace.html">🏠 Accueil</a> <a href="rencontres.html">❤️ Rencontres</a>
-    <a href="matchs.html">💕 Mes Matchs</a>
-    <a href="messages.html">💬 Messages</a>
-  </div>
+<button type="submit" id="boutonEnregistrer">
+❤️ ENREGISTRER MON PROFIL
+</button>
+
+</form>
+
+<div class="liens">
+<a href="espace.html">🏠 Accueil</a>
+<a href="rencontres.html">❤️ Rencontres</a>
+<a href="matchs.html">💕 Mes Matchs</a>
+<a href="messages.html">💬 Messages</a>
+</div>
 
 </div>
 
 <script>
-const SUPABASE_URL = "https://eqlmdozkbzkbclxqpurg.supabase.co";
+const SUPABASE_URL =
+"https://eqlmdozkbzkbclxqpurg.supabase.co";
 
-const SUPABASE_KEY = "sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
+const SUPABASE_KEY =
+"sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
 
 const client = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
+SUPABASE_URL,
+SUPABASE_KEY
 );
 
 const formulaire = document.getElementById("profilForm");
 const message = document.getElementById("message");
 const bouton = document.getElementById("boutonEnregistrer");
+const photoFichier = document.getElementById("photoFichier");
+const photoPreview = document.getElementById("photoPreview");
 
 let utilisateurId = null;
-let photoProfilExistante = "";
+let photoExistante = "";
+let nouvellePhoto = null;
 
-// Afficher un message
-function afficherMessage(texte, erreur = false) {
-  message.textContent = texte;
-  message.style.background = erreur ? "#ffe0e0" : "#e8f8ed";
-  message.style.color = erreur ? "#b00020" : "#176b35";
+function afficherMessage(texte, erreur=false){
+ message.textContent = texte;
+ message.style.background = erreur ? "#ffe0e0" : "#e8f8ed";
+ message.style.color = erreur ? "#b00020" : "#176b35";
 }
 
-// Charger les informations déjà enregistrées
-async function chargerProfil() {
-  afficherMessage("Chargement de ton profil...");
+// Prévisualiser la photo choisie
+photoFichier.addEventListener("change",function(){
 
-  try {
-    const { data: sessionData, error: sessionError } =
-      await client.auth.getUser();
+ const fichier = this.files[0];
 
-    if (sessionError) throw sessionError;
+ if(!fichier) return;
 
-    if (!sessionData.user) {
-      afficherMessage(
-        "Tu dois te connecter pour consulter ton profil.",
-        true
-      );
-      return;
-    }
+ if(!fichier.type.startsWith("image/")){
+  afficherMessage("Choisis une image valide.",true);
+  this.value = "";
+  return;
+ }
 
-    utilisateurId = sessionData.user.id;
+ if(fichier.size > 5*1024*1024){
+  afficherMessage("La photo doit faire moins de 5 Mo.",true);
+  this.value = "";
+  return;
+ }
 
-    const { data: profil, error } = await client
-      .from("profiles")
-      .select("*")
-      .eq("id", utilisateurId)
-      .maybeSingle();
+ nouvellePhoto = fichier;
 
-    if (error) throw error;
+ photoPreview.src = URL.createObjectURL(fichier);
 
-    if (!profil) {
-      afficherMessage(
-        "Aucun profil enregistré pour ce compte. Tu peux compléter le formulaire."
-      );
-      return;
-    }
-
-    document.getElementById("nom").value =
-      profil.full_name || "";
-
-    document.getElementById("ville").value =
-      profil.ville || profil.city || "";
-
-    document.getElementById("pays").value =
-      profil.pays || profil.country || "";
-
-    document.getElementById("genre").value =
-      profil.genre || profil.gender || "";
-
-    photoProfilExistante =
-      profil.profile_photo || profil.photo_url || "";
-
-    document.getElementById("photo").value =
-      photoProfilExistante;
-
-    document.getElementById("bio").value =
-      profil.bio || "";
-
-    afficherMessage("Ton profil a été chargé avec succès ❤️");
-
-  } catch (error) {
-    console.error("Erreur chargement :", error);
-
-    afficherMessage(
-      "Erreur lors du chargement : " + error.message,
-      true
-    );
-  }
-}
-
-// Enregistrer les informations
-formulaire.addEventListener("submit", async function(e) {
-  e.preventDefault();
-
-  bouton.disabled = true;
-  bouton.textContent = "Enregistrement...";
-
-  try {
-    const { data: sessionData, error: sessionError } =
-      await client.auth.getUser();
-
-    if (sessionError) throw sessionError;
-
-    if (!sessionData.user) {
-      throw new Error("Tu dois te connecter avant d'enregistrer ton profil.");
-    }
-
-    utilisateurId = sessionData.user.id;
-
-    const nom = document.getElementById("nom").value.trim();
-    const ville = document.getElementById("ville").value.trim();
-    const pays = document.getElementById("pays").value.trim();
-    const genre = document.getElementById("genre").value;
-    const photoSaisie = document.getElementById("photo").value.trim();
-    const bio = document.getElementById("bio").value.trim();
-
-    const photo = photoSaisie || photoProfilExistante || null;
-
-    const profil = {
-      id: utilisateurId,
-      full_name: nom,
-      city: ville,
-      ville: ville,
-      country: pays,
-      pays: pays,
-      gender: genre,
-      genre: genre,
-      profile_photo: photo,
-      photo_url: photo,
-      bio: bio
-    };
-
-    const { error } = await client
-      .from("profiles")
-      .upsert(profil, { onConflict: "id" });
-
-    if (error) throw error;
-
-    photoProfilExistante = photo || "";
-
-    afficherMessage("Ton profil a été enregistré avec succès ! ❤️");
-
-  } catch (error) {
-    console.error("Erreur enregistrement :", error);
-
-    afficherMessage(
-      "Erreur lors de l'enregistrement : " + error.message,
-      true
-    );
-
-  } finally {
-    bouton.disabled = false;
-    bouton.textContent = "Enregistrer mon profil";
-  }
+ afficherMessage("Photo sélectionnée ! Tu peux enregistrer. ❤️");
 });
 
-// Démarrer le chargement
+// Charger le profil
+async function chargerProfil(){
+
+ try{
+
+  const {data,error} = await client.auth.getUser();
+
+  if(error) throw error;
+
+  if(!data.user){
+   afficherMessage("Connecte-toi pour consulter ton profil.",true);
+   return;
+  }
+
+  utilisateurId = data.user.id;
+
+  const {data:profil,error:erreur} = await client
+   .from("profiles")
+   .select("*")
+   .eq("id",utilisateurId)
+   .maybeSingle();
+
+  if(erreur) throw erreur;
+
+  if(profil){
+
+   document.getElementById("nom").value =
+   profil.full_name || "";
+
+   document.getElementById("ville").value =
+   profil.ville || profil.city || "";
+
+   document.getElementById("pays").value =
+   profil.pays || profil.country || "";
+
+   document.getElementById("genre").value =
+   profil.genre || profil.gender || "";
+
+   document.getElementById("bio").value =
+   profil.bio || "";
+
+   photoExistante =
+   profil.profile_photo || profil.photo_url || "";
+
+   if(photoExistante){
+    photoPreview.src = photoExistante;
+   }
+  }
+
+  afficherMessage("Ton profil a été chargé avec succès ❤️");
+
+ }catch(error){
+
+  afficherMessage("Erreur : "+error.message,true);
+ }
+}
+
+// Enregistrer le profil et envoyer la photo
+formulaire.addEventListener("submit",async function(e){
+
+ e.preventDefault();
+
+ bouton.disabled = true;
+ bouton.textContent = "Enregistrement...";
+
+ try{
+
+  const {data,error} = await client.auth.getUser();
+
+  if(error) throw error;
+
+  if(!data.user){
+   throw new Error("Tu dois te connecter.");
+  }
+
+  utilisateurId = data.user.id;
+
+  let photo = photoExistante;
+
+  // Envoyer la nouvelle photo dans Supabase
+  if(nouvellePhoto){
+
+   const extension =
+   nouvellePhoto.name.split(".").pop().toLowerCase();
+
+   const nomFichier =
+   utilisateurId + "/" + Date.now() + "." + extension;
+
+   const {error:uploadError} = await client
+    .storage
+    .from("profile-photos")
+    .upload(nomFichier,nouvellePhoto,{
+     cacheControl:"3600",
+     upsert:false,
+     contentType:nouvellePhoto.type
+    });
+
+   if(uploadError) throw uploadError;
+
+   const {data:urlData} = client
+    .storage
+    .from("profile-photos")
+    .getPublicUrl(nomFichier);
+
+   photo = urlData.publicUrl;
+  }
+
+  const nom = document.getElementById("nom").value.trim();
+  const ville = document.getElementById("ville").value.trim();
+  const pays = document.getElementById("pays").value.trim();
+  const genre = document.getElementById("genre").value;
+  const bio = document.getElementById("bio").value.trim();
+
+  const profil = {
+   id:utilisateurId,
+   full_name:nom,
+   city:ville,
+   ville:ville,
+   country:pays,
+   pays:pays,
+   gender:genre,
+   genre:genre,
+   profile_photo:photo || null,
+   photo_url:photo || null,
+   bio:bio
+  };
+
+  const {error:saveError} = await client
+   .from("profiles")
+   .upsert(profil,{onConflict:"id"});
+
+  if(saveError) throw saveError;
+
+  photoExistante = photo;
+  nouvellePhoto = null;
+  photoFichier.value = "";
+
+  if(photo){
+   photoPreview.src = photo;
+  }
+
+  afficherMessage("Ton profil et ta photo ont été enregistrés ! ❤️");
+
+ }catch(error){
+
+  afficherMessage("Erreur : "+error.message,true);
+
+ }finally{
+
+  bouton.disabled = false;
+  bouton.textContent = "❤️ ENREGISTRER MON PROFIL";
+ }
+
+});
+
 chargerProfil();
 </script>
 
