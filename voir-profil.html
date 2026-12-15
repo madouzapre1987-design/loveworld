@@ -4,195 +4,398 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Profil membre - LoveWorld</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#fff5f8;color:#333}
-header{background:#e91e63;color:white;text-align:center;padding:20px}
-main{max-width:600px;margin:auto;padding:18px}
-.carte{background:white;border-radius:18px;padding:20px;text-align:center;box-shadow:0 3px 12px #ddd}
-.photo{width:160px;height:160px;border-radius:50%;object-fit:cover;border:4px solid #ffe0eb}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#fff5f8;
+ color:#333;
+}
+
+header{
+ background:#e91e63;
+ color:white;
+ text-align:center;
+ padding:20px;
+}
+
+main{
+ max-width:600px;
+ margin:auto;
+ padding:18px;
+}
+
+.carte{
+ background:white;
+ border-radius:18px;
+ padding:22px;
+ text-align:center;
+ box-shadow:0 3px 12px #ddd;
+}
+
+.photo{
+ width:180px;
+ height:180px;
+ border-radius:50%;
+ object-fit:cover;
+ border:4px solid #ffe0eb;
+ margin:10px auto;
+ display:block;
+}
+
+.placeholder{
+ width:180px;
+ height:180px;
+ border-radius:50%;
+ background:#ffe0eb;
+ color:#e91e63;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ margin:10px auto;
+ font-size:65px;
+}
+
 h2{color:#e91e63}
-p{line-height:1.6}
-button{background:#e91e63;color:white;border:0;padding:13px 22px;border-radius:25px;margin:8px;font-size:15px}
+
+p{
+ line-height:1.7;
+ font-size:17px;
+}
+
+button{
+ background:#e91e63;
+ color:white;
+ border:0;
+ padding:15px 22px;
+ border-radius:25px;
+ margin:8px;
+ font-size:17px;
+}
+
 button:disabled{background:#aaa}
-a{color:#e91e63;text-decoration:none}
-#zoneMessage{margin-top:18px;padding:12px;background:#fff5f8;border-radius:12px}
-#messageInput{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:16px}
+
+a{
+ color:#e91e63;
+ text-decoration:none;
+ font-size:17px;
+}
+
+#zoneMessage{
+ margin-top:20px;
+ padding:15px;
+ background:#fff5f8;
+ border-radius:12px;
+ overflow-wrap:anywhere;
+}
+
+#messageInput{
+ width:100%;
+ padding:14px;
+ border:1px solid #ddd;
+ border-radius:10px;
+ font-size:17px;
+}
+
+.retour{
+ text-align:center;
+ margin:22px;
+}
 </style>
 </head>
+
 <body>
+
 <header>
 <h1>❤️ LoveWorld</h1>
 <p>L'amour n'a pas de frontières</p>
 </header>
+
 <main>
-<div class="carte" id="profil">Chargement du profil... ❤️</div>
-<p style="text-align:center">
+
+<div class="carte" id="profil">
+Chargement du profil... ❤️
+</div>
+
+<div class="retour">
 <a href="rencontres.html">💕 Retour aux rencontres</a>
-</p>
+</div>
+
 </main>
 
 <script>
-const client=supabase.createClient(
+const client = supabase.createClient(
  "https://eqlmdozkbzkbclxqpurg.supabase.co",
  "sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-"
 );
 
-let utilisateur=null;
-let profilId=null;
-let matchId=null;
+let utilisateur = null;
+let profilId = null;
+let matchId = null;
 
-async function chargerProfil(){
- const zone=document.getElementById("profil");
- profilId=new URLSearchParams(location.search).get("id");
-
- if(!profilId){
-  zone.textContent="Aucun profil sélectionné.";
-  return;
- }
-
- const {data:auth}=await client.auth.getUser();
- utilisateur=auth.user;
-
- if(!utilisateur){
-  zone.textContent="Connecte-toi pour consulter ce profil.";
-  return;
- }
-
- if(utilisateur.id===profilId){
-  zone.textContent="C'est ton propre profil.";
-  return;
- }
-
- const {data,error}=await client.from("profiles")
-  .select("id,full_name,bio,gender,genre,city,ville,country,pays,profile_photo,photo_url,date_naissance")
-  .eq("id",profilId).maybeSingle();
-
- if(error||!data){
-  zone.textContent="Impossible de charger ce profil.";
-  return;
- }
-
- zone.innerHTML="";
-
- const photo=data.profile_photo||data.photo_url;
- if(photo){
-  const img=document.createElement("img");
-  img.src=photo;
-  img.className="photo";
-  img.alt="Photo de profil";
-  img.onerror=()=>img.remove();
-  zone.appendChild(img);
- }
-
- const nom=document.createElement("h2");
- nom.textContent=data.full_name||"Membre LoveWorld";
- zone.appendChild(nom);
-
- const lieu=document.createElement("p");
- lieu.textContent="📍 "+(data.city||data.ville||"")+" "+(data.country||data.pays||"");
- zone.appendChild(lieu);
-
- if(data.date_naissance){
-  const naissance=new Date(data.date_naissance);
-  if(!Number.isNaN(naissance.getTime())){
-   let age=new Date().getFullYear()-naissance.getFullYear();
-   const m=new Date().getMonth()-naissance.getMonth();
-   if(m<0||(m===0&&new Date().getDate()<naissance.getDate())) age--;
-   const p=document.createElement("p");
-   p.textContent="🎂 "+age+" ans";
-   zone.appendChild(p);
-  }
- }
-
- const genre=document.createElement("p");
- genre.textContent="👤 "+(data.gender||data.genre||"Non renseigné");
- zone.appendChild(genre);
-
- const bio=document.createElement("p");
- bio.textContent=data.bio||"Aucune présentation pour le moment.";
- zone.appendChild(bio);
-
- await verifierMatch();
+function ajouterTexte(zone, texte, balise="p"){
+ const element = document.createElement(balise);
+ element.textContent = texte;
+ zone.appendChild(element);
+ return element;
 }
 
-async function verifierMatch(){
- const zone=document.createElement("div");
- zone.id="zoneMessage";
- document.getElementById("profil").appendChild(zone);
+async function chargerProfil(){
 
- zone.textContent="Vérification de votre Match...";
+ const zone = document.getElementById("profil");
 
- const {data,error}=await client.from("matches")
-  .select("id")
-  .or(
-   "and(user1_id.eq."+utilisateur.id+",user2_id.eq."+profilId+"),"+
-   "and(user1_id.eq."+profilId+",user2_id.eq."+utilisateur.id+")"
-  )
-  .limit(1);
+ try{
 
- if(error){
-  zone.textContent="Impossible de vérifier le Match : "+error.message;
-  return;
- }
+  profilId = new URLSearchParams(location.search).get("id");
 
- if(!data||data.length===0){
-  zone.textContent="💕 Vous devez d'abord avoir un Match pour échanger des messages.";
-  return;
- }
-
- matchId=data[0].id;
-
- const titre=document.createElement("h3");
- titre.textContent="💬 Envoyer un message";
- zone.appendChild(titre);
-
- const formulaire=document.createElement("form");
- const champ=document.createElement("input");
- champ.id="messageInput";
- champ.maxLength=2000;
- champ.placeholder="Écris ton message...";
- champ.required=true;
-
- const bouton=document.createElement("button");
- bouton.type="submit";
- bouton.textContent="Envoyer ❤️";
-
- const statut=document.createElement("p");
- statut.id="statutMessage";
-
- formulaire.append(champ,bouton);
- zone.append(formulaire,statut);
-
- formulaire.addEventListener("submit",async function(e){
-  e.preventDefault();
-
-  const contenu=champ.value.trim();
-  if(!contenu)return;
-
-  bouton.disabled=true;
-  statut.textContent="Envoi en cours...";
-
-  const {error}=await client.from("messages").insert({
-   match_id:matchId,
-   sender_id:utilisateur.id,
-   content:contenu
-  });
-
-  bouton.disabled=false;
-
-  if(error){
-   statut.textContent="Erreur : "+error.message;
+  if(!profilId){
+   zone.textContent = "Aucun profil sélectionné.";
    return;
   }
 
-  champ.value="";
-  statut.textContent="Message envoyé avec succès ! ❤️";
- });
+  const {data:auth,error:authError} =
+   await client.auth.getUser();
+
+  if(authError) throw authError;
+
+  utilisateur = auth.user;
+
+  if(!utilisateur){
+   zone.textContent = "Connecte-toi pour consulter ce profil.";
+   return;
+  }
+
+  if(utilisateur.id === profilId){
+   zone.textContent = "C'est ton propre profil.";
+   return;
+  }
+
+  const {data,error} = await client
+   .from("profiles")
+   .select("*")
+   .eq("id",profilId)
+   .maybeSingle();
+
+  if(error) throw error;
+
+  if(!data){
+   zone.textContent = "Ce profil est introuvable.";
+   return;
+  }
+
+  zone.innerHTML = "";
+
+  // Photo du membre
+  const photo = data.profile_photo || data.photo_url;
+
+  if(photo){
+
+   const img = document.createElement("img");
+
+   img.src = photo;
+   img.className = "photo";
+   img.alt = "Photo de " + (data.full_name || "membre");
+
+   img.onerror = function(){
+    this.remove();
+
+    if(!document.getElementById("photoAbsente")){
+     const placeholder = document.createElement("div");
+     placeholder.id = "photoAbsente";
+     placeholder.className = "placeholder";
+     placeholder.textContent = "👤";
+     zone.insertBefore(placeholder,zone.firstChild);
+    }
+   };
+
+   zone.appendChild(img);
+
+  }else{
+
+   const placeholder = document.createElement("div");
+   placeholder.className = "placeholder";
+   placeholder.textContent = "👤";
+   zone.appendChild(placeholder);
+  }
+
+  ajouterTexte(
+   zone,
+   data.full_name || "Membre LoveWorld",
+   "h2"
+  );
+
+  ajouterTexte(
+   zone,
+   "📍 " +
+   (data.city || data.ville || "Ville non renseignée") +
+   ", " +
+   (data.country || data.pays || "")
+  );
+
+  if(data.date_naissance){
+
+   const naissance = new Date(data.date_naissance);
+
+   if(!Number.isNaN(naissance.getTime())){
+
+    let age = new Date().getFullYear() -
+     naissance.getFullYear();
+
+    const mois = new Date().getMonth() -
+     naissance.getMonth();
+
+    if(
+     mois < 0 ||
+     (mois === 0 &&
+      new Date().getDate() < naissance.getDate())
+    ){
+     age--;
+    }
+
+    ajouterTexte(zone,"🎂 " + age + " ans");
+   }
+  }
+
+  ajouterTexte(
+   zone,
+   "👤 " + (data.gender || data.genre || "Non renseigné")
+  );
+
+  ajouterTexte(
+   zone,
+   "❤️ " + (data.bio || "Aucune présentation pour le moment.")
+  );
+
+  await verifierMatch();
+
+ }catch(error){
+
+  console.error(error);
+
+  zone.textContent =
+   "Erreur de chargement : " + error.message;
+ }
+}
+
+async function verifierMatch(){
+
+ const zone = document.createElement("div");
+ zone.id = "zoneMessage";
+
+ document.getElementById("profil").appendChild(zone);
+
+ zone.textContent = "Vérification de votre Match...";
+
+ try{
+
+  // Première recherche
+  let {data,error} = await client
+   .from("matches")
+   .select("id")
+   .eq("user1_id",utilisateur.id)
+   .eq("user2_id",profilId)
+   .limit(1);
+
+  if(error) throw error;
+
+  // Deuxième recherche si nécessaire
+  if(!data || data.length === 0){
+
+   const resultat = await client
+    .from("matches")
+    .select("id")
+    .eq("user1_id",profilId)
+    .eq("user2_id",utilisateur.id)
+    .limit(1);
+
+   if(resultat.error) throw resultat.error;
+
+   data = resultat.data;
+  }
+
+  if(!data || data.length === 0){
+
+   zone.textContent =
+    "💕 Vous devez d'abord avoir un Match pour échanger des messages.";
+
+   return;
+  }
+
+  matchId = data[0].id;
+
+  zone.innerHTML = "";
+
+  ajouterTexte(zone,"💬 Envoyer un message","h3");
+
+  const formulaire = document.createElement("form");
+
+  const champ = document.createElement("input");
+  champ.id = "messageInput";
+  champ.maxLength = 2000;
+  champ.placeholder = "Écris ton message...";
+  champ.required = true;
+
+  const bouton = document.createElement("button");
+  bouton.type = "submit";
+  bouton.textContent = "Envoyer ❤️";
+
+  const statut = document.createElement("p");
+
+  formulaire.append(champ,bouton);
+  zone.append(formulaire,statut);
+
+  formulaire.addEventListener("submit",async function(e){
+
+   e.preventDefault();
+
+   const contenu = champ.value.trim();
+
+   if(!contenu) return;
+
+   bouton.disabled = true;
+   statut.textContent = "Envoi en cours...";
+
+   try{
+
+    const {error} = await client
+     .from("messages")
+     .insert({
+      match_id:matchId,
+      sender_id:utilisateur.id,
+      content:contenu
+     });
+
+    if(error) throw error;
+
+    champ.value = "";
+    statut.textContent = "Message envoyé avec succès ! ❤️";
+
+   }catch(error){
+
+    statut.textContent = "Erreur : " + error.message;
+
+   }finally{
+
+    bouton.disabled = false;
+   }
+
+  });
+
+ }catch(error){
+
+  zone.textContent =
+   "Erreur pendant la vérification du Match : " +
+   error.message;
+ }
 }
 
 chargerProfil();
 </script>
+
 </body>
 </html>
