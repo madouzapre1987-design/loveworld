@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon fil d'actualité - LoveWorld</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#fff3f7;color:#333}
+header{background:#e91e63;color:white;text-align:center;padding:18px}
+nav{background:white;padding:13px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+nav a{color:#e91e63;text-decoration:none;font-weight:bold}
+.container{max-width:650px;margin:18px auto;padding:12px}
+.card{background:white;padding:15px;border-radius:14px;margin-bottom:15px;box-shadow:0 2px 8px #00000012}
+.member{display:flex;align-items:center;gap:10px;font-weight:bold}
+.avatar{width:43px;height:43px;border-radius:50%;object-fit:cover;background:#eee}
+.content{white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0}
+.media{width:100%;max-height:450px;object-fit:contain;border-radius:10px;background:#111}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{border:0;border-radius:9px;padding:10px 13px;font-weight:bold;cursor:pointer}
+.like{background:#ffe1eb;color:#d81b60}
+.comment{background:#eee;color:#333}
+.comment-area{border-top:1px solid #eee;margin-top:13px;padding-top:12px}
+.comment-row{background:#fff4f7;padding:9px;border-radius:8px;margin:7px 0;overflow-wrap:anywhere}
+.comment-form{display:flex;gap:7px;margin-top:10px}
+.comment-form input{flex:1;min-width:0;padding:11px;border:1px solid #ddd;border-radius:8px}
+.comment-form button{background:#e91e63;color:white}
+.status{text-align:center;padding:18px;color:#d81b60}
+.refresh{width:100%;background:#e91e63;color:white;margin-bottom:15px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>❤️ LoveWorld</h2>
+<div>L'amour n'a pas de frontières</div>
+</header>
+
+<nav>
+<a href="espace.html">🏠 Accueil</a>
+<a href="communaute.html">🌍 Communauté</a>
+<a href="membres.html">👥 Membres</a>
+<a href="abonnements.html">💕 Mon réseau</a>
+</nav>
+
+<div class="container">
+
+<div class="card">
+<h3>🌍 Mon fil d'actualité</h3>
+<p>Découvre les publications des membres que tu suis. ❤️</p>
+<button class="refresh" onclick="loadFeed()">🔄 ACTUALISER</button>
+</div>
+
+<div id="status" class="status">Chargement...</div>
+<div id="feed"></div>
+
+</div>
+
+<script>
+const db=window.supabase.createClient(
+"https://eqlmdozkbzkbclxqpurg.supabase.co",
+"sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-"
+);
+
+let currentUser=null;
+
+function safe(v){
+ return String(v||"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#039;"
+ })[c]);
+}
+
+function nameOf(p){
+ return p?.full_name||"Membre LoveWorld";
+}
+
+function photoOf(p){
+ return p?.profile_photo||p?.photo_url||
+ "https://ui-avatars.com/api/?name=Membre&background=e91e63&color=fff";
+}
+
+async function loadFeed(){
+
+ const status=document.getElementById("status");
+ const feed=document.getElementById("feed");
+
+ status.textContent="Chargement des publications...";
+ feed.innerHTML="";
+
+ const {data:follows,error:followError}=await db
+ .from("community_follows")
+ .select("following_id")
+ .eq("follower_id",currentUser.id);
+
+ if(followError){
+  status.textContent="Erreur abonnements : "+followError.message;
+  return;
+ }
+
+ const followed=(follows||[]).map(f=>f.following_id);
+
+ // Ajouter ses propres publications
+ const authorIds=[...new Set([currentUser.id,...followed])];
+
+ const {data:posts,error}=await db
+ .from("community_posts")
+ .select("id,user_id,content,created_at,media_url,media_type")
+ .in("user_id",authorIds)
+ .order("created_at",{ascending:false});
+
+ if(error){
+  status.textContent="Erreur : "+error.message;
+  return;
+ }
+
+ if(!posts||posts.length===0){
+  status.textContent="Aucune publication pour le moment ❤️";
+  return;
+ }
+
+ const {data:profiles,error:profileError}=await db
+ .from("profiles")
+ .select("id,full_name,profile_photo,photo_url")
+ .in("id",authorIds);
+
+ if(profileError){
+  status.textContent="Erreur profils : "+profileError.message;
+  return;
+ }
+
+ const profileMap={};
+ (profiles||[]).forEach(p=>profileMap[p.id]=p);
+
+ status.textContent=posts.length+" publication(s) dans ton fil ❤️";
+
+ for(const post of posts){
+
+  const author=profileMap[post.user_id]||{};
+
+  const {data:likes,error:likeError}=await db
+   .from("community_post_likes")
+   .select("user_id")
+   .eq("post_id",post.id);
+
+  const {data:comments,error:commentError}=await db
+   .from("community_comments")
+   .select("id,user_id,content")
+   .eq("post_id",post.id)
+   .order("created_at",{ascending:true});
+
+  if(likeError||commentError){
+   console.log(likeError||commentError);
+  }
+
+  const likeList=likes||[];
+  const commentList=comments||[];
+
+  const liked=likeList.some(l=>l.user_id===currentUser.id);
+
+  let media="";
+
+  if(post.media_url&&post.media_type==="image"){
+   media='<img class="media" src="'+safe(post.media_url)+'" alt="Photo">';
+  }
+
+  if(post.media_url&&post.media_type==="video"){
+   media='<video class="media" controls playsinline src="'+safe(post.media_url)+'"></video>';
+  }
+
+  const card=document.createElement("div");
+  card.className="card";
+
+  card.innerHTML=`
+   <div class="member">
+    <img class="avatar" src="${safe(photoOf(author))}">
+    <span>${safe(nameOf(author))}</span>
+   </div>
+
+   <div class="content">${safe(post.content)}</div>
+
+   ${media}
+
+   <div class="actions">
+    <button class="like">
+     ${liked?"❤️ J'aime déjà":"🤍 J'aime"} (${likeList.length})
+    </button>
+    <button class="comment">
+     💬 Commentaires (${commentList.length})
+    </button>
+   </div>
+
+   <div class="comment-area">
+    <div class="comments"></div>
+    <div class="comment-form">
+     <input maxlength="1000" placeholder="Écrire un commentaire...">
+     <button>Envoyer</button>
+    </div>
+   </div>
+  `;
+
+  const commentsBox=card.querySelector(".comments");
+
+  commentList.forEach(c=>{
+   const p=profileMap[c.user_id]||{};
+   const row=document.createElement("div");
+   row.className="comment-row";
+   row.innerHTML="<b>"+safe(nameOf(p))+"</b> : "+safe(c.content);
+   commentsBox.appendChild(row);
+  });
+
+  card.querySelector(".like").onclick=()=>toggleLike(post.id,liked);
+
+  card.querySelector(".comment").onclick=()=>{
+   card.querySelector(".comment-area").scrollIntoView({behavior:"smooth"});
+  };
+
+  card.querySelector(".comment-form button").onclick=()=>{
+   const input=card.querySelector(".comment-form input");
+   addComment(post.id,input.value);
+  };
+
+  feed.appendChild(card);
+ }
+}
+
+async function toggleLike(postId,liked){
+
+ try{
+
+  if(liked){
+
+   const {error}=await db
+    .from("community_post_likes")
+    .delete()
+    .eq("post_id",postId)
+    .eq("user_id",currentUser.id);
+
+   if(error)throw error;
+
+  }else{
+
+   const {error}=await db
+    .from("community_post_likes")
+    .insert({
+     post_id:postId,
+     user_id:currentUser.id
+    });
+
+   if(error)throw error;
+  }
+
+  await loadFeed();
+
+ }catch(error){
+  alert("Erreur J'aime : "+error.message);
+ }
+}
+
+async function addComment(postId,content){
+
+ content=content.trim();
+
+ if(!content){
+  alert("Écris un commentaire.");
+  return;
+ }
+
+ const {error}=await db
+  .from("community_comments")
+  .insert({
+   post_id:postId,
+   user_id:currentUser.id,
+   content:content
+  });
+
+ if(error){
+  alert("Erreur commentaire : "+error.message);
+  return;
+ }
+
+ await loadFeed();
+}
+
+async function init(){
+
+ const {data,error}=await db.auth.getUser();
+
+ if(error||!data.user){
+  document.getElementById("status").textContent=
+   "Connecte-toi pour accéder à ton fil d'actualité.";
+  return;
+ }
+
+ currentUser=data.user;
+ await loadFeed();
+}
+
+init();
+</script>
+
+</body>
+</html>
