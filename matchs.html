@@ -8,12 +8,73 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-body{font-family:Arial;background:#fff5f8;margin:0;color:#333}
-header{background:#e91e63;color:white;text-align:center;padding:20px}
-main{padding:15px}
-.profil{background:white;border-radius:15px;padding:15px;margin:15px 0;text-align:center;box-shadow:0 2px 8px #ddd}
-.photo{width:110px;height:110px;border-radius:50%;object-fit:cover}
-button{background:#e91e63;color:white;border:0;padding:12px 20px;border-radius:25px}
+*{box-sizing:border-box}
+
+body{
+font-family:Arial,sans-serif;
+background:#fff5f8;
+margin:0;
+color:#333;
+}
+
+header{
+background:#e91e63;
+color:white;
+text-align:center;
+padding:20px;
+}
+
+main{
+padding:15px;
+max-width:650px;
+margin:auto;
+}
+
+h2{color:#e91e63}
+
+.profil{
+background:white;
+border-radius:15px;
+padding:20px;
+margin:15px 0;
+text-align:center;
+box-shadow:0 2px 8px #ddd;
+}
+
+.photo{
+width:110px;
+height:110px;
+border-radius:50%;
+object-fit:cover;
+}
+
+button{
+background:#e91e63;
+color:white;
+border:0;
+padding:13px 20px;
+border-radius:25px;
+font-size:15px;
+cursor:pointer;
+}
+
+button:disabled{opacity:.5}
+
+.message{
+display:inline-block;
+margin-top:12px;
+background:#e91e63;
+color:white;
+padding:13px 20px;
+border-radius:25px;
+text-decoration:none;
+}
+
+.status{
+background:white;
+padding:15px;
+border-radius:12px;
+}
 </style>
 </head>
 
@@ -25,11 +86,23 @@ button{background:#e91e63;color:white;border:0;padding:12px 20px;border-radius:2
 </header>
 
 <main>
+
 <h2>❤️ Mes Matchs</h2>
-<div id="liste">Chargement de tes Matchs...</div>
+
+<div id="liste" class="status">
+Chargement de tes Matchs...
+</div>
+
+<p>
+<a href="espace.html" style="color:#e91e63;text-decoration:none">
+🏠 Retour à mon espace
+</a>
+</p>
+
 </main>
 
 <script>
+
 const client=supabase.createClient(
 "https://eqlmdozkbzkbclxqpurg.supabase.co",
 "sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-"
@@ -39,27 +112,32 @@ async function chargerMatchs(){
 
 const liste=document.getElementById("liste");
 
-const {data,error}=await client.auth.getUser();
-const utilisateur=data.user;
+const {data:auth,error:authError}=await client.auth.getUser();
 
-if(error || !utilisateur){
+if(authError || !auth.user){
 liste.textContent="Connecte-toi pour voir tes Matchs.";
 return;
 }
 
-const {data:matchs,error:erreur}=await client
+const utilisateur=auth.user;
+
+const {data:matchs,error}=await client
 .from("matches")
 .select("id,user1_id,user2_id,created_at")
-.or("user1_id.eq."+utilisateur.id+",user2_id.eq."+utilisateur.id)
+.or(
+"user1_id.eq."+utilisateur.id+
+",user2_id.eq."+utilisateur.id
+)
 .order("created_at",{ascending:false});
 
-if(erreur){
-liste.textContent="Erreur : "+erreur.message;
+if(error){
+liste.textContent="Erreur : "+error.message;
 return;
 }
 
 if(!matchs || matchs.length===0){
-liste.textContent="💕 Tu n'as pas encore de Match. Continue à faire de belles rencontres !";
+liste.textContent=
+"💕 Tu n'as pas encore de Match. Continue à faire de belles rencontres !";
 return;
 }
 
@@ -67,44 +145,65 @@ liste.innerHTML="";
 
 for(const match of matchs){
 
-const autreId=match.user1_id===utilisateur.id
+const autreId=
+match.user1_id===utilisateur.id
 ?match.user2_id
 :match.user1_id;
 
 const {data:p,error:e}=await client
 .from("profiles")
-.select("full_name,city,country,profile_photo")
+.select("full_name,city,country,profile_photo,photo_url,ville,pays")
 .eq("id",autreId)
 .maybeSingle();
 
-if(e || !p) continue;
+if(e){
+console.error(e);
+continue;
+}
 
 const carte=document.createElement("div");
 carte.className="profil";
 
-if(p.profile_photo){
+const photo=p && (p.profile_photo || p.photo_url);
+
+if(photo){
+
 const img=document.createElement("img");
-img.src=p.profile_photo;
+img.src=photo;
 img.className="photo";
+img.alt="Photo de profil";
 carte.appendChild(img);
+
 }else{
+
 const emoji=document.createElement("div");
 emoji.textContent="❤️";
 emoji.style.fontSize="60px";
 carte.appendChild(emoji);
+
 }
 
 const nom=document.createElement("h3");
-nom.textContent=p.full_name||"Membre LoveWorld";
+nom.textContent=p?.full_name || "Membre LoveWorld";
 
 const ville=document.createElement("p");
-ville.textContent="📍 "+(p.city||"")+" "+(p.country||"");
+ville.textContent=
+"📍 "+(p?.city || p?.ville || "")+
+" "+(p?.country || p?.pays || "");
 
 const bouton=document.createElement("button");
 
 bouton.textContent="💬 Envoyer un message";
-bouton.onclick=()=>{window.location.href="messages.html";};
+
+bouton.onclick=function(){
+
+window.location.href=
+"messages.html?match_id="+encodeURIComponent(match.id);
+
+};
+
 carte.append(nom,ville,bouton);
+
 liste.appendChild(carte);
 
 }
@@ -112,6 +211,7 @@ liste.appendChild(carte);
 }
 
 chargerMatchs();
+
 </script>
 
 </body>
