@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Communauté - LoveWorld</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff5f8;color:#30232a;font-family:Arial,sans-serif}
+header{background:linear-gradient(135deg,#e91e63,#ad1457);color:white;padding:22px 15px;text-align:center}
+header h1{margin:0 0 7px;font-size:26px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px;background:white}
+nav a{white-space:nowrap;text-decoration:none;color:#c2185b;border:1px solid #f3b4cc;border-radius:20px;padding:10px 13px;font-size:14px}
+main{max-width:720px;margin:18px auto;padding:0 12px}
+.box,.post{background:white;border-radius:16px;padding:16px;margin-bottom:15px;box-shadow:0 3px 14px #8b31501a}
+h2{font-size:19px;margin:0 0 12px;color:#c2185b}
+textarea{width:100%;min-height:110px;padding:13px;border:1px solid #e7b6c8;border-radius:12px;font:16px Arial}
+button{border:0;border-radius:22px;padding:11px 16px;background:#e91e63;color:white;font-weight:bold;font-size:14px}
+button:disabled{opacity:.5}
+.secondary{background:#fce4ec;color:#ad1457}
+.danger{background:#fff0f2;color:#b00020;padding:7px 11px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.muted{color:#887780;font-size:13px}
+.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#f8d5e2}
+.author{font-weight:bold}
+.postcontent{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;margin:15px 0}
+.actions{display:flex;gap:9px;flex-wrap:wrap;border-top:1px solid #f5e4eb;padding-top:12px}
+.comment{background:#fff7fa;border-radius:12px;padding:10px;margin:8px 0}
+.commentform{display:flex;gap:7px;margin-top:10px}
+.commentform input{min-width:0;flex:1;border:1px solid #e7b6c8;border-radius:20px;padding:10px;font-size:14px}
+#status{padding:8px 0;color:#ad1457;font-size:14px}
+.empty{text-align:center;padding:25px;color:#887780}
+footer{text-align:center;color:#887780;padding:25px;font-size:13px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>❤️ LoveWorld</h1>
+<p>L'amour n'a pas de frontières</p>
+</header>
+
+<nav>
+<a href="index.html">Accueil</a>
+<a href="espace.html">Mon espace</a>
+<a href="rencontres.html">Rencontres</a>
+<a href="videos.html">Vidéos</a>
+<a href="profil.html">Mon profil</a>
+</nav>
+
+<main>
+
+<section class="box">
+<h2>🌍 La communauté LoveWorld</h2>
+<p>Partage tes pensées, échange avec les membres et découvre leurs publications. Les publications sont visibles par tous.</p>
+<div id="authInfo" class="muted">Vérification de la connexion…</div>
+</section>
+
+<section class="box">
+<h2>✍️ Publier dans la communauté</h2>
+<textarea id="postText" maxlength="2000" placeholder="Qu'as-tu envie de partager avec la communauté ?"></textarea>
+
+<div class="row between" style="margin-top:10px">
+<span class="muted">2 000 caractères maximum</span>
+<button id="publishBtn">Publier ❤️</button>
+</div>
+<div id="status"></div>
+</section>
+
+<section>
+<h2 style="padding:0 4px">💕 Publications des membres</h2>
+<div id="feed">
+<div class="empty">Chargement des publications…</div>
+</div>
+</section>
+
+</main>
+
+<footer>LoveWorld ❤️ — L'amour, le respect et le partage.</footer>
+
+<script>
+const SUPABASE_URL = "https://eqlmdozkbzkbclxqpurg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser = null;
+
+const $ = id => document.getElementById(id);
+
+function say(msg,bad=false){
+ $("status").textContent=msg;
+ $("status").style.color=bad?"#b00020":"#ad1457";
+}
+
+function make(tag,cls,txt){
+ const e=document.createElement(tag);
+ if(cls)e.className=cls;
+ if(txt!==undefined)e.textContent=txt;
+ return e;
+}
+
+function profileName(p){
+ return p?.full_name || "Membre LoveWorld";
+}
+
+function avatarUrl(p){
+ return p?.profile_photo || p?.photo_url || "";
+}
+
+async function getProfiles(ids){
+ const unique=[...new Set(ids.filter(Boolean))];
+ if(!unique.length)return {};
+
+ const {data,error}=await db
+ .from("profiles")
+ .select("id,full_name,profile_photo,photo_url,city,country,ville,pays")
+ .in("id",unique);
+
+ if(error){
+  console.warn(error.message);
+  return {};
+ }
+
+ return Object.fromEntries((data||[]).map(p=>[p.id,p]));
+}
+
+function addAuthor(parent,p,when){
+ const row=make("div","row");
+
+ const img=make("img","avatar");
+ img.alt="Photo de profil";
+
+ const url=avatarUrl(p);
+
+ if(url)img.src=url;
+ else img.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='40' fill='%23f8d5e2'/%3E%3Ccircle cx='40' cy='29' r='14' fill='%23c2185b'/%3E%3Cpath d='M13 76c2-18 13-27 27-27s25 9 27 27' fill='%23c2185b'/%3E%3C/svg%3E";
+
+ const info=make("div");
+ info.append(make("div","author",profileName(p)));
+
+ const city=[p?.city||p?.ville,p?.country||p?.pays].filter(Boolean).join(", ");
+
+ const date=when?new Date(when).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"}):"";
+
+ info.append(make("div","muted",city?city+" · "+date:date));
+
+ row.append(img,info);
+ parent.append(row);
+}
+
+async function loadFeed(){
+
+ const feed=$("feed");
+ feed.replaceChildren(make("div","empty","Chargement des publications…"));
+
+ const {data:posts,error}=await db
+ .from("community_posts")
+ .select("id,user_id,content,created_at")
+ .order("created_at",{ascending:false})
+ .limit(50);
+
+ if(error){
+  feed.replaceChildren(make("div","empty","Impossible de charger : "+error.message));
+  return;
+ }
+
+ if(!posts?.length){
+  feed.replaceChildren(make("div","empty","Aucune publication pour le moment. Sois le premier à partager quelque chose ❤️"));
+  return;
+ }
+
+ const postIds=posts.map(p=>p.id);
+
+ const [{data:likes,error:likeErr},{data:comments,error:commentErr},profiles]=await Promise.all([
+
+  db.from("community_likes")
+  .select("id,post_id,user_id")
+  .in("post_id",postIds),
+
+  db.from("community_comments")
+  .select("id,post_id,user_id,content,created_at")
+  .in("post_id",postIds)
+  .order("created_at",{ascending:true}),
+
+  getProfiles(posts.map(p=>p.user_id))
+
+ ]);
+
+ if(likeErr)console.warn(likeErr.message);
+ if(commentErr)console.warn(commentErr.message);
+
+ const commentProfiles=await getProfiles((comments||[]).map(c=>c.user_id));
+
+ const allProfiles={...profiles,...commentProfiles};
+
+ feed.replaceChildren();
+
+ for(const post of posts){
+
+  const card=make("article","post");
+
+  addAuthor(card,allProfiles[post.user_id],post.created_at);
+
+  card.append(make("div","postcontent",post.content));
+
+  const postLikes=(likes||[]).filter(l=>l.post_id===post.id);
+
+  const liked=postLikes.some(l=>l.user_id===currentUser?.id);
+
+  const actions=make("div","actions");
+
+  const likeBtn=make(
+   "button",
+   liked?"secondary":"",
+   (liked?"❤️ Aimé":"🤍 J'aime")+" ("+postLikes.length+")"
+  );
+
+  likeBtn.addEventListener("click",()=>toggleLike(post.id,liked));
+
+  actions.append(likeBtn);
+
+  const postComments=(comments||[]).filter(x=>x.post_id===post.id);
+
+  actions.append(make("span","muted","💬 "+postComments.length+" commentaire(s)"));
+
+  if(currentUser?.id===post.user_id){
+
+   const del=make("button","danger","Supprimer");
+
+   del.addEventListener("click",()=>deletePost(post.id));
+
+   actions.append(del);
+  }
+
+  card.append(actions);
+
+  const commentArea=make("div");
+  commentArea.style.marginTop="12px";
+
+  for(const c of postComments){
+
+   const cm=make("div","comment");
+
+   const head=make("div","row between");
+
+   const author=make("div");
+
+   addAuthor(author,allProfiles[c.user_id],c.created_at);
+
+   head.append(author);
+
+   if(currentUser?.id===c.user_id){
+
+    const del=make("button","danger","×");
+
+    del.setAttribute("aria-label","Supprimer ce commentaire");
+
+    del.addEventListener("click",()=>deleteComment(c.id));
+
+    head.append(del);
+   }
+
+   cm.append(head,make("div","postcontent",c.content));
+
+   commentArea.append(cm);
+  }
+
+  const form=make("form","commentform");
+
+  const input=make("input");
+
+  input.type="text";
+  input.maxLength=1000;
+  input.placeholder=currentUser?"Écrire un commentaire…":"Connecte-toi pour commenter";
+  input.disabled=!currentUser;
+
+  const send=make("button","","Envoyer");
+
+  send.type="submit";
+  send.disabled=!currentUser;
+
+  form.append(input,send);
+
+  form.addEventListener("submit",async ev=>{
+   ev.preventDefault();
+   await addComment(post.id,input.value);
+  });
+
+  commentArea.append(form);
+
+  card.append(commentArea);
+
+  feed.append(card);
+ }
+}
+
+async function toggleLike(postId,liked){
+
+ if(!currentUser){
+  say("Connecte-toi pour aimer une publication.",true);
+  return;
+ }
+
+ const result=liked
+ ?await db.from("community_likes").delete().eq("post_id",postId).eq("user_id",currentUser.id)
+ :await db.from("community_likes").insert({post_id:postId,user_id:currentUser.id});
+
+ if(result.error){
+  say("Action impossible : "+result.error.message,true);
+  return;
+ }
+
+ await loadFeed();
+}
+
+async function addComment(postId,value){
+
+ if(!currentUser){
+  say("Connecte-toi pour commenter.",true);
+  return;
+ }
+
+ const content=value.trim();
+
+ if(!content)return;
+
+ const {error}=await db.from("community_comments").insert({
+  post_id:postId,
+  user_id:currentUser.id,
+  content
+ });
+
+ if(error){
+  say("Commentaire non envoyé : "+error.message,true);
+  return;
+ }
+
+ say("Commentaire publié ❤️");
+
+ await loadFeed();
+}
+
+async function deletePost(id){
+
+ if(!confirm("Supprimer définitivement cette publication ?"))return;
+
+ const {error}=await db.from("community_posts").delete().eq("id",id);
+
+ if(error){
+  say("Suppression impossible : "+error.message,true);
+  return;
+ }
+
+ say("Publication supprimée.");
+
+ await loadFeed();
+}
+
+async function deleteComment(id){
+
+ if(!confirm("Supprimer ce commentaire ?"))return;
+
+ const {error}=await db.from("community_comments").delete().eq("id",id);
+
+ if(error){
+  say("Suppression impossible : "+error.message,true);
+  return;
+ }
+
+ await loadFeed();
+}
+
+$("publishBtn").addEventListener("click",async()=>{
+
+ if(!currentUser){
+  say("Tu dois te connecter pour publier.",true);
+  return;
+ }
+
+ const content=$("postText").value.trim();
+
+ if(!content){
+  say("Écris un message avant de publier.",true);
+  return;
+ }
+
+ $("publishBtn").disabled=true;
+
+ const {error}=await db.from("community_posts").insert({
+  user_id:currentUser.id,
+  content
+ });
+
+ $("publishBtn").disabled=false;
+
+ if(error){
+  say("Publication impossible : "+error.message,true);
+  return;
+ }
+
+ $("postText").value="";
+
+ say("Ta publication est en ligne ❤️");
+
+ await loadFeed();
+});
+
+async function init(){
+
+ const {data,error}=await db.auth.getUser();
+
+ if(error)console.warn(error.message);
+
+ currentUser=data?.user||null;
+
+ $("authInfo").textContent=currentUser
+ ?"Connecté à LoveWorld ❤️ — tu peux publier, aimer et commenter."
+ :"Tu consultes la communauté en mode public. Connecte-toi pour publier, aimer et commenter.";
+
+ await loadFeed();
+}
+
+init();
+</script>
+
+</body>
+</html>
