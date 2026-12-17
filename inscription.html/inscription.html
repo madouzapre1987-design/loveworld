@@ -115,9 +115,14 @@ async function connexion() {
     password
   });
 
-  message.textContent = error
-    ? error.message
-    : "Connexion réussie ! ❤️";
+  if (error) {
+  message.textContent = error.message;
+} else {
+  message.textContent = "Connexion réussie ! ❤️";
+  setTimeout(() => {
+    window.location.href = "espace.html";
+  }, 1000);
+}
 }
 </script>
 
