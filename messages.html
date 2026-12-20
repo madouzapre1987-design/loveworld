@@ -83,12 +83,30 @@ color:white;
 margin-top:10px;
 }
 
-.callbox{
+.callbox,.voicebox{
 background:white;
 padding:15px;
 border-radius:12px;
 margin-top:15px;
 text-align:center;
+}
+
+.voicebox{
+border:1px solid #f8bbd0;
+}
+
+.voicebox button{
+width:90%;
+}
+
+.record{background:#e91e63;color:white}
+.stop{background:#555;color:white}
+.publish{background:#4caf50;color:white}
+
+#recordingStatus{
+color:#e91e63;
+font-weight:bold;
+margin:12px;
 }
 
 #incoming{
@@ -112,6 +130,11 @@ margin-top:10px;
 padding:10px;
 color:#e91e63;
 text-align:center;
+}
+
+.voice-player{
+width:100%;
+margin-top:8px;
 }
 
 </style>
@@ -171,6 +194,36 @@ L'amour n'a pas de frontières
 
 </div>
 
+<!-- MESSAGES VOCAUX -->
+
+<div class="voicebox">
+
+<h3>🎙️ Messages vocaux LoveWorld</h3>
+
+<p>Enregistre un message vocal pour ton correspondant ❤️</p>
+
+<button class="record" id="recordBtn" onclick="startRecording()">
+🎙️ Enregistrer un vocal
+</button>
+
+<button class="stop" id="stopBtn" onclick="stopRecording()" disabled>
+⏹️ Arrêter
+</button>
+
+<div id="recordingStatus">
+Prêt à enregistrer ❤️
+</div>
+
+<audio id="voicePreview" class="voice-player" controls hidden></audio>
+
+<button class="publish" id="sendVoiceBtn" onclick="sendVoice()" disabled>
+❤️ Envoyer le vocal
+</button>
+
+</div>
+
+<!-- CONVERSATION -->
+
 <h3>💬 Conversation</h3>
 
 <div id="messages">
@@ -192,7 +245,7 @@ placeholder="Écris ton message ici..."
 <script>
 
 // ===================================
-// CONFIGURATION SUPABASE LOVEWORLD
+// CONFIGURATION SUPABASE
 // ===================================
 
 const SUPABASE_URL =
@@ -224,7 +277,10 @@ let processedSignals = new Set();
 let pendingCandidates = [];
 
 let signalChannel = null;
-let signalTimer = null;
+
+let recorder = null;
+let recordedBlob = null;
+let voiceStream = null;
 
 // ===================================
 // INITIALISATION
@@ -317,7 +373,7 @@ currentMatch = data;
 }
 
 // ===================================
-// CHARGER LE PROFIL DU PARTENAIRE
+// PARTENAIRE
 // ===================================
 
 async function loadPartner(){
@@ -354,7 +410,7 @@ document.getElementById("partner").textContent =
 
 async function loadMessages(){
 
-if(!currentMatch) return;
+if(!currentMatch || !currentUser) return;
 
 const {data,error} = await client
 .from("messages")
@@ -383,7 +439,32 @@ if(msg.sender_id === currentUser.id){
 div.classList.add("mine");
 }
 
+if(msg.content && msg.content.startsWith("LWVOICE:")){
+
+const url = msg.content.substring(8);
+
+const title = document.createElement("p");
+
+title.textContent =
+msg.sender_id === currentUser.id
+? "🎙️ Mon message vocal"
+: "🎙️ Message vocal reçu";
+
+const player = document.createElement("audio");
+
+player.controls = true;
+player.preload = "none";
+player.className = "voice-player";
+player.src = url;
+
+div.appendChild(title);
+div.appendChild(player);
+
+}else{
+
 div.textContent = msg.content;
+
+}
 
 box.appendChild(div);
 
@@ -394,7 +475,7 @@ box.scrollTop = box.scrollHeight;
 }
 
 // ===================================
-// ENVOYER UN MESSAGE
+// ENVOYER UN MESSAGE ÉCRIT
 // ===================================
 
 async function sendMessage(){
@@ -438,6 +519,248 @@ setInterval(loadMessages,7000);
 }
 
 // ===================================
+// ENREGISTRER UN VOCAL
+// ===================================
+
+async function startRecording(){
+
+try{
+
+if(!currentMatch || !currentUser){
+
+alert("Connecte-toi pour enregistrer un vocal.");
+
+return;
+
+}
+
+if(!navigator.mediaDevices ||
+!navigator.mediaDevices.getUserMedia){
+
+alert("Ton navigateur ne permet pas l'enregistrement audio.");
+
+return;
+
+}
+
+if(!window.MediaRecorder){
+
+alert("Ton navigateur ne prend pas en charge les messages vocaux.");
+
+return;
+
+}
+
+recordedBlob = null;
+
+voiceStream = await navigator.mediaDevices.getUserMedia({
+
+audio:true
+
+});
+
+let mimeType = "";
+
+const formats = [
+"audio/webm;codecs=opus",
+"audio/webm",
+"audio/mp4",
+"audio/ogg;codecs=opus"
+];
+
+for(const format of formats){
+
+if(MediaRecorder.isTypeSupported(format)){
+
+mimeType = format;
+break;
+
+}
+
+}
+
+recorder = mimeType
+? new MediaRecorder(voiceStream,{mimeType})
+: new MediaRecorder(voiceStream);
+
+let chunks = [];
+
+recorder.ondataavailable = event=>{
+
+if(event.data && event.data.size > 0){
+
+chunks.push(event.data);
+
+}
+
+};
+
+recorder.onstop = ()=>{
+
+recordedBlob = new Blob(chunks,{
+type:recorder.mimeType || "audio/webm"
+});
+
+const preview =
+document.getElementById("voicePreview");
+
+preview.src = URL.createObjectURL(recordedBlob);
+
+preview.hidden = false;
+
+document.getElementById("recordingStatus").textContent =
+"✅ Vocal enregistré ! Tu peux l'écouter.";
+
+document.getElementById("sendVoiceBtn").disabled = false;
+
+};
+
+recorder.start();
+
+document.getElementById("recordBtn").disabled = true;
+
+document.getElementById("stopBtn").disabled = false;
+
+document.getElementById("recordingStatus").textContent =
+"🔴 Enregistrement en cours...";
+
+}catch(error){
+
+console.error(error);
+
+alert("Impossible d'enregistrer : "+error.message);
+
+}
+
+}
+
+// ===================================
+// ARRÊTER L'ENREGISTREMENT
+// ===================================
+
+function stopRecording(){
+
+if(!recorder || recorder.state !== "recording") return;
+
+recorder.stop();
+
+if(voiceStream){
+
+voiceStream.getTracks().forEach(track=>track.stop());
+
+voiceStream = null;
+
+}
+
+document.getElementById("recordBtn").disabled = false;
+
+document.getElementById("stopBtn").disabled = true;
+
+}
+
+// ===================================
+// ENVOYER LE VOCAL
+// ===================================
+
+async function sendVoice(){
+
+if(!recordedBlob || !currentMatch || !currentUser){
+
+alert("Enregistre d'abord un message vocal.");
+
+return;
+
+}
+
+const button = document.getElementById("sendVoiceBtn");
+
+button.disabled = true;
+
+button.textContent = "⏳ Envoi en cours...";
+
+try{
+
+const extension =
+recordedBlob.type.includes("mp4") ? "mp4" :
+recordedBlob.type.includes("ogg") ? "ogg" : "webm";
+
+const path =
+currentUser.id+"/"+
+currentMatch.id+"/"+
+Date.now()+"."+extension;
+
+const {data:uploadData,error:uploadError} =
+await client.storage
+.from("audios")
+.upload(path,recordedBlob,{
+
+contentType:recordedBlob.type,
+upsert:false
+
+});
+
+if(uploadError){
+
+throw uploadError;
+
+}
+
+const {data:urlData} = client.storage
+.from("audios")
+.getPublicUrl(uploadData.path);
+
+const audioUrl = urlData.publicUrl;
+
+const {error:messageError} = await client
+.from("messages")
+.insert({
+
+match_id:currentMatch.id,
+sender_id:currentUser.id,
+content:"LWVOICE:"+audioUrl
+
+});
+
+if(messageError){
+
+throw messageError;
+
+}
+
+recordedBlob = null;
+
+document.getElementById("voicePreview").pause();
+
+document.getElementById("voicePreview").removeAttribute("src");
+
+document.getElementById("voicePreview").hidden = true;
+
+document.getElementById("recordingStatus").textContent =
+"❤️ Ton vocal a été envoyé !";
+
+button.textContent = "❤️ Envoyer le vocal";
+
+await loadMessages();
+
+}catch(error){
+
+console.error("ERREUR VOCAL LOVEWORLD :",error);
+
+alert("Erreur lors de l'envoi du vocal : "+error.message);
+
+button.disabled = false;
+
+button.textContent = "❤️ Réessayer l'envoi";
+
+return;
+
+}
+
+button.disabled = true;
+
+}
+
+// ===================================
 // SIGNALISATION DES APPELS
 // ===================================
 
@@ -474,7 +797,7 @@ throw error;
 }
 
 // ===================================
-// ÉCOUTER LES APPELS ENTRANTS
+// ÉCOUTER LES APPELS
 // ===================================
 
 async function startSignalListening(){
@@ -500,30 +823,22 @@ handleSignal(event.new);
 }
 
 // ===================================
-// TRAITER UN SIGNAL
+// TRAITER LES SIGNAUX
 // ===================================
 
 async function handleSignal(signal){
 
-if(!signal || processedSignals.has(signal.id)){
-return;
-}
+if(!signal || processedSignals.has(signal.id)) return;
 
 processedSignals.add(signal.id);
 
-if(signal.match_id !== currentMatch.id){
-return;
-}
+if(signal.match_id !== currentMatch.id) return;
 
-if(signal.sender_id === currentUser.id){
-return;
-}
+if(signal.sender_id === currentUser.id) return;
 
 if(signal.type === "offer"){
 
-if(peer || incomingCall){
-return;
-}
+if(peer || incomingCall) return;
 
 incomingCall = signal;
 
@@ -589,19 +904,13 @@ console.error(e);
 
 }
 
-if(signal.type === "reject"){
-
-if(signal.call_id === callId){
+if(signal.type === "reject" && signal.call_id === callId){
 
 cleanupCall("Appel refusé.");
 
 }
 
-}
-
-if(signal.type === "hangup"){
-
-if(signal.call_id === callId){
+if(signal.type === "hangup" && signal.call_id === callId){
 
 cleanupCall("L'appel est terminé.");
 
@@ -609,10 +918,8 @@ cleanupCall("L'appel est terminé.");
 
 }
 
-}
-
 // ===================================
-// CRÉER LA CONNEXION WEBRTC
+// CRÉER WEBRTC
 // ===================================
 
 function createPeer(){
@@ -654,14 +961,11 @@ const stream = event.streams[0];
 
 if(stream.getVideoTracks().length){
 
-const video = document.getElementById("remoteVideo");
-
-video.srcObject = stream;
+document.getElementById("remoteVideo").srcObject = stream;
 
 }else{
 
-document.getElementById("remoteAudio").srcObject =
-stream;
+document.getElementById("remoteAudio").srcObject = stream;
 
 }
 
@@ -689,7 +993,7 @@ cleanupCall("Connexion impossible. Vérifie ton réseau.");
 }
 
 // ===================================
-// AJOUTER LES CANDIDATS EN ATTENTE
+// CANDIDATS EN ATTENTE
 // ===================================
 
 async function flushCandidates(){
@@ -767,7 +1071,8 @@ mode:mode
 document.getElementById("status").textContent =
 mode === "video"
 ? "🎥 Appel vidéo en cours..."
-: "📞 Appel audio en cours..." 
+: "📞 Appel audio en cours...";
+
 }catch(error){
 
 console.error("ERREUR APPEL LOVEWORLD :",error);
@@ -775,24 +1080,29 @@ console.error("ERREUR APPEL LOVEWORLD :",error);
 let message = error.message || error.name || "Erreur inconnue.";
 
 if(error.name === "NotAllowedError"){
+
 message = "Accès au microphone ou à la caméra refusé.";
+
 }
 else if(error.name === "NotFoundError"){
+
 message = "Microphone ou caméra introuvable.";
+
 }
 else if(error.name === "NotReadableError"){
-message = "Le microphone ou la caméra est déjà utilisé.";
+
+message = "Microphone ou caméra déjà utilisé.";
+
 }
 else if(error.name === "SecurityError"){
+
 message = "Problème de sécurité du navigateur.";
-}
-else if(!navigator.mediaDevices){
-message = "Ton navigateur ne permet pas l'accès aux appels audio et vidéo.";
+
 }
 
-cleanupCall("Erreur LoveWorld : " + message);
+cleanupCall("Erreur LoveWorld : "+message);
 
-alert("Erreur LoveWorld : " + message);
+alert("Erreur LoveWorld : "+message);
 
 }
 
@@ -800,6 +1110,7 @@ alert("Erreur LoveWorld : " + message);
 
 // ===================================
 // ACCEPTER UN APPEL
+// ===================================
 
 async function acceptCall(){
 
@@ -920,7 +1231,7 @@ cleanupCall("Appel terminé.");
 }
 
 // ===================================
-// NETTOYER LA CONNEXION
+// NETTOYER
 // ===================================
 
 function cleanupCall(message){
@@ -929,6 +1240,7 @@ if(peer){
 
 peer.ontrack = null;
 peer.onicecandidate = null;
+
 peer.close();
 
 peer = null;
