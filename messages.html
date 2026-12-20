@@ -4,378 +4,950 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Messages - LoveWorld</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial;background:#fff5f8;margin:0;color:#333}
-header{background:#e91e63;color:white;text-align:center;padding:20px}
-main{padding:15px;max-width:650px;margin:auto}
-h2{color:#e91e63}
-.conversation,.chat{
-background:white;padding:15px;margin:12px 0;
-border-radius:15px;box-shadow:0 2px 8px #ddd
+
+body{
+font-family:Arial,sans-serif;
+background:#fff5f8;
+margin:0;
+color:#333;
 }
-.conversation{display:flex;align-items:center;gap:12px}
-.avatar{
-width:55px;height:55px;border-radius:50%;
-object-fit:cover;background:#ffe0eb;
-display:flex;align-items:center;justify-content:center;
-font-size:27px;flex-shrink:0
+
+header{
+background:#e91e63;
+color:white;
+padding:18px;
+text-align:center;
 }
-.details{flex:1;min-width:0}
-.details h3{margin:0 0 6px}
-.details p{margin:0;color:#666;overflow-wrap:anywhere}
+
+.container{
+max-width:650px;
+margin:auto;
+padding:15px;
+}
+
 button{
-background:#e91e63;color:white;border:0;
-padding:12px 16px;border-radius:20px;cursor:pointer
+border:0;
+border-radius:10px;
+padding:12px;
+font-size:16px;
+cursor:pointer;
+margin:4px;
 }
-button:disabled{opacity:.5}
-a{color:#e91e63;text-decoration:none}
-#chatZone{display:none}
-#chatMessages{
-max-height:55vh;overflow-y:auto;padding:8px;
-background:#fff8fa;border-radius:10px
+
+.audio{background:#2196f3;color:white}
+.video{background:#673ab7;color:white}
+.end{background:#e53935;color:white}
+.accept{background:#4caf50;color:white}
+.reject{background:#e53935;color:white}
+
+#messages{
+background:white;
+padding:12px;
+border-radius:12px;
+height:350px;
+overflow-y:auto;
+margin-top:15px;
 }
-.bubble{
-padding:10px 13px;margin:8px 0;
-border-radius:14px;max-width:85%;overflow-wrap:anywhere
+
+.message{
+padding:10px;
+margin:8px 0;
+border-radius:10px;
+background:#fce4ec;
+overflow-wrap:anywhere;
 }
-.mine{background:#f8c8dc;margin-left:auto}
-.theirs{background:#eee;margin-right:auto}
-#sendForm{display:flex;gap:8px;margin-top:12px}
-#messageInput{
-flex:1;min-width:0;padding:12px;
-border:1px solid #ddd;border-radius:10px;font-size:16px
+
+.mine{
+background:#dcedc8;
+text-align:right;
 }
-.status{padding:10px;background:white;border-radius:8px}
+
+input{
+width:100%;
+padding:14px;
+border:1px solid #ddd;
+border-radius:10px;
+font-size:16px;
+margin-top:10px;
+}
+
+.send{
+width:100%;
+background:#e91e63;
+color:white;
+margin-top:10px;
+}
+
+.callbox{
+background:white;
+padding:15px;
+border-radius:12px;
+margin-top:15px;
+text-align:center;
+}
+
+#incoming{
+display:none;
+background:#fff3cd;
+padding:15px;
+border-radius:12px;
+margin-top:15px;
+text-align:center;
+}
+
+video{
+width:100%;
+max-height:250px;
+background:#222;
+border-radius:12px;
+margin-top:10px;
+}
+
+#status{
+padding:10px;
+color:#e91e63;
+text-align:center;
+}
+
 </style>
 </head>
 
 <body>
 
 <header>
-<h1>❤️ LoveWorld</h1>
-<p>L'amour n'a pas de frontières</p>
+<h2>❤️ LoveWorld</h2>
+L'amour n'a pas de frontières
 </header>
 
-<main>
+<div class="container">
 
-<section id="listZone">
-<h2>💌 Mes messages</h2>
-<p>Retrouve ici tes conversations.</p>
-<div id="status" class="status">Chargement...</div>
-<div id="conversationList"></div>
-</section>
+<a href="espace.html">🏠 Accueil</a>
 
-<section id="chatZone">
-<button id="backButton">← Retour</button>
-<h2 id="chatTitle">Discussion</h2>
-<div id="chatMessages"></div>
+<h3 id="partner">💬 Mes messages</h3>
 
-<form id="sendForm">
-<input id="messageInput" maxlength="2000"
-placeholder="Écris ton message..." required>
-<button id="sendButton" type="submit">Envoyer</button>
-</form>
+<div class="callbox">
 
-<div id="chatStatus" class="status"></div>
-</section>
+<h3>📞 Appels LoveWorld</h3>
 
-<p><a href="espace.html">🏠 Retour à mon espace</a></p>
-<p><a href="rencontres.html">💕 Rencontres</a></p>
+<button class="audio" onclick="startCall('audio')">
+📞 Appel audio
+</button>
 
-</main>
+<button class="video" onclick="startCall('video')">
+🎥 Appel vidéo
+</button>
+
+<button class="end" onclick="hangUp()">
+🔴 Raccrocher
+</button>
+
+<div id="status">Prêt à communiquer ❤️</div>
+
+<div id="incoming">
+
+<h3>📲 Appel entrant !</h3>
+
+<p id="callerText">Quelqu'un vous appelle.</p>
+
+<button class="accept" onclick="acceptCall()">
+✅ Accepter
+</button>
+
+<button class="reject" onclick="rejectCall()">
+❌ Refuser
+</button>
+
+</div>
+
+<video id="localVideo" autoplay muted playsinline></video>
+<video id="remoteVideo" autoplay playsinline></video>
+
+<audio id="remoteAudio" autoplay></audio>
+
+</div>
+
+<h3>💬 Conversation</h3>
+
+<div id="messages">
+Chargement des messages...
+</div>
+
+<input
+id="messageInput"
+type="text"
+placeholder="Écris ton message ici..."
+>
+
+<button class="send" onclick="sendMessage()">
+❤️ Envoyer
+</button>
+
+</div>
 
 <script>
+
+// ===================================
+// CONFIGURATION SUPABASE LOVEWORLD
+// ===================================
+
+const SUPABASE_URL =
+"https://eqlmdozkbzkbclxqpurg.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
+
 const client = supabase.createClient(
-"https://eqlmdozkbzkbclxqpurg.supabase.co",
-"sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-"
+SUPABASE_URL,
+SUPABASE_KEY
 );
+
+// ===================================
+// VARIABLES
+// ===================================
 
 let currentUser = null;
 let currentMatch = null;
-let refreshTimer = null;
+let partner = null;
 
-const statusBox = document.getElementById("status");
-const liste = document.getElementById("conversationList");
+let peer = null;
+let localStream = null;
 
-async function chargerConversations(){
+let callId = null;
+let incomingCall = null;
 
-statusBox.textContent = "Chargement des conversations...";
+let processedSignals = new Set();
+let pendingCandidates = [];
 
-const {data:auth,error:authError} =
-await client.auth.getUser();
+let signalChannel = null;
+let signalTimer = null;
 
-if(authError){
-statusBox.textContent = "Erreur : " + authError.message;
+// ===================================
+// INITIALISATION
+// ===================================
+
+async function init(){
+
+const {data,error} = await client.auth.getUser();
+
+if(error || !data.user){
+
+document.getElementById("status").textContent =
+"Connecte-toi pour utiliser LoveWorld.";
+
 return;
 }
 
-currentUser = auth.user;
+currentUser = data.user;
 
-if(!currentUser){
-statusBox.textContent =
-"Connecte-toi pour consulter tes messages.";
-return;
+await loadMatch();
+
+if(!currentMatch) return;
+
+await loadPartner();
+
+await loadMessages();
+
+startMessageRefresh();
+
+await startSignalListening();
+
 }
 
-const {data:matches,error} = await client
+// ===================================
+// CHARGER LE MATCH
+// ===================================
+
+async function loadMatch(){
+
+const params = new URLSearchParams(location.search);
+
+const matchId =
+params.get("match_id") ||
+params.get("matchId") ||
+params.get("match");
+
+let query = client
 .from("matches")
-.select("id,user1_id,user2_id,created_at")
-.or(
+.select("*");
+
+if(matchId){
+
+query = query.eq("id",matchId);
+
+}else{
+
+query = query.or(
 "user1_id.eq."+currentUser.id+
 ",user2_id.eq."+currentUser.id
-)
-.order("created_at",{ascending:false});
-
-if(error){
-statusBox.textContent = "Erreur : " + error.message;
-return;
-}
-
-liste.innerHTML = "";
-
-if(!matches || matches.length === 0){
-statusBox.textContent =
-"Tu n'as pas encore de Match. Fais de belles rencontres ! ❤️";
-return;
-}
-
-statusBox.textContent = "";
-
-for(const match of matches){
-
-const autreId =
-match.user1_id === currentUser.id
-? match.user2_id
-: match.user1_id;
-
-const {data:profil} = await client
-.from("profiles")
-.select("full_name,profile_photo,photo_url")
-.eq("id",autreId)
-.maybeSingle();
-
-const {data:dernier} = await client
-.from("messages")
-.select("content")
-.eq("match_id",match.id)
-.order("created_at",{ascending:false})
+).order("created_at",{ascending:false})
 .limit(1);
 
-const carte = document.createElement("div");
-carte.className = "conversation";
-
-const photo = profil &&
-(profil.profile_photo || profil.photo_url);
-
-if(photo){
-const img = document.createElement("img");
-img.className = "avatar";
-img.src = photo;
-img.alt = "Photo de profil";
-carte.appendChild(img);
-}else{
-const avatar = document.createElement("div");
-avatar.className = "avatar";
-avatar.textContent = "❤️";
-carte.appendChild(avatar);
 }
 
-const details = document.createElement("div");
-details.className = "details";
+const {data,error} = await query.maybeSingle();
 
-const nom = document.createElement("h3");
-nom.textContent = profil?.full_name || "Membre LoveWorld";
+if(error || !data){
 
-const apercu = document.createElement("p");
-apercu.textContent = dernier?.length
-? dernier[0].content
-: "Aucun message pour le moment.";
+document.getElementById("status").textContent =
+"Aucune conversation trouvée.";
 
-details.append(nom,apercu);
-carte.appendChild(details);
-
-const bouton = document.createElement("button");
-bouton.textContent = "Ouvrir";
-bouton.onclick = () => ouvrirDiscussion(match,profil);
-
-carte.appendChild(bouton);
-liste.appendChild(carte);
-}
-
-}
-
-// Ouvrir une conversation
-async function ouvrirDiscussion(match,profil){
-
-currentMatch = match;
-
-document.getElementById("listZone").style.display = "none";
-document.getElementById("chatZone").style.display = "block";
-
-document.getElementById("chatTitle").textContent =
-"💬 " + (profil?.full_name || "Discussion");
-
-document.getElementById("chatStatus").textContent =
-"Chargement des messages...";
-
-await chargerMessages();
-
-if(refreshTimer) clearInterval(refreshTimer);
-
-refreshTimer = setInterval(chargerMessages,7000);
-}
-
-// Ouvrir directement une conversation depuis un lien
-async function ouvrirDepuisLien(){
-
-const params = new URLSearchParams(window.location.search);
-const matchId = params.get("match_id");
-
-if(!matchId || !currentUser) return;
-
-const {data:match,error} = await client
-.from("matches")
-.select("id,user1_id,user2_id,created_at")
-.eq("id",matchId)
-.maybeSingle();
-
-if(error || !match){
-statusBox.textContent =
-"Cette conversation est introuvable.";
 return;
 }
 
 if(
-match.user1_id !== currentUser.id &&
-match.user2_id !== currentUser.id
+data.user1_id !== currentUser.id &&
+data.user2_id !== currentUser.id
 ){
-statusBox.textContent =
-"Tu n'es pas autorisé à accéder à cette conversation.";
+
+document.getElementById("status").textContent =
+"Accès à cette conversation refusé.";
+
+currentMatch = null;
+return;
+
+}
+
+currentMatch = data;
+
+}
+
+// ===================================
+// CHARGER LE PROFIL DU PARTENAIRE
+// ===================================
+
+async function loadPartner(){
+
+const partnerId =
+currentMatch.user1_id === currentUser.id
+? currentMatch.user2_id
+: currentMatch.user1_id;
+
+const {data,error} = await client
+.from("profiles")
+.select("*")
+.eq("id",partnerId)
+.maybeSingle();
+
+if(error || !data){
+
+document.getElementById("partner").textContent =
+"💬 Conversation LoveWorld";
+
 return;
 }
 
-const autreId =
-match.user1_id === currentUser.id
-? match.user2_id
-: match.user1_id;
+partner = data;
 
-const {data:profil} = await client
-.from("profiles")
-.select("full_name,profile_photo,photo_url")
-.eq("id",autreId)
-.maybeSingle();
+document.getElementById("partner").textContent =
+"💬 "+(partner.full_name || "Membre LoveWorld");
 
-await ouvrirDiscussion(match,profil);
 }
 
-// Charger les messages
-async function chargerMessages(){
+// ===================================
+// CHARGER LES MESSAGES
+// ===================================
 
-if(!currentMatch || !currentUser) return;
+async function loadMessages(){
 
-const zone = document.getElementById("chatMessages");
-const statut = document.getElementById("chatStatus");
+if(!currentMatch) return;
 
 const {data,error} = await client
 .from("messages")
-.select("id,sender_id,content,created_at")
+.select("*")
 .eq("match_id",currentMatch.id)
 .order("created_at",{ascending:true});
 
 if(error){
-statut.textContent = "Erreur : " + error.message;
+
+console.error(error);
 return;
+
 }
 
-zone.innerHTML = "";
+const box = document.getElementById("messages");
+
+box.innerHTML = "";
 
 (data || []).forEach(msg=>{
 
-const bulle = document.createElement("div");
+const div = document.createElement("div");
 
-bulle.className = "bubble " +
-(msg.sender_id === currentUser.id ? "mine" : "theirs");
+div.className = "message";
 
-bulle.textContent = msg.content;
-
-zone.appendChild(bulle);
-});
-
-zone.scrollTop = zone.scrollHeight;
-
-statut.textContent = data?.length
-? "Messages chargés ❤️"
-: "Aucun message pour le moment.";
+if(msg.sender_id === currentUser.id){
+div.classList.add("mine");
 }
 
-// Envoyer un message
-document.getElementById("sendForm")
-.addEventListener("submit",async function(e){
+div.textContent = msg.content;
 
-e.preventDefault();
+box.appendChild(div);
+
+});
+
+box.scrollTop = box.scrollHeight;
+
+}
+
+// ===================================
+// ENVOYER UN MESSAGE
+// ===================================
+
+async function sendMessage(){
 
 const input = document.getElementById("messageInput");
-const bouton = document.getElementById("sendButton");
 
-const contenu = input.value.trim();
+const content = input.value.trim();
 
-if(!contenu || !currentMatch || !currentUser) return;
-
-bouton.disabled = true;
-
-document.getElementById("chatStatus").textContent =
-"Envoi du message...";
+if(!content || !currentMatch) return;
 
 const {error} = await client
 .from("messages")
 .insert({
+
 match_id:currentMatch.id,
 sender_id:currentUser.id,
-content:contenu
+content:content
+
 });
 
-bouton.disabled = false;
-
 if(error){
-document.getElementById("chatStatus").textContent =
-"Erreur d'envoi : " + error.message;
+
+alert("Impossible d'envoyer le message.");
+
+console.error(error);
+
 return;
+
 }
 
 input.value = "";
 
-await chargerMessages();
-});
-
-// Retour aux conversations
-document.getElementById("backButton").onclick = function(){
-
-if(refreshTimer) clearInterval(refreshTimer);
-
-refreshTimer = null;
-currentMatch = null;
-
-document.getElementById("chatZone").style.display = "none";
-document.getElementById("listZone").style.display = "block";
-
-history.replaceState(null,"",window.location.pathname);
-
-};
-
-// Démarrage
-async function demarrer(){
-
-await chargerConversations();
-
-await ouvrirDepuisLien();
+await loadMessages();
 
 }
 
-demarrer();
+function startMessageRefresh(){
+
+setInterval(loadMessages,7000);
+
+}
+
+// ===================================
+// SIGNALISATION DES APPELS
+// ===================================
+
+async function sendSignal(type,payload={}){
+
+if(!currentMatch || !callId) return;
+
+const receiverId =
+currentMatch.user1_id === currentUser.id
+? currentMatch.user2_id
+: currentMatch.user1_id;
+
+const {error} = await client
+.from("call_signals")
+.insert({
+
+match_id:currentMatch.id,
+call_id:callId,
+sender_id:currentUser.id,
+receiver_id:receiverId,
+type:type,
+payload:payload
+
+});
+
+if(error){
+
+console.error("Erreur signal:",error);
+
+throw error;
+
+}
+
+}
+
+// ===================================
+// ÉCOUTER LES APPELS ENTRANTS
+// ===================================
+
+async function startSignalListening(){
+
+signalChannel = client
+.channel("loveworld-calls-"+currentUser.id)
+.on(
+"postgres_changes",
+{
+event:"INSERT",
+schema:"public",
+table:"call_signals",
+filter:"receiver_id=eq."+currentUser.id
+},
+event=>{
+
+handleSignal(event.new);
+
+}
+)
+.subscribe();
+
+}
+
+// ===================================
+// TRAITER UN SIGNAL
+// ===================================
+
+async function handleSignal(signal){
+
+if(!signal || processedSignals.has(signal.id)){
+return;
+}
+
+processedSignals.add(signal.id);
+
+if(signal.match_id !== currentMatch.id){
+return;
+}
+
+if(signal.sender_id === currentUser.id){
+return;
+}
+
+if(signal.type === "offer"){
+
+if(peer || incomingCall){
+return;
+}
+
+incomingCall = signal;
+
+document.getElementById("incoming").style.display = "block";
+
+document.getElementById("callerText").textContent =
+"Appel de "+(partner?.full_name || "votre correspondant")+
+" ("+(signal.payload.mode || "audio")+")";
+
+document.getElementById("status").textContent =
+"📲 Appel entrant...";
+
+}
+
+if(signal.type === "answer"){
+
+if(signal.call_id !== callId || !peer) return;
+
+try{
+
+await peer.setRemoteDescription(
+new RTCSessionDescription(signal.payload.sdp)
+);
+
+await flushCandidates();
+
+document.getElementById("status").textContent =
+"❤️ Appel connecté";
+
+}catch(e){
+
+console.error(e);
+
+}
+
+}
+
+if(signal.type === "candidate"){
+
+if(signal.call_id !== callId || !peer) return;
+
+try{
+
+const candidate = new RTCIceCandidate(
+signal.payload.candidate
+);
+
+if(peer.remoteDescription){
+
+await peer.addIceCandidate(candidate);
+
+}else{
+
+pendingCandidates.push(candidate);
+
+}
+
+}catch(e){
+
+console.error(e);
+
+}
+
+}
+
+if(signal.type === "reject"){
+
+if(signal.call_id === callId){
+
+cleanupCall("Appel refusé.");
+
+}
+
+}
+
+if(signal.type === "hangup"){
+
+if(signal.call_id === callId){
+
+cleanupCall("L'appel est terminé.");
+
+}
+
+}
+
+}
+
+// ===================================
+// CRÉER LA CONNEXION WEBRTC
+// ===================================
+
+function createPeer(){
+
+peer = new RTCPeerConnection({
+
+iceServers:[
+
+{urls:"stun:stun.l.google.com:19302"},
+{urls:"stun:stun1.l.google.com:19302"}
+
+]
+
+});
+
+peer.onicecandidate = async event=>{
+
+if(event.candidate){
+
+try{
+
+await sendSignal("candidate",{
+candidate:event.candidate.toJSON()
+});
+
+}catch(e){
+
+console.error(e);
+
+}
+
+}
+
+};
+
+peer.ontrack = event=>{
+
+const stream = event.streams[0];
+
+if(stream.getVideoTracks().length){
+
+const video = document.getElementById("remoteVideo");
+
+video.srcObject = stream;
+
+}else{
+
+document.getElementById("remoteAudio").srcObject =
+stream;
+
+}
+
+};
+
+peer.onconnectionstatechange = ()=>{
+
+if(!peer) return;
+
+if(peer.connectionState === "connected"){
+
+document.getElementById("status").textContent =
+"❤️ Communication établie";
+
+}
+
+if(peer.connectionState === "failed"){
+
+cleanupCall("Connexion impossible. Vérifie ton réseau.");
+
+}
+
+};
+
+}
+
+// ===================================
+// AJOUTER LES CANDIDATS EN ATTENTE
+// ===================================
+
+async function flushCandidates(){
+
+if(!peer || !peer.remoteDescription) return;
+
+for(const candidate of pendingCandidates){
+
+await peer.addIceCandidate(candidate);
+
+}
+
+pendingCandidates = [];
+
+}
+
+// ===================================
+// DÉMARRER UN APPEL
+// ===================================
+
+async function startCall(mode){
+
+if(!currentMatch || !partner){
+
+alert("Conversation indisponible.");
+
+return;
+
+}
+
+if(peer || incomingCall){
+
+alert("Un appel est déjà en cours.");
+
+return;
+
+}
+
+try{
+
+document.getElementById("status").textContent =
+"Préparation de l'appel...";
+
+localStream = await navigator.mediaDevices.getUserMedia({
+
+audio:true,
+video:mode === "video"
+
+});
+
+document.getElementById("localVideo").srcObject =
+mode === "video" ? localStream : null;
+
+callId = crypto.randomUUID();
+
+createPeer();
+
+localStream.getTracks().forEach(track=>{
+
+peer.addTrack(track,localStream);
+
+});
+
+const offer = await peer.createOffer();
+
+await peer.setLocalDescription(offer);
+
+await sendSignal("offer",{
+
+sdp:peer.localDescription,
+mode:mode
+
+});
+
+document.getElementById("status").textContent =
+mode === "video"
+? "🎥 Appel vidéo en cours..."
+: "📞 Appel audio en cours...";
+
+}catch(error){
+
+console.error(error);
+
+cleanupCall("Impossible de démarrer l'appel. Vérifie les permissions du microphone et de la caméra.");
+
+}
+
+}
+
+// ===================================
+// ACCEPTER UN APPEL
+// ===================================
+
+async function acceptCall(){
+
+if(!incomingCall) return;
+
+try{
+
+const offerSignal = incomingCall;
+
+callId = offerSignal.call_id;
+
+const mode = offerSignal.payload.mode || "audio";
+
+localStream = await navigator.mediaDevices.getUserMedia({
+
+audio:true,
+video:mode === "video"
+
+});
+
+document.getElementById("localVideo").srcObject =
+mode === "video" ? localStream : null;
+
+createPeer();
+
+localStream.getTracks().forEach(track=>{
+
+peer.addTrack(track,localStream);
+
+});
+
+await peer.setRemoteDescription(
+new RTCSessionDescription(offerSignal.payload.sdp)
+);
+
+await flushCandidates();
+
+const answer = await peer.createAnswer();
+
+await peer.setLocalDescription(answer);
+
+await sendSignal("answer",{
+
+sdp:peer.localDescription
+
+});
+
+incomingCall = null;
+
+document.getElementById("incoming").style.display = "none";
+
+document.getElementById("status").textContent =
+"❤️ Appel accepté";
+
+}catch(error){
+
+console.error(error);
+
+cleanupCall("Impossible de répondre à cet appel.");
+
+}
+
+}
+
+// ===================================
+// REFUSER UN APPEL
+// ===================================
+
+async function rejectCall(){
+
+if(!incomingCall) return;
+
+try{
+
+callId = incomingCall.call_id;
+
+await sendSignal("reject");
+
+}catch(e){
+
+console.error(e);
+
+}
+
+incomingCall = null;
+
+document.getElementById("incoming").style.display = "none";
+
+document.getElementById("status").textContent =
+"Appel refusé.";
+
+}
+
+// ===================================
+// TERMINER UN APPEL
+// ===================================
+
+async function hangUp(){
+
+if(!peer && !incomingCall) return;
+
+try{
+
+if(callId){
+
+await sendSignal("hangup");
+
+}
+
+}catch(e){
+
+console.error(e);
+
+}
+
+cleanupCall("Appel terminé.");
+
+}
+
+// ===================================
+// NETTOYER LA CONNEXION
+// ===================================
+
+function cleanupCall(message){
+
+if(peer){
+
+peer.ontrack = null;
+peer.onicecandidate = null;
+peer.close();
+
+peer = null;
+
+}
+
+if(localStream){
+
+localStream.getTracks().forEach(track=>{
+track.stop();
+});
+
+localStream = null;
+
+}
+
+document.getElementById("localVideo").srcObject = null;
+document.getElementById("remoteVideo").srcObject = null;
+document.getElementById("remoteAudio").srcObject = null;
+
+document.getElementById("incoming").style.display = "none";
+
+incomingCall = null;
+callId = null;
+pendingCandidates = [];
+
+document.getElementById("status").textContent = message;
+
+}
+
+// ===================================
+// DÉMARRAGE
+// ===================================
+
+init();
 
 </script>
+
 </body>
 </html>
