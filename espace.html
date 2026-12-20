@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Accueil LoveWorld</title>
-
 <link rel="stylesheet" href="loveworld-mobile.css">
 
 <style>
@@ -27,7 +26,6 @@ header{
 }
 
 header h1{font-size:32px}
-header p{font-size:19px}
 
 main{
   padding:20px;
@@ -53,6 +51,7 @@ button{
   font-size:18px;
   min-height:52px;
   cursor:pointer;
+  margin:5px 0;
 }
 
 a{text-decoration:none}
@@ -65,15 +64,12 @@ nav{
   width:100%;
   display:flex;
   overflow-x:auto;
-  justify-content:flex-start;
   padding:12px 5px;
-  box-shadow:0 -2px 8px #ddd;
   z-index:1000;
 }
 
 nav a{
   color:#e91e63;
-  text-decoration:none;
   text-align:center;
   font-size:14px;
   flex:0 0 82px;
@@ -99,6 +95,22 @@ p{
 .community button{
   background:#c2185b;
 }
+
+#deconnexion{
+  background:#555;
+  width:100%;
+}
+
+#connexion{
+  background:#2196f3;
+  width:100%;
+}
+
+#inscription{
+  background:#c2185b;
+  width:100%;
+}
+
 </style>
 </head>
 
@@ -111,7 +123,38 @@ p{
 
 <main>
 
+<!-- COMPTE -->
+<div class="card" style="text-align:center">
 
+<h2>👤 Mon compte</h2>
+
+<p id="statut">Vérification de la connexion...</p>
+
+<div id="connecte" style="display:none">
+
+<p>Bienvenue <strong id="nomMembre"></strong> ❤️</p>
+
+<button id="deconnexion" onclick="deconnexion()">
+🚪 Se déconnecter
+</button>
+
+</div>
+
+<div id="nonConnecte" style="display:none">
+
+<p>Tu n'es pas connecté à LoveWorld.</p>
+
+<a href="inscription.html">
+<button id="connexion">🔐 Se connecter</button>
+</a>
+
+<a href="inscription.html">
+<button id="inscription">❤️ Créer un compte</button>
+</a>
+
+</div>
+
+</div>
 
 <h2>Bienvenue sur LoveWorld ❤️</h2>
 <p>Faites de belles rencontres sérieuses et sincères.</p>
@@ -134,7 +177,7 @@ p{
 
 <div class="card community">
 <h2>👥 Communauté LoveWorld</h2>
-<p>Bienvenue dans votre réseau social ! Publiez vos messages, partagez vos photos et vidéos, découvrez les autres membres et échangez avec toute la communauté.</p>
+<p>Publiez vos messages, partagez vos photos et vidéos et échangez avec la communauté.</p>
 <a href="communaute.html">
 <button>🌍 Découvrir la communauté</button>
 </a>
@@ -182,7 +225,6 @@ p{
 <a href="profil.html"><button>Mon profil</button></a>
 </div>
 
-
 </main>
 
 <nav>
@@ -196,43 +238,112 @@ p{
 <a href="audios.html">🎧<br>Audios</a>
 <a href="profil.html">👤<br>Profil</a>
 </nav>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 
-const SUPABASE_URL = "https://eqlmdozkbzkbclxqpurg.supabase.co";
-const SUPABASE_KEY = "sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
+const SUPABASE_URL =
+"https://eqlmdozkbzkbclxqpurg.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
 
 const client = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
+SUPABASE_URL,
+SUPABASE_KEY
 );
+
+async function verifierConnexion(){
+
+const {data,error} = await client.auth.getUser();
+
+if(error){
+console.error(error);
+}
+
+const user = data?.user;
+
+if(user){
+
+document.getElementById("connecte").style.display="block";
+document.getElementById("nonConnecte").style.display="none";
+
+const nom =
+user.user_metadata?.full_name ||
+user.email;
+
+document.getElementById("nomMembre").textContent=nom;
+
+document.getElementById("statut").textContent=
+"❤️ Tu es connecté à LoveWorld.";
+
+chargerNotifications();
+
+}else{
+
+document.getElementById("connecte").style.display="none";
+document.getElementById("nonConnecte").style.display="block";
+
+document.getElementById("statut").textContent=
+"Bienvenue dans LoveWorld ❤️";
+
+document.getElementById("notificationCount").textContent="0";
+
+}
+}
+
+async function deconnexion(){
+
+const confirmation = confirm(
+"Veux-tu vraiment te déconnecter de LoveWorld ?"
+);
+
+if(!confirmation)return;
+
+const {error} = await client.auth.signOut();
+
+if(error){
+
+alert("Erreur : "+error.message);
+
+}else{
+
+window.location.href="inscription.html";
+
+}
+
+}
 
 async function chargerNotifications(){
 
-  const {data:{user}} = await client.auth.getUser();
+const {data:{user}}=await client.auth.getUser();
 
-  if(!user) return;
+if(!user)return;
 
-  const {count,error} = await client
-    .from("notifications")
-    .select("id",{count:"exact",head:true})
-    .eq("user_id",user.id)
-    .eq("is_read",false);
+const {count,error}=await client
+.from("notifications")
+.select("id",{count:"exact",head:true})
+.eq("user_id",user.id)
+.eq("is_read",false);
 
-  if(error){
-    console.error(error);
-    return;
-  }
+if(error){
 
-  document.getElementById("notificationCount").textContent =
-    count || 0;
+console.error(error);
+return;
+
 }
 
-chargerNotifications();
+document.getElementById("notificationCount").textContent=
+count || 0;
+
+}
+
+verifierConnexion();
 
 setInterval(chargerNotifications,30000);
 
 </script>
-</body> 
-</html> 
+
+</body>
+</html>
