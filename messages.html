@@ -767,14 +767,34 @@ mode:mode
 document.getElementById("status").textContent =
 mode === "video"
 ? "🎥 Appel vidéo en cours..."
-: "📞 Appel audio en cours...";
-
+: "📞 Appel audio en cours..." 
 }catch(error){
 
-console.error(error);
+console.error("ERREUR APPEL LOVEWORLD :",error);
 
-cleanupCall("Impossible de démarrer l'appel. Vérifie les permissions du microphone et de la caméra.");
+let message = error.message || error.name || "Erreur inconnue.";
 
+if(error.name === "NotAllowedError"){
+message = "Accès au microphone ou à la caméra refusé.";
+}
+else if(error.name === "NotFoundError"){
+message = "Microphone ou caméra introuvable.";
+}
+else if(error.name === "NotReadableError"){
+message = "Le microphone ou la caméra est déjà utilisé.";
+}
+else if(error.name === "SecurityError"){
+message = "Problème de sécurité du navigateur.";
+}
+else if(!navigator.mediaDevices){
+message = "Ton navigateur ne permet pas l'accès aux appels audio et vidéo.";
+}
+
+cleanupCall("Erreur LoveWorld : " + message);
+
+alert("Erreur LoveWorld : " + message);
+
+}
 }
 
 }
