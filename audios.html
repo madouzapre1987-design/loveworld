@@ -4,20 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Audios - LoveWorld</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#fff5f7;color:#333}
+body{margin:0;font-family:Arial;background:#fff5f7;color:#333}
 header{background:#e91e63;color:white;text-align:center;padding:20px}
-main{padding:15px;padding-bottom:100px}
+main{padding:15px;padding-bottom:110px}
 .card{background:white;padding:20px;margin:15px 0;border-radius:15px;box-shadow:0 2px 8px #ddd}
 h2{color:#e91e63}
-button{background:#e91e63;color:white;border:0;padding:13px;border-radius:10px;margin:5px;cursor:pointer;font-size:15px}
+button{background:#e91e63;color:white;border:0;padding:14px;border-radius:10px;margin:5px;font-size:16px}
 button:disabled{background:#aaa}
-audio{width:100%;margin-top:10px}
-input{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin:10px 0}
+audio{width:100%;margin-top:12px}
 .message{text-align:center;color:#e91e63;font-weight:bold;margin:12px}
 nav{position:fixed;bottom:0;left:0;width:100%;background:white;display:flex;justify-content:space-around;padding:10px 2px;box-shadow:0 -2px 8px #ddd}
 nav a{color:#e91e63;text-decoration:none;text-align:center;font-size:10px;flex:1}
@@ -37,7 +35,7 @@ nav a{color:#e91e63;text-decoration:none;text-align:center;font-size:10px;flex:1
 
 <div class="card">
 <h2>🎤 Enregistrer ma voix</h2>
-<p>Enregistre un joli message vocal et partage-le avec les membres LoveWorld.</p>
+<p>Enregistre un message vocal et partage-le avec les membres LoveWorld.</p>
 
 <button id="start">🎙️ Commencer l'enregistrement</button>
 <button id="stop" disabled>⏹️ Arrêter</button>
@@ -46,12 +44,11 @@ nav a{color:#e91e63;text-decoration:none;text-align:center;font-size:10px;flex:1
 
 <button id="publish" disabled>❤️ Publier mon audio</button>
 
-<div class="message" id="status"></div>
+<div class="message" id="status">Prêt à enregistrer ❤️</div>
 </div>
 
 <div class="card">
 <h2>❤️ Messages vocaux publiés</h2>
-<p>Écoute les messages partagés par les membres.</p>
 <div id="audioList">Chargement des audios...</div>
 <button id="refresh">🔄 Actualiser</button>
 </div>
@@ -70,130 +67,129 @@ nav a{color:#e91e63;text-decoration:none;text-align:center;font-size:10px;flex:1
 </nav>
 
 <script>
-const SUPABASE_URL = "https://eqlmdozkbzkbclxqpurg.supabase.co";
+const SUPABASE_URL="https://eqlmdozkbzkbclxqpurg.supabase.co";
+const SUPABASE_KEY="sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
 
-const SUPABASE_KEY = "sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const supabase = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
+let recorder=null;
+let stream=null;
+let chunks=[];
+let audioBlob=null;
 
-let recorder;
-let audioBlob;
-let audioStream;
+const start=document.getElementById("start");
+const stop=document.getElementById("stop");
+const publish=document.getElementById("publish");
+const preview=document.getElementById("preview");
+const status=document.getElementById("status");
+const audioList=document.getElementById("audioList");
 
-const start = document.getElementById("start");
-const stop = document.getElementById("stop");
-const publish = document.getElementById("publish");
-const preview = document.getElementById("preview");
-const status = document.getElementById("status");
-const audioList = document.getElementById("audioList");
-
-async function verifierConnexion(){
-const {data,error} = await supabase.auth.getUser();
-
-if(error || !data.user){
-status.textContent = "Connecte-toi pour utiliser les messages vocaux.";
-start.disabled = true;
-return null;
-}
-
+async function getUser(){
+const {data,error}=await db.auth.getUser();
+if(error)throw error;
+if(!data.user)throw new Error("Connecte-toi à LoveWorld.");
 return data.user;
 }
 
-start.onclick = async function(){
-
+start.onclick=async()=>{
 try{
+start.disabled=true;
+status.textContent="Demande d'accès au microphone...";
 
-const user = await verifierConnexion();
+const user=await getUser();
 
-if(!user)return;
-
-if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-status.textContent = "Ton navigateur ne permet pas l'enregistrement audio.";
-return;
+if(!navigator.mediaDevices?.getUserMedia){
+throw new Error("Microphone non disponible dans ce navigateur.");
 }
 
-audioStream = await navigator.mediaDevices.getUserMedia({audio:true});
+stream=await navigator.mediaDevices.getUserMedia({audio:true});
 
-let options = {};
+const types=[
+"audio/webm;codecs=opus",
+"audio/webm",
+"audio/mp4"
+];
 
-if(MediaRecorder.isTypeSupported("audio/webm")){
-options.mimeType = "audio/webm";
+let mimeType="";
+for(const type of types){
+if(MediaRecorder.isTypeSupported(type)){
+mimeType=type;
+break;
+}
 }
 
-recorder = new MediaRecorder(audioStream,options);
+recorder=new MediaRecorder(
+stream,
+mimeType?{mimeType}:{}
+);
 
-let morceaux = [];
+chunks=[];
 
-recorder.ondataavailable = function(e){
-if(e.data.size > 0){
-morceaux.push(e.data);
+recorder.ondataavailable=(event)=>{
+if(event.data && event.data.size>0){
+chunks.push(event.data);
 }
 };
 
-recorder.onstop = function(){
+recorder.onerror=(event)=>{
+status.textContent="Erreur : "+event.error.message;
+};
 
-audioBlob = new Blob(morceaux,{
+recorder.onstop=()=>{
+audioBlob=new Blob(chunks,{
 type:recorder.mimeType || "audio/webm"
 });
 
-preview.src = URL.createObjectURL(audioBlob);
-preview.style.display = "block";
+if(!audioBlob.size){
+status.textContent="Aucun son enregistré. Réessaie.";
+publish.disabled=true;
+return;
+}
 
-publish.disabled = false;
-status.textContent = "Ton enregistrement est prêt ! ❤️";
-
+preview.src=URL.createObjectURL(audioBlob);
+preview.style.display="block";
+publish.disabled=false;
+status.textContent="Enregistrement terminé ❤️";
 };
 
-recorder.start();
-
-start.disabled = true;
-stop.disabled = false;
-publish.disabled = true;
-
-status.textContent = "🎙️ Enregistrement en cours...";
+recorder.start(1000);
+stop.disabled=false;
+status.textContent="🎙️ Enregistrement en cours...";
 
 }catch(error){
-
-status.textContent = "Impossible d'accéder au microphone. Vérifie son autorisation.";
-
+start.disabled=false;
+status.textContent=error.message;
 }
-
 };
 
-stop.onclick = function(){
-
-if(recorder && recorder.state !== "inactive"){
+stop.onclick=()=>{
+if(recorder && recorder.state!=="inactive"){
 recorder.stop();
 }
-
-if(audioStream){
-audioStream.getTracks().forEach(track=>track.stop());
+if(stream){
+stream.getTracks().forEach(track=>track.stop());
+stream=null;
 }
-
-start.disabled = false;
-stop.disabled = true;
-
+start.disabled=false;
+stop.disabled=true;
 };
 
-publish.onclick = async function(){
-
+publish.onclick=async()=>{
 try{
+const user=await getUser();
 
-const user = await verifierConnexion();
+if(!audioBlob)throw new Error("Aucun enregistrement disponible.");
 
-if(!user || !audioBlob)return;
+publish.disabled=true;
+status.textContent="Publication en cours...";
 
-publish.disabled = true;
-status.textContent = "Publication en cours...";
+let ext="webm";
+if(audioBlob.type.includes("mp4"))ext="m4a";
 
-const extension = audioBlob.type.includes("mp4") ? "m4a" : "webm";
+const folder=user.id;
+const fileName=folder+"/"+Date.now()+"."+ext;
 
-const fileName = user.id + "_" + Date.now() + "." + extension;
-
-const {error} = await supabase.storage
+const {error}=await db.storage
 .from("audios")
 .upload(fileName,audioBlob,{
 contentType:audioBlob.type,
@@ -202,89 +198,102 @@ upsert:false
 
 if(error)throw error;
 
-status.textContent = "❤️ Ton message vocal est publié !";
+status.textContent="❤️ Message vocal publié !";
 
-preview.style.display = "none";
-preview.src = "";
-audioBlob = null;
+preview.pause();
+preview.removeAttribute("src");
+preview.load();
+preview.style.display="none";
 
-publish.disabled = true;
+audioBlob=null;
+chunks=[];
+publish.disabled=true;
 
-chargerAudios();
+await chargerAudios();
 
 }catch(error){
-
-status.textContent = "Erreur de publication : " + error.message;
-publish.disabled = false;
-
+status.textContent="Erreur : "+error.message;
+publish.disabled=false;
 }
-
 };
 
-async function chargerAudios(){
+async function parcourir(prefix="",depth=0){
+if(depth>8)return [];
 
-audioList.innerHTML = "Chargement...";
-
-const {data,error} = await supabase.storage
+const {data,error}=await db.storage
 .from("audios")
-.list("",{
+.list(prefix,{
 limit:100,
 sortBy:{column:"created_at",order:"desc"}
 });
 
-if(error){
+if(error)throw error;
 
-audioList.textContent = "Impossible de charger les audios.";
-return;
+let result=[];
 
+for(const item of data||[]){
+const path=prefix?prefix+"/"+item.name:item.name;
+
+if(item.id===null){
+const sub=await parcourir(path,depth+1);
+result.push(...sub);
+}else if(/\.(webm|m4a|mp3|ogg|wav|mp4)$/i.test(item.name)){
+result.push(path);
+}
 }
 
-if(!data || data.length === 0){
-
-audioList.innerHTML = "Aucun message vocal pour le moment. ❤️";
-return;
-
+return result;
 }
 
-audioList.innerHTML = "";
+async function chargerAudios(){
+audioList.textContent="Chargement des messages vocaux...";
 
-data.forEach(file=>{
+try{
+const fichiers=await parcourir();
 
-if(!file.name || file.name.startsWith("."))return;
+audioList.innerHTML="";
 
-const {data:urlData} = supabase.storage
+if(!fichiers.length){
+audioList.textContent="Aucun message vocal trouvé ❤️";
+return;
+}
+
+for(const path of fichiers){
+const {data}=db.storage
 .from("audios")
-.getPublicUrl(file.name);
+.getPublicUrl(path);
 
-const bloc = document.createElement("div");
-bloc.className = "card";
+const bloc=document.createElement("div");
+bloc.className="card";
 
-const titre = document.createElement("p");
-titre.textContent = "🎤 Message vocal LoveWorld";
+const titre=document.createElement("p");
+titre.textContent="🎤 Message vocal LoveWorld";
 
-const lecteur = document.createElement("audio");
-lecteur.controls = true;
-lecteur.src = urlData.publicUrl;
-lecteur.preload = "none";
+const lecteur=document.createElement("audio");
+lecteur.controls=true;
+lecteur.preload="metadata";
+lecteur.src=data.publicUrl;
 
 bloc.appendChild(titre);
 bloc.appendChild(lecteur);
-
 audioList.appendChild(bloc);
-
-});
-
 }
 
-document.getElementById("refresh").onclick = chargerAudios;
+}catch(error){
+audioList.textContent="Erreur de chargement : "+error.message;
+}
+}
 
-verifierConnexion().then(user=>{
-if(user){
+document.getElementById("refresh").onclick=chargerAudios;
+
+getUser().then(()=>{
 chargerAudios();
-}
+}).catch(error=>{
+status.textContent=error.message;
+audioList.textContent="Connecte-toi pour consulter les messages vocaux.";
+start.disabled=true;
 });
 
 </script>
-
 </body>
-</html> 
+</html>
