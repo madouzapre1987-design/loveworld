@@ -39,6 +39,11 @@ cursor:pointer;
 margin:4px;
 }
 
+button:disabled{
+opacity:.5;
+cursor:not-allowed;
+}
+
 .audio{background:#2196f3;color:white}
 .video{background:#673ab7;color:white}
 .end{background:#e53935;color:white}
@@ -49,7 +54,8 @@ margin:4px;
 background:white;
 padding:12px;
 border-radius:12px;
-height:350px;
+min-height:200px;
+max-height:400px;
 overflow-y:auto;
 margin-top:15px;
 }
@@ -194,8 +200,6 @@ L'amour n'a pas de frontières
 
 </div>
 
-<!-- MESSAGES VOCAUX -->
-
 <div class="voicebox">
 
 <h3>🎙️ Messages vocaux LoveWorld</h3>
@@ -221,8 +225,6 @@ Prêt à enregistrer ❤️
 </button>
 
 </div>
-
-<!-- CONVERSATION -->
 
 <h3>💬 Conversation</h3>
 
@@ -282,11 +284,15 @@ let recorder = null;
 let recordedBlob = null;
 let voiceStream = null;
 
+let refreshTimer = null;
+
 // ===================================
 // INITIALISATION
 // ===================================
 
 async function init(){
+
+try{
 
 const {data,error} = await client.auth.getUser();
 
@@ -296,6 +302,7 @@ document.getElementById("status").textContent =
 "Connecte-toi pour utiliser LoveWorld.";
 
 return;
+
 }
 
 currentUser = data.user;
@@ -311,6 +318,15 @@ await loadMessages();
 startMessageRefresh();
 
 await startSignalListening();
+
+}catch(error){
+
+console.error(error);
+
+document.getElementById("status").textContent =
+"Erreur de connexion LoveWorld.";
+
+}
 
 }
 
@@ -349,10 +365,13 @@ const {data,error} = await query.maybeSingle();
 
 if(error || !data){
 
+console.error(error);
+
 document.getElementById("status").textContent =
 "Aucune conversation trouvée.";
 
 return;
+
 }
 
 if(
@@ -361,9 +380,8 @@ data.user2_id !== currentUser.id
 ){
 
 document.getElementById("status").textContent =
-"Accès à cette conversation refusé.";
+"Accès refusé.";
 
-currentMatch = null;
 return;
 
 }
@@ -395,6 +413,7 @@ document.getElementById("partner").textContent =
 "💬 Conversation LoveWorld";
 
 return;
+
 }
 
 partner = data;
@@ -436,7 +455,9 @@ const div = document.createElement("div");
 div.className = "message";
 
 if(msg.sender_id === currentUser.id){
+
 div.classList.add("mine");
+
 }
 
 if(msg.content && msg.content.startsWith("LWVOICE:")){
@@ -453,7 +474,7 @@ msg.sender_id === currentUser.id
 const player = document.createElement("audio");
 
 player.controls = true;
-player.preload = "none";
+player.preload = "metadata";
 player.className = "voice-player";
 player.src = url;
 
@@ -462,7 +483,7 @@ div.appendChild(player);
 
 }else{
 
-div.textContent = msg.content;
+div.textContent = msg.content || "";
 
 }
 
@@ -475,7 +496,7 @@ box.scrollTop = box.scrollHeight;
 }
 
 // ===================================
-// ENVOYER UN MESSAGE ÉCRIT
+// ENVOYER MESSAGE ÉCRIT
 // ===================================
 
 async function sendMessage(){
@@ -514,7 +535,9 @@ await loadMessages();
 
 function startMessageRefresh(){
 
-setInterval(loadMessages,7000);
+if(refreshTimer) clearInterval(refreshTimer);
+
+refreshTimer = setInterval(loadMessages,7000);
 
 }
 
@@ -528,7 +551,7 @@ try{
 
 if(!currentMatch || !currentUser){
 
-alert("Connecte-toi pour enregistrer un vocal.");
+alert("Connecte-toi pour enregistrer.");
 
 return;
 
@@ -537,7 +560,7 @@ return;
 if(!navigator.mediaDevices ||
 !navigator.mediaDevices.getUserMedia){
 
-alert("Ton navigateur ne permet pas l'enregistrement audio.");
+alert("Enregistrement audio non disponible.");
 
 return;
 
@@ -545,13 +568,21 @@ return;
 
 if(!window.MediaRecorder){
 
-alert("Ton navigateur ne prend pas en charge les messages vocaux.");
+alert("Ton navigateur ne prend pas en charge les vocaux.");
 
 return;
 
 }
 
 recordedBlob = null;
+
+document.getElementById("sendVoiceBtn").disabled = true;
+
+const preview = document.getElementById("voicePreview");
+
+preview.pause();
+preview.removeAttribute("src");
+preview.hidden = true;
 
 voiceStream = await navigator.mediaDevices.getUserMedia({
 
@@ -562,10 +593,12 @@ audio:true
 let mimeType = "";
 
 const formats = [
+
 "audio/webm;codecs=opus",
 "audio/webm",
 "audio/mp4",
 "audio/ogg;codecs=opus"
+
 ];
 
 for(const format of formats){
@@ -595,11 +628,31 @@ chunks.push(event.data);
 
 };
 
+recorder.onerror = event=>{
+
+console.error(event);
+
+document.getElementById("recordingStatus").textContent =
+"Erreur pendant l'enregistrement.";
+
+};
+
 recorder.onstop = ()=>{
 
 recordedBlob = new Blob(chunks,{
+
 type:recorder.mimeType || "audio/webm"
+
 });
+
+if(recordedBlob.size === 0){
+
+document.getElementById("recordingStatus").textContent =
+"Enregistrement vide. Réessaie.";
+
+return;
+
+}
 
 const preview =
 document.getElementById("voicePreview");
@@ -615,7 +668,7 @@ document.getElementById("sendVoiceBtn").disabled = false;
 
 };
 
-recorder.start();
+recorder.start(1000);
 
 document.getElementById("recordBtn").disabled = true;
 
@@ -627,6 +680,18 @@ document.getElementById("recordingStatus").textContent =
 }catch(error){
 
 console.error(error);
+
+if(voiceStream){
+
+voiceStream.getTracks().forEach(track=>track.stop());
+
+voiceStream = null;
+
+}
+
+document.getElementById("recordBtn").disabled = false;
+
+document.getElementById("stopBtn").disabled = true;
 
 alert("Impossible d'enregistrer : "+error.message);
 
@@ -640,7 +705,11 @@ alert("Impossible d'enregistrer : "+error.message);
 
 function stopRecording(){
 
-if(!recorder ||recorder.start(1000);  "recording") return;
+if(!recorder || recorder.state !== "recording"){
+
+return;
+
+}
 
 recorder.stop();
 
@@ -666,7 +735,7 @@ async function sendVoice(){
 
 if(!recordedBlob || !currentMatch || !currentUser){
 
-alert("Enregistre d'abord un message vocal.");
+alert("Enregistre d'abord un vocal.");
 
 return;
 
@@ -744,19 +813,15 @@ await loadMessages();
 
 }catch(error){
 
-console.error("ERREUR VOCAL LOVEWORLD :",error);
+console.error("ERREUR VOCAL :",error);
 
-alert("Erreur lors de l'envoi du vocal : "+error.message);
+alert("Erreur lors de l'envoi : "+error.message);
 
 button.disabled = false;
 
 button.textContent = "❤️ Réessayer l'envoi";
 
-return;
-
 }
-
-button.disabled = true;
 
 }
 
@@ -788,7 +853,7 @@ payload:payload
 
 if(error){
 
-console.error("Erreur signal:",error);
+console.error(error);
 
 throw error;
 
@@ -859,9 +924,7 @@ if(signal.call_id !== callId || !peer) return;
 
 try{
 
-await peer.setRemoteDescription(
-new RTCSessionDescription(signal.payload.sdp)
-);
+await peer.setRemoteDescription(signal.payload.sdp);
 
 await flushCandidates();
 
@@ -882,9 +945,7 @@ if(signal.call_id !== callId || !peer) return;
 
 try{
 
-const candidate = new RTCIceCandidate(
-signal.payload.candidate
-);
+const candidate = new RTCIceCandidate(signal.payload.candidate);
 
 if(peer.remoteDescription){
 
@@ -942,7 +1003,9 @@ if(event.candidate){
 try{
 
 await sendSignal("candidate",{
+
 candidate:event.candidate.toJSON()
+
 });
 
 }catch(e){
@@ -1075,34 +1138,11 @@ mode === "video"
 
 }catch(error){
 
-console.error("ERREUR APPEL LOVEWORLD :",error);
+console.error(error);
 
-let message = error.message || error.name || "Erreur inconnue.";
+cleanupCall("Erreur LoveWorld : "+error.message);
 
-if(error.name === "NotAllowedError"){
-
-message = "Accès au microphone ou à la caméra refusé.";
-
-}
-else if(error.name === "NotFoundError"){
-
-message = "Microphone ou caméra introuvable.";
-
-}
-else if(error.name === "NotReadableError"){
-
-message = "Microphone ou caméra déjà utilisé.";
-
-}
-else if(error.name === "SecurityError"){
-
-message = "Problème de sécurité du navigateur.";
-
-}
-
-cleanupCall("Erreur LoveWorld : "+message);
-
-alert("Erreur LoveWorld : "+message);
+alert("Erreur LoveWorld : "+error.message);
 
 }
 
@@ -1142,9 +1182,7 @@ peer.addTrack(track,localStream);
 
 });
 
-await peer.setRemoteDescription(
-new RTCSessionDescription(offerSignal.payload.sdp)
-);
+await peer.setRemoteDescription(offerSignal.payload.sdp);
 
 await flushCandidates();
 
@@ -1250,7 +1288,9 @@ peer = null;
 if(localStream){
 
 localStream.getTracks().forEach(track=>{
+
 track.stop();
+
 });
 
 localStream = null;
