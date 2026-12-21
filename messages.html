@@ -640,7 +640,7 @@ alert("Impossible d'enregistrer : "+error.message);
 
 function stopRecording(){
 
-if(!recorder || recorder.state !== "recording") return;
+if(!recorder ||recorder.start(1000);  "recording") return;
 
 recorder.stop();
 
