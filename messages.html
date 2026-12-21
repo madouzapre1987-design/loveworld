@@ -220,8 +220,12 @@ Prêt à enregistrer ❤️
 
 <audio id="voicePreview" class="voice-player" controls hidden></audio>
 
-<button class="publish" id="sendVoiceBtn" onclick="sendVoice()" disabled>
-❤️ Envoyer le vocal
+<button
+style="background:#e53935;color:white;width:90%"
+id="cancelVoiceBtn"
+onclick="cancelVoice()"
+disabled>
+🗑️ Annuler le vocal
 </button>
 
 </div>
@@ -724,6 +728,48 @@ voiceStream = null;
 document.getElementById("recordBtn").disabled = false;
 
 document.getElementById("stopBtn").disabled = true;
+
+}
+// ===================================
+// ANNULER LE VOCAL
+// ===================================
+
+function cancelVoice(){
+
+if(recorder && recorder.state === "recording"){
+
+recorder.stop();
+
+}
+
+if(voiceStream){
+
+voiceStream.getTracks().forEach(track=>track.stop());
+
+voiceStream = null;
+
+}
+
+recordedBlob = null;
+
+const preview = document.getElementById("voicePreview");
+
+preview.pause();
+
+preview.removeAttribute("src");
+
+preview.hidden = true;
+
+document.getElementById("recordBtn").disabled = false;
+
+document.getElementById("stopBtn").disabled = true;
+
+document.getElementById("sendVoiceBtn").disabled = true;
+
+document.getElementById("cancelVoiceBtn").disabled = true;
+
+document.getElementById("recordingStatus").textContent =
+"🗑️ Vocal annulé. Tu peux recommencer ❤️";
 
 }
 
