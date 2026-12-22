@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoveWorld Live</title>
+<link rel="stylesheet" href="loveworld-mobile.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f8f3ff;
+    color:#333;
+    padding-bottom:85px;
+}
+
+header{
+    background:linear-gradient(135deg,#57218b,#a34bd1);
+    color:white;
+    text-align:center;
+    padding:30px 15px;
+}
+
+header h1{font-size:30px;margin:0}
+header p{font-size:17px}
+
+.container{
+    max-width:700px;
+    margin:auto;
+    padding:15px;
+}
+
+.account,.section{
+    background:white;
+    padding:20px;
+    border-radius:18px;
+    margin:17px 0;
+    box-shadow:0 3px 12px #00000012;
+}
+
+.section{text-align:center}
+
+.icon{font-size:50px}
+
+h2{color:#7135a0}
+
+.btn{
+    display:inline-block;
+    background:#843bb5;
+    color:white;
+    padding:13px 18px;
+    margin:6px;
+    border-radius:12px;
+    text-decoration:none;
+    font-size:16px;
+    border:0;
+}
+
+.status{
+    background:#f0e4fa;
+    border-radius:12px;
+    padding:14px;
+    line-height:1.6;
+}
+
+.badge{
+    display:inline-block;
+    background:#eee;
+    padding:7px 12px;
+    border-radius:20px;
+    font-size:13px;
+}
+
+.bottom{
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    background:white;
+    display:flex;
+    justify-content:space-around;
+    padding:12px 2px;
+    box-shadow:0 -3px 12px #00000015;
+}
+
+.bottom a{
+    text-decoration:none;
+    color:#555;
+    font-size:12px;
+    text-align:center;
+    flex:1;
+}
+
+.bottom span{
+    display:block;
+    font-size:23px;
+    margin-bottom:4px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🎥 LOVEWORLD LIVE</h1>
+    <p>Ensemble, partageons des moments en direct ❤️</p>
+</header>
+
+<main class="container">
+
+<section class="account">
+    <h2>Bienvenue dans LoveWorld Live</h2>
+    <p id="connexion">Vérification de la connexion...</p>
+    <a class="btn" href="inscription.html" id="login">
+        Se connecter
+    </a>
+</section>
+
+<section class="section">
+    <div class="icon">🎙️</div>
+    <h2>Salons audio</h2>
+    <p>
+        Rejoins bientôt des conversations vocales
+        avec les membres de LoveWorld.
+    </p>
+    <span class="badge">🚧 En préparation</span>
+</section>
+
+<section class="section">
+    <div class="icon">📹</div>
+    <h2>Directs vidéo</h2>
+    <p>
+        Partage des moments en vidéo et découvre
+        les diffusions des autres membres.
+    </p>
+    <span class="badge">🚧 En préparation</span>
+</section>
+
+<section class="section">
+    <div class="icon">👥</div>
+    <h2>Rencontres en direct</h2>
+    <p>
+        Échange avec la communauté et fais
+        de nouvelles connaissances.
+    </p>
+    <a class="btn" href="communaute.html">
+        Rejoindre la communauté
+    </a>
+</section>
+
+<section class="section">
+    <div class="icon">🎁</div>
+    <h2>Cadeaux virtuels</h2>
+    <p>
+        Un futur système permettra aux membres
+        d'offrir des cadeaux virtuels pendant les directs.
+    </p>
+    <span class="badge">🚧 En préparation</span>
+</section>
+
+<section class="section">
+    <div class="icon">📅</div>
+    <h2>Événements LoveWorld</h2>
+    <p>
+        Des événements et rendez-vous communautaires
+        seront bientôt proposés.
+    </p>
+    <span class="badge">🚧 En préparation</span>
+</section>
+
+<section class="section">
+    <h2>❤️ Continue ton expérience LoveWorld</h2>
+    <a class="btn" href="rencontres.html">Rencontres</a>
+    <a class="btn" href="messages.html">Messages</a>
+    <a class="btn" href="videos.html">Vidéos</a>
+    <a class="btn" href="espace.html">Mon espace</a>
+</section>
+
+</main>
+
+<nav class="bottom">
+    <a href="rencontres.html"><span>❤️</span>Rencontres</a>
+    <a href="communaute.html"><span>🌍</span>Communauté</a>
+    <a href="live.html"><span>🎥</span>Live</a>
+    <a href="messages.html"><span>💬</span>Messages</a>
+    <a href="profil.html"><span>👤</span>Profil</a>
+</nav>
+
+<script>
+const URL="https://eqlmdozkbzkbclxqpurg.supabase.co";
+const KEY="sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
+
+const client=window.supabase.createClient(URL,KEY);
+
+async function verifier(){
+    const {data,error}=await client.auth.getUser();
+    const user=data?.user;
+
+    const connexion=document.getElementById("connexion");
+    const login=document.getElementById("login");
+
+    if(error || !user){
+        connexion.textContent="Tu n'es pas connecté.";
+        login.style.display="inline-block";
+        return;
+    }
+
+    login.style.display="none";
+
+    let nom=user.user_metadata?.full_name ||
+             user.email;
+
+    const {data:profil}=await client
+        .from("profiles")
+        .select("full_name")
+        .eq("id",user.id)
+        .maybeSingle();
+
+    if(profil?.full_name){
+        nom=profil.full_name;
+    }
+
+    connexion.textContent="Connecté : "+nom+" ❤️";
+}
+
+verifier();
+</script>
+
+</body>
+</html>
