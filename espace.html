@@ -3,346 +3,400 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Accueil LoveWorld</title>
+<title>LoveWorld - Mon espace</title>
+
 <link rel="stylesheet" href="loveworld-mobile.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
 
 body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#fff5f7;
-  color:#333;
-  font-size:19px;
-  line-height:1.6;
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#fff5f8;
+    color:#333;
+    padding-bottom:90px;
 }
 
 header{
-  background:#e91e63;
-  color:white;
-  text-align:center;
-  padding:25px 15px;
+    background:linear-gradient(135deg,#e91e63,#ff6090);
+    color:white;
+    text-align:center;
+    padding:25px 12px;
 }
 
-header h1{font-size:32px}
+header h1{
+    margin:0;
+    font-size:30px;
+}
 
-main{
-  padding:20px;
-  padding-bottom:140px;
-  max-width:750px;
-  margin:auto;
+header p{
+    margin:8px 0 0;
+    font-size:17px;
+}
+
+.container{
+    max-width:700px;
+    margin:auto;
+    padding:15px;
+}
+
+.account{
+    background:white;
+    padding:18px;
+    border-radius:16px;
+    box-shadow:0 3px 12px #00000012;
+    margin-bottom:18px;
+    text-align:center;
+}
+
+.account h2{
+    color:#e91e63;
+    margin-top:0;
+}
+
+button,.btn{
+    display:inline-block;
+    border:0;
+    border-radius:12px;
+    padding:12px 18px;
+    background:#e91e63;
+    color:white;
+    text-decoration:none;
+    font-size:16px;
+    cursor:pointer;
+    margin:5px;
 }
 
 .card{
-  background:white;
-  padding:24px;
-  margin:20px 0;
-  border-radius:18px;
-  box-shadow:0 2px 8px #ddd;
+    background:white;
+    padding:22px 18px;
+    border-radius:18px;
+    margin:17px 0;
+    box-shadow:0 3px 12px #00000012;
+    text-align:center;
 }
 
-button{
-  background:#e91e63;
-  color:white;
-  border:0;
-  padding:15px 22px;
-  border-radius:25px;
-  font-size:18px;
-  min-height:52px;
-  cursor:pointer;
-  margin:5px 0;
+.card h2{
+    margin:5px 0 12px;
+    font-size:23px;
 }
 
-a{text-decoration:none}
-
-nav{
-  position:fixed;
-  bottom:0;
-  left:0;
-  background:white;
-  width:100%;
-  display:flex;
-  overflow-x:auto;
-  padding:12px 5px;
-  z-index:1000;
+.card p{
+    font-size:17px;
+    line-height:1.5;
 }
 
-nav a{
-  color:#e91e63;
-  text-align:center;
-  font-size:14px;
-  flex:0 0 82px;
-  min-width:82px;
-  padding:5px;
+.card-icon{
+    font-size:48px;
 }
 
-h2{
-  color:#e91e63;
-  font-size:26px;
+.rencontres{border-top:5px solid #e91e63}
+.communaute{border-top:5px solid #2196f3}
+.live{border-top:5px solid #8e44ad}
+
+.plus{
+    background:linear-gradient(135deg,#3b236b,#8e44ad);
+    color:white;
+    border-radius:18px;
+    padding:23px 18px;
+    margin:20px 0;
+    text-align:center;
 }
 
-p{
-  font-size:19px;
-  line-height:1.7;
+.plus h2{font-size:25px}
+
+.plus strong{
+    font-size:30px;
 }
 
-.community{
-  border:2px solid #e91e63;
-  background:#fff0f5;
+.info{
+    font-size:14px;
+    line-height:1.5;
 }
 
-.community button{
-  background:#c2185b;
+.quick-links{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin:20px 0;
 }
 
-#deconnexion{
-  background:#555;
-  width:100%;
+.quick-links a{
+    background:white;
+    padding:16px 8px;
+    border-radius:13px;
+    text-align:center;
+    text-decoration:none;
+    color:#444;
+    font-size:16px;
+    box-shadow:0 2px 8px #00000010;
 }
 
-#connexion{
-  background:#2196f3;
-  width:100%;
+.bottom-nav{
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    background:white;
+    box-shadow:0 -3px 12px #00000015;
+    display:flex;
+    justify-content:space-around;
+    padding:10px 2px;
+    z-index:1000;
 }
 
-#inscription{
-  background:#c2185b;
-  width:100%;
+.bottom-nav a{
+    text-decoration:none;
+    color:#555;
+    text-align:center;
+    font-size:12px;
+    flex:1;
 }
 
+.bottom-nav span{
+    display:block;
+    font-size:23px;
+    margin-bottom:4px;
+}
+
+#notificationCount{
+    background:#e91e63;
+    color:white;
+    border-radius:20px;
+    padding:2px 7px;
+    font-size:12px;
+}
+
+footer{
+    text-align:center;
+    padding:20px;
+    color:#777;
+    font-size:13px;
+}
 </style>
 </head>
 
 <body>
 
 <header>
-<h1>❤️ LoveWorld</h1>
-<p>L'amour n'a pas de frontières</p>
+    <h1>❤️ LoveWorld</h1>
+    <p>L'amour n'a pas de frontières</p>
 </header>
 
-<main>
+<main class="container">
 
-<!-- COMPTE -->
-<div class="card" style="text-align:center">
+    <section class="account">
+        <h2>Bienvenue dans ton espace ❤️</h2>
+        <p id="userName">Vérification de ta connexion...</p>
 
-<h2>👤 Mon compte</h2>
+        <a class="btn" href="inscription.html" id="loginBtn">
+            Se connecter
+        </a>
 
-<p id="statut">Vérification de la connexion...</p>
+        <button id="logoutBtn" style="display:none">
+            Déconnexion
+        </button>
 
-<div id="connecte" style="display:none">
+        <p>
+            🔔 Notifications :
+            <a href="notifications.html">
+                <span id="notificationCount">0</span>
+            </a>
+        </p>
+    </section>
 
-<p>Bienvenue <strong id="nomMembre"></strong> ❤️</p>
+    <h2 style="text-align:center;color:#e91e63">
+        Découvre les univers LoveWorld
+    </h2>
 
-<button id="deconnexion" onclick="deconnexion()">
-🚪 Se déconnecter
-</button>
+    <section class="card rencontres">
+        <div class="card-icon">❤️</div>
+        <h2>RENCONTRES</h2>
+        <p>
+            Fais de belles rencontres et trouve une personne
+            qui partage tes valeurs.
+        </p>
+        <p>Amour • Respect • Confiance • Sincérité</p>
+        <a class="btn" href="rencontres.html">
+            Découvrir les rencontres
+        </a>
+        <a class="btn" href="matchs.html">
+            Mes coups de cœur
+        </a>
+    </section>
 
-</div>
+    <section class="card communaute">
+        <div class="card-icon">🌍</div>
+        <h2>COMMUNAUTÉ</h2>
+        <p>
+            Partage tes idées, tes photos, tes vidéos
+            et découvre les publications des membres.
+        </p>
+        <a class="btn" href="communaute.html">
+            Entrer dans la communauté
+        </a>
+    </section>
 
-<div id="nonConnecte" style="display:none">
+    <section class="card live">
+        <div class="card-icon">🎥</div>
+        <h2>LOVEWORLD LIVE</h2>
+        <p>
+            Un nouvel univers pour les directs audio et vidéo,
+            les événements et les rencontres en direct.
+        </p>
+        <a class="btn" href="live.html">
+            Découvrir LoveWorld Live
+        </a>
+        <p class="info">
+            🚀 Cet espace est en cours de développement.
+        </p>
+    </section>
 
-<p>Tu n'es pas connecté à LoveWorld.</p>
+    <section class="plus">
+        <h2>💎 LOVEWORLD PLUS</h2>
+        <p>Découvre les futurs avantages réservés aux membres Plus.</p>
+        <strong>1 000 FCFA / mois</strong>
+        <p>
+            Un abonnement prévu pour soutenir le développement
+            de LoveWorld et proposer davantage de fonctionnalités.
+        </p>
+        <a class="btn" href="abonnements.html"
+           style="background:white;color:#7135a0">
+            Découvrir LoveWorld Plus
+        </a>
+        <p class="info">
+            ℹ️ L'abonnement et les paiements Orange Money,
+            MTN Mobile Money et Wave ne sont pas encore activés.
+        </p>
+    </section>
 
-<a href="inscription-page.html">
-  <button id="connexion">🔐 Se connecter</button>
-</a>
+    <h2 style="text-align:center;color:#e91e63">
+        Tes autres services ❤️
+    </h2>
 
-<a href="inscription-page.html">
-<button id="inscription">❤️ Créer un compte</button>
-</a>
-
-</div>
-
-</div>
-
-<h2>Bienvenue sur LoveWorld ❤️</h2>
-<p>Faites de belles rencontres sérieuses et sincères.</p>
-
-<!-- NOTIFICATIONS -->
-<div class="card" style="background:#fff0f5;text-align:center;border:2px solid #e91e63">
-
-<h2>🔔 Mes notifications</h2>
-
-<p>Retrouve les nouvelles de tes rencontres et de ta communauté.</p>
-
-<a href="notifications.html">
-<button style="background:#c2185b;width:100%">
-🔔 Mes notifications
-<span id="notificationCount">0</span>
-</button>
-</a>
-
-</div>
-
-<div class="card community">
-<h2>👥 Communauté LoveWorld</h2>
-<p>Publiez vos messages, partagez vos photos et vidéos et échangez avec la communauté.</p>
-<a href="communaute.html">
-<button>🌍 Découvrir la communauté</button>
-</a>
-</div>
-
-<div class="card">
-<h2>💕 Rencontres</h2>
-<p>Découvrez des personnes qui recherchent le véritable amour.</p>
-<a href="rencontres.html"><button>Découvrir</button></a>
-</div>
-
-<div class="card">
-<h2>⭐ Favoris</h2>
-<p>Retrouvez vos profils préférés.</p>
-<a href="favoris.html"><button>Voir mes favoris</button></a>
-</div>
-
-<div class="card">
-<h2>💕 Mes Matchs</h2>
-<p>Retrouvez les personnes avec qui l'intérêt est réciproque.</p>
-<a href="matchs.html"><button>Voir mes Matchs</button></a>
-</div>
-
-<div class="card">
-<h2>💌 Messages</h2>
-<p>Discutez avec les personnes que vous appréciez.</p>
-<a href="messages.html"><button>Voir mes messages</button></a>
-</div>
-
-<div class="card">
-<h2>🎥 Vidéos</h2>
-<p>Découvrez notre espace vidéo LoveWorld.</p>
-<a href="videos.html"><button>Voir les vidéos</button></a>
-</div>
-
-<div class="card">
-<h2>🎧 Audios</h2>
-<p>Écoutez et partagez des messages vocaux.</p>
-<a href="audios.html"><button>Découvrir les audios</button></a>
-</div>
-
-<div class="card">
-<h2>👤 Mon profil</h2>
-<p>Votre espace personnel LoveWorld.</p>
-<a href="profil.html"><button>Mon profil</button></a>
-</div>
+    <section class="quick-links">
+        <a href="messages.html">💬<br>Messages</a>
+        <a href="notifications.html">🔔<br>Notifications</a>
+        <a href="favoris.html">💗<br>Favoris</a>
+        <a href="videos.html">🎬<br>Vidéos</a>
+        <a href="audios.html">🎧<br>Audios</a>
+        <a href="profil.html">👤<br>Mon profil</a>
+        <a href="abonnements.html">💎<br>Abonnements</a>
+    </section>
 
 </main>
 
-<nav>
-<a href="espace.html">🏠<br>Accueil</a>
-<a href="communaute.html">👥<br>Communauté</a>
-<a href="rencontres.html">❤️<br>Rencontres</a>
-<a href="favoris.html">⭐<br>Favoris</a>
-<a href="matchs.html">💕<br>Matchs</a>
-<a href="messages.html">💌<br>Messages</a>
-<a href="videos.html">🎥<br>Vidéos</a>
-<a href="audios.html">🎧<br>Audios</a>
-<a href="profil.html">👤<br>Profil</a>
+<footer>
+    ❤️ LoveWorld — L'amour n'a pas de frontières.
+</footer>
+
+<nav class="bottom-nav">
+    <a href="rencontres.html">
+        <span>❤️</span>Rencontres
+    </a>
+    <a href="communaute.html">
+        <span>🌍</span>Communauté
+    </a>
+    <a href="live.html">
+        <span>🎥</span>Live
+    </a>
+    <a href="messages.html">
+        <span>💬</span>Messages
+    </a>
+    <a href="profil.html">
+        <span>👤</span>Profil
+    </a>
 </nav>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-
 const SUPABASE_URL =
 "https://eqlmdozkbzkbclxqpurg.supabase.co";
 
 const SUPABASE_KEY =
 "sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
 
-const client = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
 );
 
 async function verifierConnexion(){
 
-const {data,error} = await client.auth.getUser();
+    const {data,error} = await supabaseClient.auth.getUser();
 
-if(error){
-console.error(error);
+    const user = data?.user;
+
+    const userName = document.getElementById("userName");
+    const loginBtn = document.getElementById("loginBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    if(error || !user){
+
+        userName.textContent = "Tu n'es pas connecté.";
+
+        loginBtn.style.display = "inline-block";
+        logoutBtn.style.display = "none";
+
+        document.getElementById("notificationCount").textContent = "0";
+
+        return;
+    }
+
+    loginBtn.style.display = "none";
+    logoutBtn.style.display = "inline-block";
+
+    let nom = user.user_metadata?.full_name ||
+              user.user_metadata?.name ||
+              user.email;
+
+    const {data:profil} = await supabaseClient
+        .from("profiles")
+        .select("full_name")
+        .eq("id",user.id)
+        .maybeSingle();
+
+    if(profil && profil.full_name){
+        nom = profil.full_name;
+    }
+
+    userName.textContent = "Connecté : " + nom;
+
+    chargerNotifications(user.id);
 }
 
-const user = data?.user;
+async function chargerNotifications(userId){
 
-if(user){
+    const {count,error} = await supabaseClient
+        .from("notifications")
+        .select("*",{count:"exact",head:true})
+        .eq("user_id",userId)
+        .eq("is_read",false);
 
-document.getElementById("connecte").style.display="block";
-document.getElementById("nonConnecte").style.display="none";
-
-const nom =
-user.user_metadata?.full_name ||
-user.email;
-
-document.getElementById("nomMembre").textContent=nom;
-
-document.getElementById("statut").textContent=
-"❤️ Tu es connecté à LoveWorld.";
-
-chargerNotifications();
-
-}else{
-
-document.getElementById("connecte").style.display="none";
-document.getElementById("nonConnecte").style.display="block";
-
-document.getElementById("statut").textContent=
-"Bienvenue dans LoveWorld ❤️";
-
-document.getElementById("notificationCount").textContent="0";
-
-}
+    if(!error){
+        document.getElementById("notificationCount").textContent =
+            count || 0;
+    }
 }
 
-async function deconnexion(){
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
 
-const confirmation = confirm(
-"Veux-tu vraiment te déconnecter de LoveWorld ?"
-);
+    const {error} = await supabaseClient.auth.signOut();
 
-if(!confirmation)return;
+    if(error){
+        alert("Impossible de se déconnecter. Réessaie.");
+        return;
+    }
 
-const {error} = await client.auth.signOut();
+    window.location.href = "inscription.html";
+});
 
-if(error){
-
-alert("Erreur : "+error.message);
-
-}else{
-
-window.location.href="inscription-page.html";
-
-}
-
-}
-
-async function chargerNotifications(){
-
-const {data:{user}}=await client.auth.getUser();
-
-if(!user)return;
-
-const {count,error}=await client
-.from("notifications")
-.select("id",{count:"exact",head:true})
-.eq("user_id",user.id)
-.eq("is_read",false);
-
-if(error){
-
-console.error(error);
-return;
-
-}
-
-document.getElementById("notificationCount").textContent=
-count || 0;
-
-}
+supabaseClient.auth.onAuthStateChange(()=>{
+    setTimeout(verifierConnexion,300);
+});
 
 verifierConnexion();
-
-setInterval(chargerNotifications,30000);
-
 </script>
 
 </body>
