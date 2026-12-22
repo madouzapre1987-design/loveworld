@@ -6,7 +6,33 @@
 <title>Messages - LoveWorld</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#fff5f8;margin:0;color:#333}header{background:#e91e63;color:white;padding:18px;text-align:center}.container{max-width:650px;margin:auto;padding:15px}button{border:0;border-radius:10px;padding:12px;font-size:16px;cursor:pointer;margin:4px}button:disabled{opacity:.5;cursor:not-allowed}.audio{background:#2196f3;color:white}.video{background:#673ab7;color:white}.end,.reject{background:#e53935;color:white}.accept,.publish{background:#4caf50;color:white}#messages{background:white;padding:12px;border-radius:12px;min-height:200px;max-height:400px;overflow-y:auto;margin-top:15px}.message{padding:10px;margin:8px 0;border-radius:10px;background:#fce4ec;overflow-wrap:anywhere}.mine{background:#dcedc8;text-align:right}input{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;font-size:16px;margin-top:10px}.send{width:100%;background:#e91e63;color:white;margin-top:10px}.callbox,.voicebox{background:white;padding:15px;border-radius:12px;margin-top:15px;text-align:center}.voicebox{border:1px solid #f8bbd0}.voicebox button{width:90%}.record{background:#e91e63;color:white}.stop{background:#555;color:white}#recordingStatus{color:#e91e63;font-weight:bold;margin:12px}#incoming{display:none;background:#fff3cd;padding:15px;border-radius:12px;margin-top:15px;text-align:center}video{width:100%;max-height:250px;background:#222;border-radius:12px;margin-top:10px}#status{padding:10px;color:#e91e63;text-align:center}.voice-player{width:100%;margin-top:8px}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#fff5f8;margin:0;color:#333}
+header{background:#e91e63;color:white;padding:18px;text-align:center}
+.container{max-width:650px;margin:auto;padding:15px}
+button{border:0;border-radius:10px;padding:12px;font-size:16px;cursor:pointer;margin:4px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.audio{background:#2196f3;color:white}
+.video{background:#673ab7;color:white}
+.end,.reject{background:#e53935;color:white}
+.accept,.publish{background:#4caf50;color:white}
+#messages{background:white;padding:12px;border-radius:12px;min-height:200px;max-height:400px;overflow-y:auto;margin-top:15px}
+.message{padding:10px;margin:8px 0;border-radius:10px;background:#fce4ec;overflow-wrap:anywhere}
+.mine{background:#dcedc8;text-align:right}
+input{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;font-size:16px;margin-top:10px}
+.send{width:100%;background:#e91e63;color:white;margin-top:10px}
+.callbox,.voicebox{background:white;padding:15px;border-radius:12px;margin-top:15px;text-align:center}
+.voicebox{border:1px solid #f8bbd0}
+.voicebox button{width:90%}
+.record{background:#e91e63;color:white}
+.stop{background:#555;color:white}
+#recordingStatus{color:#e91e63;font-weight:bold;margin:12px}
+#incoming{display:none;background:#fff3cd;padding:15px;border-radius:12px;margin-top:15px;text-align:center}
+video{width:100%;max-height:250px;background:#222;border-radius:12px;margin-top:10px}
+#status{padding:10px;color:#e91e63;text-align:center}
+.voice-player{width:100%;margin-top:8px}
+#sendNotice{background:#fff3cd;color:#633c00;padding:14px;border-radius:12px;margin-top:12px}
+#paidBtn{background:#e91e63;color:white;width:100%}
 </style>
 </head>
 <body>
@@ -14,17 +40,27 @@
 <div class="container">
 <a href="espace.html">🏠 Accueil</a>
 <h3 id="partner">💬 Mes messages</h3>
+
 <div class="callbox">
 <h3>📞 Appels LoveWorld</h3>
 <button class="audio" onclick="startCall('audio')">📞 Appel audio</button>
 <button class="video" onclick="startCall('video')">🎥 Appel vidéo</button>
 <button class="end" onclick="hangUp()">🔴 Raccrocher</button>
 <div id="status">Prêt à communiquer ❤️</div>
-<div id="incoming"><h3>📲 Appel entrant !</h3><p id="callerText"></p><button class="accept" onclick="acceptCall()">✅ Accepter</button><button class="reject" onclick="rejectCall()">❌ Refuser</button></div>
-<video id="localVideo" autoplay muted playsinline></video><video id="remoteVideo" autoplay playsinline></video><audio id="remoteAudio" autoplay></audio>
+<div id="incoming">
+<h3>📲 Appel entrant !</h3>
+<p id="callerText"></p>
+<button class="accept" onclick="acceptCall()">✅ Accepter</button>
+<button class="reject" onclick="rejectCall()">❌ Refuser</button>
 </div>
+<video id="localVideo" autoplay muted playsinline></video>
+<video id="remoteVideo" autoplay playsinline></video>
+<audio id="remoteAudio" autoplay></audio>
+</div>
+
 <div class="voicebox">
-<h3>🎙️ Messages vocaux LoveWorld</h3><p>Enregistre un message vocal pour ton correspondant ❤️</p>
+<h3>🎙️ Messages vocaux LoveWorld</h3>
+<p>Enregistre un message vocal pour ton correspondant ❤️</p>
 <button class="record" id="recordBtn" onclick="startRecording()">🎙️ Enregistrer un vocal</button>
 <button class="stop" id="stopBtn" onclick="stopRecording()" disabled>⏹️ Arrêter</button>
 <div id="recordingStatus">Prêt à enregistrer ❤️</div>
@@ -32,106 +68,311 @@
 <button style="background:#e53935;color:white" id="cancelVoiceBtn" onclick="cancelVoice()" disabled>🗑️ Annuler le vocal</button>
 <button class="publish" id="sendVoiceBtn" onclick="sendVoice()" disabled>❤️ Envoyer le vocal</button>
 </div>
-<h3>💬 Conversation</h3><div id="messages">Chargement des messages...</div>
+
+<h3>💬 Conversation</h3>
+<div id="messages">Chargement des messages...</div>
 <input id="messageInput" type="text" placeholder="Écris ton message ici...">
-<button class="send" onclick="sendMessage()">❤️ Envoyer</button>
+<button class="send" id="sendBtn" onclick="sendMessage()">❤️ Envoyer</button>
+
+<div id="sendNotice" role="status" hidden>
+<strong id="sendNoticeText"></strong>
+<button id="paidBtn" onclick="showPaymentInfo()">⭐ Mode payant</button>
 </div>
+</div>
+
 <script>
-const client = supabase.createClient('https://eqlmdozkbzkbclxqpurg.supabase.co','sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-');
+const client = supabase.createClient(
+ 'https://eqlmdozkbzkbclxqpurg.supabase.co',
+ 'sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-'
+);
 const $ = id => document.getElementById(id);
 let currentUser=null,currentMatch=null,partner=null,peer=null,localStream=null,callId=null,incomingCall=null,signalChannel=null;
 let processedSignals=new Set(),pendingCandidates=[],refreshTimer=null,loading=false;
 let recorder=null,recordedBlob=null,voiceStream=null,previewUrl=null,voiceState='idle',cancelled=false,uploadedPath=null;
-let rendered=new Map(),lastSignature=null;
+let rendered=new Map(),lastSignature=null,sendingText=false;
+
 function status(s){$('status').textContent=s;}
 function voiceStatus(s){$('recordingStatus').textContent=s;}
+function isQuotaError(error){
+ return String(error?.message||'').includes('Tu as utilisé tes 3 messages gratuits.');
+}
+function showSendError(error){
+ if(isQuotaError(error)){
+  $('sendNoticeText').textContent='Tes 3 messages gratuits sont utilisés. Passe en mode payant pour continuer.';
+  $('paidBtn').hidden=false;
+  $('sendNotice').hidden=false;
+  $('sendNotice').scrollIntoView({behavior:'smooth',block:'nearest'});
+ }else{
+  $('sendNoticeText').textContent="Impossible d’envoyer le message. Réessaie plus tard.";
+  $('paidBtn').hidden=true;
+  $('sendNotice').hidden=false;
+ }
+}
+function showPaymentInfo(){
+ $('sendNoticeText').textContent='Le mode payant est en préparation. Les achats et les abonnements ne sont pas encore disponibles. Aucun paiement ne sera prélevé.';
+ $('paidBtn').hidden=true;
+}
 async function init(){try{
  const {data,error}=await client.auth.getUser();
  if(error||!data.user){status('Connecte-toi pour utiliser LoveWorld.');return;}
- currentUser=data.user; await loadMatch(); if(!currentMatch)return;
- await loadPartner(); await loadMessages(); refreshTimer=setInterval(loadMessages,7000); await startSignalListening();
+ currentUser=data.user;await loadMatch();if(!currentMatch)return;
+ await loadPartner();await loadMessages();
+ refreshTimer=setInterval(loadMessages,7000);await startSignalListening();
 }catch(e){console.error(e);status('Erreur de connexion LoveWorld.');}}
+
 async function loadMatch(){
- const p=new URLSearchParams(location.search); const id=p.get('match_id')||p.get('matchId')||p.get('match');
+ const p=new URLSearchParams(location.search);
+ const id=p.get('match_id')||p.get('matchId')||p.get('match');
  let q=client.from('matches').select('*');
  q=id?q.eq('id',id):q.or('user1_id.eq.'+currentUser.id+',user2_id.eq.'+currentUser.id).order('created_at',{ascending:false}).limit(1);
  const {data,error}=await q.maybeSingle();
  if(error||!data){status('Aucune conversation trouvée.');return;}
- if(data.user1_id!==currentUser.id&&data.user2_id!==currentUser.id){status('Accès refusé.');return;} currentMatch=data;
+ if(data.user1_id!==currentUser.id&&data.user2_id!==currentUser.id){status('Accès refusé.');return;}
+ currentMatch=data;
 }
-async function loadPartner(){const id=currentMatch.user1_id===currentUser.id?currentMatch.user2_id:currentMatch.user1_id;
- const {data}=await client.from('profiles').select('*').eq('id',id).maybeSingle();partner=data;$('partner').textContent='💬 '+(data?.full_name||'Conversation LoveWorld');}
-// Keep existing audio elements alive across refreshes, even when new messages arrive.
-async function loadMessages(){if(!currentMatch||!currentUser||loading)return;loading=true;
- try{const {data,error}=await client.from('messages').select('*').eq('match_id',currentMatch.id).order('created_at',{ascending:true});
- if(error){console.error(error);return;} const rows=data||[];const signature=JSON.stringify(rows.map(m=>[m.id,m.content,m.sender_id]));if(signature===lastSignature)return;
- const box=$('messages');const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<60;
+async function loadPartner(){
+ const id=currentMatch.user1_id===currentUser.id?currentMatch.user2_id:currentMatch.user1_id;
+ const {data}=await client.from('profiles').select('*').eq('id',id).maybeSingle();
+ partner=data;$('partner').textContent='💬 '+(data?.full_name||'Conversation LoveWorld');
+}
+async function loadMessages(){
+ if(!currentMatch||!currentUser||loading)return;
+ loading=true;
+ try{
+ const {data,error}=await client.from('messages').select('*').eq('match_id',currentMatch.id).order('created_at',{ascending:true});
+ if(error){console.error(error);return;}
+ const rows=data||[];
+ const signature=JSON.stringify(rows.map(m=>[m.id,m.content,m.sender_id]));
+ if(signature===lastSignature)return;
+ const box=$('messages');
+ const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<60;
  if(lastSignature===null)box.textContent='';
  const keep=new Set(rows.map(m=>String(m.id)));
- for(const [id,item] of rendered){if(!keep.has(id)){item.node.remove();rendered.delete(id);}}
- for(const m of rows){const id=String(m.id);const old=rendered.get(id);if(old&&old.content===m.content&&old.sender===m.sender_id)continue;
- const div=document.createElement('div');div.className='message'+(m.sender_id===currentUser.id?' mine':'');
- if(m.content?.startsWith('LWVOICE:')){const title=document.createElement('p');title.textContent=m.sender_id===currentUser.id?'🎙️ Mon message vocal':'🎙️ Message vocal reçu';const player=document.createElement('audio');player.controls=true;player.preload='metadata';player.className='voice-player';player.src=m.content.substring(8);div.append(title,player);}else{div.textContent=m.content||'';}
- if(old)old.node.replaceWith(div);else box.appendChild(div);rendered.set(id,{node:div,content:m.content,sender:m.sender_id});
+ for(const [id,item] of rendered){
+  if(!keep.has(id)){item.node.remove();rendered.delete(id);}
+ }
+ for(const m of rows){
+  const id=String(m.id),old=rendered.get(id);
+  if(old&&old.content===m.content&&old.sender===m.sender_id)continue;
+  const div=document.createElement('div');
+  div.className='message'+(m.sender_id===currentUser.id?' mine':'');
+  if(m.content?.startsWith('LWVOICE:')){
+   const title=document.createElement('p');
+   title.textContent=m.sender_id===currentUser.id?'🎙️ Mon message vocal':'🎙️ Message vocal reçu';
+   const player=document.createElement('audio');
+   player.controls=true;player.preload='metadata';player.className='voice-player';
+   player.src=m.content.substring(8);div.append(title,player);
+  }else{div.textContent=m.content||'';}
+  if(old)old.node.replaceWith(div);else box.appendChild(div);
+  rendered.set(id,{node:div,content:m.content,sender:m.sender_id});
  }
  if(!rows.length)box.textContent='Aucun message pour le moment.';
- else if(!rendered.size)box.textContent='';
  if(rows.length&&box.firstChild?.nodeType===3)box.firstChild.remove();
- if(lastSignature===null||nearBottom)box.scrollTop=box.scrollHeight;lastSignature=signature;
- }catch(e){console.error(e);}finally{loading=false;}}
-async function sendMessage(){const input=$('messageInput'),content=input.value.trim();if(!content||!currentMatch)return;
- const {error}=await client.from('messages').insert({match_id:currentMatch.id,sender_id:currentUser.id,content});
- if(error){alert("Impossible d'envoyer le message.");return;}input.value='';await loadMessages();}
-function controls(){const busy=voiceState==='starting'||voiceState==='sending';$('recordBtn').disabled=voiceState!=='idle';$('stopBtn').disabled=voiceState!=='recording';$('cancelVoiceBtn').disabled=busy||voiceState==='idle';$('sendVoiceBtn').disabled=voiceState!=='ready';}
-function clearPreview(){const p=$('voicePreview');p.pause();p.removeAttribute('src');p.hidden=true;if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}}
-function stopTracks(){if(voiceStream){voiceStream.getTracks().forEach(t=>t.stop());voiceStream=null;}}
-async function startRecording(){if(voiceState!=='idle')return;if(!currentMatch||!currentUser){alert('Connecte-toi pour enregistrer.');return;}
+ if(lastSignature===null||nearBottom)box.scrollTop=box.scrollHeight;
+ lastSignature=signature;
+ }catch(e){console.error(e);}finally{loading=false;}
+}
+async function sendMessage(){
+ const input=$('messageInput'),content=input.value.trim();
+ if(!content||sendingText)return;
+ if(!currentMatch||!currentUser){status('Connecte-toi et ouvre une conversation.');return;}
+ sendingText=true;$('sendBtn').disabled=true;$('sendNotice').hidden=true;
+ try{
+ const {error}=await client.from('messages').insert({
+  match_id:currentMatch.id,sender_id:currentUser.id,content
+ });
+ if(error){showSendError(error);return;}
+ if(input.value.trim()===content)input.value='';
+ await loadMessages();
+ }catch(e){showSendError(e);}
+ finally{sendingText=false;$('sendBtn').disabled=false;}
+}
+
+function controls(){
+ const busy=voiceState==='starting'||voiceState==='sending';
+ $('recordBtn').disabled=voiceState!=='idle';
+ $('stopBtn').disabled=voiceState!=='recording';
+ $('cancelVoiceBtn').disabled=busy||voiceState==='idle';
+ $('sendVoiceBtn').disabled=voiceState!=='ready';
+}
+function clearPreview(){
+ const p=$('voicePreview');p.pause();p.removeAttribute('src');p.hidden=true;
+ if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
+}
+function stopTracks(){
+ if(voiceStream){voiceStream.getTracks().forEach(t=>t.stop());voiceStream=null;}
+}
+async function startRecording(){
+ if(voiceState!=='idle')return;
+ if(!currentMatch||!currentUser){alert('Connecte-toi pour enregistrer.');return;}
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){alert('Enregistrement audio non disponible.');return;}
  voiceState='starting';controls();cancelled=false;
- try{voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});
+ try{
+ voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});
  const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(f=>MediaRecorder.isTypeSupported(f));
- const r=mime?new MediaRecorder(voiceStream,{mimeType:mime}):new MediaRecorder(voiceStream);recorder=r;const chunks=[];
+ const r=mime?new MediaRecorder(voiceStream,{mimeType:mime}):new MediaRecorder(voiceStream);
+ recorder=r;const chunks=[];
  r.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data);};
  r.onerror=e=>{console.error(e);cancelled=true;if(r.state!=='inactive')r.stop();};
- r.onstop=()=>{stopTracks();recorder=null;if(cancelled){recordedBlob=null;voiceState='idle';controls();return;}
- const blob=new Blob(chunks,{type:r.mimeType||mime||'audio/webm'});if(!blob.size){voiceState='idle';controls();voiceStatus('Enregistrement vide. Réessaie.');return;}
- recordedBlob=blob;uploadedPath=null;clearPreview();previewUrl=URL.createObjectURL(blob);$('voicePreview').src=previewUrl;$('voicePreview').hidden=false;voiceState='ready';controls();voiceStatus('✅ Vocal enregistré ! Tu peux l’écouter.');};
+ r.onstop=()=>{
+  stopTracks();recorder=null;
+  if(cancelled){recordedBlob=null;voiceState='idle';controls();return;}
+  const blob=new Blob(chunks,{type:r.mimeType||mime||'audio/webm'});
+  if(!blob.size){voiceState='idle';controls();voiceStatus('Enregistrement vide. Réessaie.');return;}
+  recordedBlob=blob;uploadedPath=null;clearPreview();
+  previewUrl=URL.createObjectURL(blob);$('voicePreview').src=previewUrl;
+  $('voicePreview').hidden=false;voiceState='ready';controls();
+  voiceStatus('✅ Vocal enregistré ! Tu peux l’écouter.');
+ };
  r.start();voiceState='recording';controls();voiceStatus('🔴 Enregistrement en cours...');
- }catch(e){console.error(e);stopTracks();recorder=null;voiceState='idle';controls();alert("Impossible d'enregistrer : "+e.message);}}
-function stopRecording(){if(recorder?.state!=='recording')return;voiceState='stopping';controls();recorder.stop();}
-function cancelVoice(){if(voiceState==='sending'||voiceState==='starting')return;cancelled=true;
- if(recorder&&recorder.state!=='inactive'){voiceState='stopping';controls();recorder.stop();}else if(!recorder){voiceState='idle';controls();}
- recordedBlob=null;uploadedPath=null;clearPreview();voiceStatus('🗑️ Vocal annulé. Tu peux recommencer ❤️');}
-async function sendVoice(){if(voiceState!=='ready'||!recordedBlob||!currentMatch||!currentUser)return;
+ }catch(e){
+ console.error(e);stopTracks();recorder=null;voiceState='idle';controls();
+ alert("Impossible d'enregistrer : "+e.message);
+ }
+}
+function stopRecording(){
+ if(recorder?.state!=='recording')return;
+ voiceState='stopping';controls();recorder.stop();
+}
+function cancelVoice(){
+ if(voiceState==='sending'||voiceState==='starting')return;
+ cancelled=true;
+ if(recorder&&recorder.state!=='inactive'){
+  voiceState='stopping';controls();recorder.stop();
+ }else if(!recorder){voiceState='idle';controls();}
+ recordedBlob=null;uploadedPath=null;clearPreview();
+ voiceStatus('🗑️ Vocal annulé. Tu peux recommencer ❤️');
+}
+async function sendVoice(){
+ if(voiceState!=='ready'||!recordedBlob||!currentMatch||!currentUser)return;
  voiceState='sending';controls();$('sendVoiceBtn').textContent='⏳ Envoi en cours...';
- try{if(!uploadedPath){const ext=recordedBlob.type.includes('mp4')?'mp4':recordedBlob.type.includes('ogg')?'ogg':'webm';const path=currentUser.id+'/'+currentMatch.id+'/'+Date.now()+'.'+ext;
- const {data,error}=await client.storage.from('audios').upload(path,recordedBlob,{contentType:recordedBlob.type,upsert:false});if(error)throw error;uploadedPath=data.path;}
+ $('sendNotice').hidden=true;
+ try{
+ if(!uploadedPath){
+  const ext=recordedBlob.type.includes('mp4')?'mp4':recordedBlob.type.includes('ogg')?'ogg':'webm';
+  const path=currentUser.id+'/'+currentMatch.id+'/'+Date.now()+'.'+ext;
+  const {data,error}=await client.storage.from('audios').upload(path,recordedBlob,{contentType:recordedBlob.type,upsert:false});
+  if(error)throw error;uploadedPath=data.path;
+ }
  const {data}=client.storage.from('audios').getPublicUrl(uploadedPath);
- const {error}=await client.from('messages').insert({match_id:currentMatch.id,sender_id:currentUser.id,content:'LWVOICE:'+data.publicUrl});if(error)throw error;
- recordedBlob=null;uploadedPath=null;clearPreview();voiceState='idle';voiceStatus('❤️ Ton vocal a été envoyé !');await loadMessages();
- }catch(e){console.error(e);voiceState='ready';voiceStatus('Envoi échoué. Ton vocal est conservé, tu peux réessayer.');alert("Erreur lors de l'envoi : "+e.message);}
- finally{$('sendVoiceBtn').textContent=voiceState==='ready'?'❤️ Réessayer l’envoi':'❤️ Envoyer le vocal';controls();}}
-async function sendSignal(type,payload={}){if(!currentMatch||!callId)return;const receiverId=currentMatch.user1_id===currentUser.id?currentMatch.user2_id:currentMatch.user1_id;
- const {error}=await client.from('call_signals').insert({match_id:currentMatch.id,call_id:callId,sender_id:currentUser.id,receiver_id:receiverId,type,payload});if(error)throw error;}
-async function startSignalListening(){signalChannel=client.channel('loveworld-calls-'+currentUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'call_signals',filter:'receiver_id=eq.'+currentUser.id},e=>{handleSignal(e.new).catch(console.error);}).subscribe();}
-async function handleSignal(s){if(!s||processedSignals.has(s.id))return;processedSignals.add(s.id);if(s.match_id!==currentMatch.id||s.sender_id===currentUser.id)return;
- if(s.type==='offer'){if(peer||incomingCall)return;incomingCall=s;$('incoming').style.display='block';$('callerText').textContent='Appel de '+(partner?.full_name||'votre correspondant')+' ('+(s.payload.mode||'audio')+')';status('📲 Appel entrant...');}
+ const {error}=await client.from('messages').insert({
+  match_id:currentMatch.id,sender_id:currentUser.id,content:'LWVOICE:'+data.publicUrl
+ });
+ if(error)throw error;
+ recordedBlob=null;uploadedPath=null;clearPreview();voiceState='idle';
+ voiceStatus('❤️ Ton vocal a été envoyé !');await loadMessages();
+ }catch(e){
+ console.error(e);voiceState='ready';
+ if(isQuotaError(e)){
+  voiceStatus('Quota gratuit épuisé. Ton vocal est conservé.');showSendError(e);
+ }else{
+  voiceStatus('Envoi échoué. Ton vocal est conservé, tu peux réessayer.');
+  showSendError(e);
+ }
+ }finally{
+ $('sendVoiceBtn').textContent=voiceState==='ready'?'❤️ Réessayer l’envoi':'❤️ Envoyer le vocal';
+ controls();
+ }
+}
+
+async function sendSignal(type,payload={}){
+ if(!currentMatch||!callId)return;
+ const receiverId=currentMatch.user1_id===currentUser.id?currentMatch.user2_id:currentMatch.user1_id;
+ const {error}=await client.from('call_signals').insert({
+  match_id:currentMatch.id,call_id:callId,sender_id:currentUser.id,receiver_id:receiverId,type,payload
+ });
+ if(error)throw error;
+}
+async function startSignalListening(){
+ signalChannel=client.channel('loveworld-calls-'+currentUser.id)
+ .on('postgres_changes',{event:'INSERT',schema:'public',table:'call_signals',filter:'receiver_id=eq.'+currentUser.id},
+ e=>{handleSignal(e.new).catch(console.error);}).subscribe();
+}
+async function handleSignal(s){
+ if(!s||processedSignals.has(s.id))return;
+ processedSignals.add(s.id);
+ if(s.match_id!==currentMatch.id||s.sender_id===currentUser.id)return;
+ if(s.type==='offer'){
+  if(peer||incomingCall)return;
+  incomingCall=s;$('incoming').style.display='block';
+  $('callerText').textContent='Appel de '+(partner?.full_name||'votre correspondant')+' ('+(s.payload.mode||'audio')+')';
+  status('📲 Appel entrant...');
+ }
  if(s.call_id!==callId)return;
  if(s.type==='answer'&&peer){await peer.setRemoteDescription(s.payload.sdp);await flushCandidates();status('❤️ Appel connecté');}
- if(s.type==='candidate'&&peer){const c=new RTCIceCandidate(s.payload.candidate);if(peer.remoteDescription)await peer.addIceCandidate(c);else pendingCandidates.push(c);}
- if(s.type==='reject'||s.type==='hangup')cleanupCall(s.type==='reject'?'Appel refusé.':'L’appel est terminé.');}
-function createPeer(){peer=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
- peer.onicecandidate=async e=>{if(e.candidate)try{await sendSignal('candidate',{candidate:e.candidate.toJSON()});}catch(err){console.error(err);}};
- peer.ontrack=e=>{const stream=e.streams[0];if(!stream)return;if(stream.getVideoTracks().length)$('remoteVideo').srcObject=stream;else $('remoteAudio').srcObject=stream;};
- peer.onconnectionstatechange=()=>{if(!peer)return;if(peer.connectionState==='connected')status('❤️ Communication établie');if(peer.connectionState==='failed')cleanupCall('Connexion impossible. Vérifie ton réseau.');};}
-async function flushCandidates(){if(!peer||!peer.remoteDescription)return;for(const c of pendingCandidates)await peer.addIceCandidate(c);pendingCandidates=[];}
-async function startCall(mode){if(!currentMatch||!partner){alert('Conversation indisponible.');return;}if(peer||incomingCall){alert('Un appel est déjà en cours.');return;}
- try{status("Préparation de l'appel...");localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:mode==='video'});$('localVideo').srcObject=mode==='video'?localStream:null;callId=crypto.randomUUID();createPeer();localStream.getTracks().forEach(t=>peer.addTrack(t,localStream));const offer=await peer.createOffer();await peer.setLocalDescription(offer);await sendSignal('offer',{sdp:peer.localDescription,mode});status(mode==='video'?'🎥 Appel vidéo en cours...':'📞 Appel audio en cours...');}
- catch(e){console.error(e);cleanupCall('Erreur LoveWorld : '+e.message);alert('Erreur LoveWorld : '+e.message);}}
-async function acceptCall(){if(!incomingCall)return;try{const offer=incomingCall;callId=offer.call_id;const mode=offer.payload.mode||'audio';localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:mode==='video'});$('localVideo').srcObject=mode==='video'?localStream:null;createPeer();localStream.getTracks().forEach(t=>peer.addTrack(t,localStream));await peer.setRemoteDescription(offer.payload.sdp);await flushCandidates();const answer=await peer.createAnswer();await peer.setLocalDescription(answer);await sendSignal('answer',{sdp:peer.localDescription});incomingCall=null;$('incoming').style.display='none';status('❤️ Appel accepté');}catch(e){console.error(e);cleanupCall('Impossible de répondre à cet appel.');}}
-async function rejectCall(){if(!incomingCall)return;try{callId=incomingCall.call_id;await sendSignal('reject');}catch(e){console.error(e);}cleanupCall('Appel refusé.');}
-async function hangUp(){if(!peer&&!incomingCall)return;try{if(incomingCall)callId=incomingCall.call_id;if(callId)await sendSignal('hangup');}catch(e){console.error(e);}cleanupCall('Appel terminé.');}
-function cleanupCall(message){if(peer){peer.ontrack=null;peer.onicecandidate=null;peer.close();peer=null;}if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}$('localVideo').srcObject=null;$('remoteVideo').srcObject=null;$('remoteAudio').srcObject=null;$('incoming').style.display='none';incomingCall=null;callId=null;pendingCandidates=[];status(message);}
+ if(s.type==='candidate'&&peer){
+  const c=new RTCIceCandidate(s.payload.candidate);
+  if(peer.remoteDescription)await peer.addIceCandidate(c);else pendingCandidates.push(c);
+ }
+ if(s.type==='reject'||s.type==='hangup')cleanupCall(s.type==='reject'?'Appel refusé.':'L’appel est terminé.');
+}
+function createPeer(){
+ peer=new RTCPeerConnection({iceServers:[
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:'stun:stun1.l.google.com:19302'}
+ ]});
+ peer.onicecandidate=async e=>{
+  if(e.candidate)try{await sendSignal('candidate',{candidate:e.candidate.toJSON()});}catch(err){console.error(err);}
+ };
+ peer.ontrack=e=>{
+  const stream=e.streams[0];if(!stream)return;
+  if(stream.getVideoTracks().length)$('remoteVideo').srcObject=stream;
+  else $('remoteAudio').srcObject=stream;
+ };
+ peer.onconnectionstatechange=()=>{
+  if(!peer)return;
+  if(peer.connectionState==='connected')status('❤️ Communication établie');
+  if(peer.connectionState==='failed')cleanupCall('Connexion impossible. Vérifie ton réseau.');
+ };
+}
+async function flushCandidates(){
+ if(!peer||!peer.remoteDescription)return;
+ for(const c of pendingCandidates)await peer.addIceCandidate(c);
+ pendingCandidates=[];
+}
+async function startCall(mode){
+ if(!currentMatch||!partner){alert('Conversation indisponible.');return;}
+ if(peer||incomingCall){alert('Un appel est déjà en cours.');return;}
+ try{
+ status("Préparation de l'appel...");
+ localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:mode==='video'});
+ $('localVideo').srcObject=mode==='video'?localStream:null;
+ callId=crypto.randomUUID();createPeer();
+ localStream.getTracks().forEach(t=>peer.addTrack(t,localStream));
+ const offer=await peer.createOffer();await peer.setLocalDescription(offer);
+ await sendSignal('offer',{sdp:peer.localDescription,mode});
+ status(mode==='video'?'🎥 Appel vidéo en cours...':'📞 Appel audio en cours...');
+ }catch(e){console.error(e);cleanupCall('Erreur LoveWorld : '+e.message);alert('Erreur LoveWorld : '+e.message);}
+}
+async function acceptCall(){
+ if(!incomingCall)return;
+ try{
+ const offer=incomingCall;callId=offer.call_id;const mode=offer.payload.mode||'audio';
+ localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:mode==='video'});
+ $('localVideo').srcObject=mode==='video'?localStream:null;createPeer();
+ localStream.getTracks().forEach(t=>peer.addTrack(t,localStream));
+ await peer.setRemoteDescription(offer.payload.sdp);await flushCandidates();
+ const answer=await peer.createAnswer();await peer.setLocalDescription(answer);
+ await sendSignal('answer',{sdp:peer.localDescription});
+ incomingCall=null;$('incoming').style.display='none';status('❤️ Appel accepté');
+ }catch(e){console.error(e);cleanupCall('Impossible de répondre à cet appel.');}
+}
+async function rejectCall(){
+ if(!incomingCall)return;
+ try{callId=incomingCall.call_id;await sendSignal('reject');}catch(e){console.error(e);}
+ cleanupCall('Appel refusé.');
+}
+async function hangUp(){
+ if(!peer&&!incomingCall)return;
+ try{if(incomingCall)callId=incomingCall.call_id;if(callId)await sendSignal('hangup');}catch(e){console.error(e);}
+ cleanupCall('Appel terminé.');
+}
+function cleanupCall(message){
+ if(peer){peer.ontrack=null;peer.onicecandidate=null;peer.close();peer=null;}
+ if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}
+ $('localVideo').srcObject=null;$('remoteVideo').srcObject=null;$('remoteAudio').srcObject=null;
+ $('incoming').style.display='none';incomingCall=null;callId=null;pendingCandidates=[];status(message);
+}
 init();
 </script>
 </body>
