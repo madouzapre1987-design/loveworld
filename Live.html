@@ -1,9 +1,10 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LoveWorld Live</title>
+
 <link rel="stylesheet" href="loveworld-mobile.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -11,94 +12,156 @@
 *{box-sizing:border-box}
 
 body{
-    margin:0;
-    font-family:Arial,sans-serif;
-    background:#f8f3ff;
-    color:#333;
-    padding-bottom:85px;
+margin:0;
+font-family:Arial,sans-serif;
+background:#f8f3ff;
+color:#333;
+padding-bottom:90px;
 }
 
 header{
-    background:linear-gradient(135deg,#57218b,#a34bd1);
-    color:white;
-    text-align:center;
-    padding:30px 15px;
+background:linear-gradient(135deg,#57218b,#a34bd1);
+color:white;
+text-align:center;
+padding:25px 12px;
 }
 
-header h1{font-size:30px;margin:0}
-header p{font-size:17px}
+header h1{font-size:28px;margin:0}
+header p{font-size:16px}
 
 .container{
-    max-width:700px;
-    margin:auto;
-    padding:15px;
+max-width:750px;
+margin:auto;
+padding:14px;
 }
 
-.account,.section{
-    background:white;
-    padding:20px;
-    border-radius:18px;
-    margin:17px 0;
-    box-shadow:0 3px 12px #00000012;
+.card{
+background:white;
+padding:18px;
+border-radius:18px;
+margin:15px 0;
+box-shadow:0 3px 12px #00000012;
 }
-
-.section{text-align:center}
-
-.icon{font-size:50px}
 
 h2{color:#7135a0}
 
-.btn{
-    display:inline-block;
-    background:#843bb5;
-    color:white;
-    padding:13px 18px;
-    margin:6px;
-    border-radius:12px;
-    text-decoration:none;
-    font-size:16px;
-    border:0;
+input,textarea,select{
+width:100%;
+padding:14px;
+border:1px solid #ddd;
+border-radius:10px;
+font-size:16px;
+margin:7px 0;
 }
 
-.status{
-    background:#f0e4fa;
-    border-radius:12px;
-    padding:14px;
-    line-height:1.6;
+button,.btn{
+display:inline-block;
+background:#843bb5;
+color:white;
+padding:13px 16px;
+border:0;
+border-radius:12px;
+font-size:15px;
+margin:5px 2px;
+text-decoration:none;
+cursor:pointer;
+}
+
+button:disabled{opacity:.5}
+
+.green{background:#159957}
+.red{background:#d93652}
+.dark{background:#555}
+
+.room{
+border:1px solid #eadcf5;
+border-radius:14px;
+padding:15px;
+margin:12px 0;
 }
 
 .badge{
-    display:inline-block;
-    background:#eee;
-    padding:7px 12px;
-    border-radius:20px;
-    font-size:13px;
+background:#f0e4fa;
+padding:7px 12px;
+border-radius:20px;
+font-size:13px;
+}
+
+.status{
+background:#f0e4fa;
+padding:13px;
+border-radius:12px;
+margin:10px 0;
+line-height:1.5;
+}
+
+.hidden{display:none!important}
+
+.video-grid{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:10px;
+margin-top:15px;
+}
+
+.video-box{
+background:#222;
+border-radius:13px;
+overflow:hidden;
+position:relative;
+min-height:130px;
+}
+
+.video-box video{
+width:100%;
+height:180px;
+object-fit:cover;
+display:block;
+}
+
+.video-name{
+background:#57218b;
+color:white;
+padding:7px;
+font-size:13px;
+}
+
+.participant{
+background:#f5effa;
+padding:10px;
+border-radius:10px;
+margin:7px 0;
 }
 
 .bottom{
-    position:fixed;
-    bottom:0;
-    left:0;
-    right:0;
-    background:white;
-    display:flex;
-    justify-content:space-around;
-    padding:12px 2px;
-    box-shadow:0 -3px 12px #00000015;
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+background:white;
+display:flex;
+justify-content:space-around;
+padding:10px 2px;
+box-shadow:0 -3px 12px #00000015;
+z-index:10;
 }
 
 .bottom a{
-    text-decoration:none;
-    color:#555;
-    font-size:12px;
-    text-align:center;
-    flex:1;
+text-decoration:none;
+color:#555;
+font-size:12px;
+text-align:center;
+flex:1;
 }
 
 .bottom span{
-    display:block;
-    font-size:23px;
-    margin-bottom:4px;
+display:block;
+font-size:22px;
+margin-bottom:4px;
+}
+
+@media(max-width:420px){
+.video-box video{height:140px}
 }
 </style>
 </head>
@@ -106,128 +169,867 @@ h2{color:#7135a0}
 <body>
 
 <header>
-    <h1>🎥 LOVEWORLD LIVE</h1>
-    <p>Ensemble, partageons des moments en direct ❤️</p>
+<h1>🎥 LOVEWORLD LIVE</h1>
+<p>Ensemble, partageons des moments en direct ❤️</p>
 </header>
 
 <main class="container">
 
-<section class="account">
-    <h2>Bienvenue dans LoveWorld Live</h2>
-    <p id="connexion">Vérification de la connexion...</p>
-    <a class="btn" href="inscription.html" id="login">
-        Se connecter
-    </a>
+<section class="card">
+<h2>❤️ Bienvenue dans LoveWorld Live</h2>
+<p id="connexion">Vérification de la connexion...</p>
+<a href="inscription.html" class="btn" id="login">
+Se connecter
+</a>
 </section>
 
-<section class="section">
-    <div class="icon">🎙️</div>
-    <h2>Salons audio</h2>
-    <p>
-        Rejoins bientôt des conversations vocales
-        avec les membres de LoveWorld.
-    </p>
-    <span class="badge">🚧 En préparation</span>
+<section class="card" id="creation">
+<h2>🎙️ Créer un salon</h2>
+
+<input id="roomName"
+placeholder="Nom de ton salon">
+
+<textarea id="roomDescription"
+placeholder="Description du salon"></textarea>
+
+<select id="roomType">
+<option value="audio">🎙️ Salon audio</option>
+<option value="video">🎥 Salon vidéo</option>
+</select>
+
+<select id="roomCapacity">
+<option value="2">2 participants</option>
+<option value="4">4 participants</option>
+<option value="6" selected>6 participants</option>
+</select>
+
+<button class="green" onclick="creerSalon()">
+❤️ Créer mon salon
+</button>
 </section>
 
-<section class="section">
-    <div class="icon">📹</div>
-    <h2>Directs vidéo</h2>
-    <p>
-        Partage des moments en vidéo et découvre
-        les diffusions des autres membres.
-    </p>
-    <span class="badge">🚧 En préparation</span>
+<section class="card">
+<h2>🌍 Salons disponibles</h2>
+
+<button onclick="chargerSalons()">
+🔄 Actualiser
+</button>
+
+<div id="salons">
+Chargement des salons...
+</div>
 </section>
 
-<section class="section">
-    <div class="icon">👥</div>
-    <h2>Rencontres en direct</h2>
-    <p>
-        Échange avec la communauté et fais
-        de nouvelles connaissances.
-    </p>
-    <a class="btn" href="communaute.html">
-        Rejoindre la communauté
-    </a>
+<section class="card hidden" id="espaceSalon">
+
+<h2 id="titreSalon">Salon LoveWorld</h2>
+
+<div class="status" id="etat">
+Connexion au salon...
+</div>
+
+<div id="videos" class="video-grid"></div>
+
+<h3>👥 Participants</h3>
+<div id="participants"></div>
+
+<div style="text-align:center;margin-top:15px">
+
+<button id="microBtn" onclick="basculerMicro()">
+🎤 Couper le micro
+</button>
+
+<button id="cameraBtn" onclick="basculerCamera()">
+📷 Couper la caméra
+</button>
+
+<button class="red" onclick="quitterSalon()">
+🚪 Quitter le salon
+</button>
+
+</div>
+
 </section>
 
-<section class="section">
-    <div class="icon">🎁</div>
-    <h2>Cadeaux virtuels</h2>
-    <p>
-        Un futur système permettra aux membres
-        d'offrir des cadeaux virtuels pendant les directs.
-    </p>
-    <span class="badge">🚧 En préparation</span>
-</section>
+<section class="card">
+<h2>❤️ Continue ton expérience</h2>
 
-<section class="section">
-    <div class="icon">📅</div>
-    <h2>Événements LoveWorld</h2>
-    <p>
-        Des événements et rendez-vous communautaires
-        seront bientôt proposés.
-    </p>
-    <span class="badge">🚧 En préparation</span>
-</section>
-
-<section class="section">
-    <h2>❤️ Continue ton expérience LoveWorld</h2>
-    <a class="btn" href="rencontres.html">Rencontres</a>
-    <a class="btn" href="messages.html">Messages</a>
-    <a class="btn" href="videos.html">Vidéos</a>
-    <a class="btn" href="espace.html">Mon espace</a>
+<a class="btn" href="rencontres.html">Rencontres</a>
+<a class="btn" href="communaute.html">Communauté</a>
+<a class="btn" href="messages.html">Messages</a>
+<a class="btn" href="espace.html">Mon espace</a>
 </section>
 
 </main>
 
 <nav class="bottom">
-    <a href="rencontres.html"><span>❤️</span>Rencontres</a>
-    <a href="communaute.html"><span>🌍</span>Communauté</a>
-    <a href="live.html"><span>🎥</span>Live</a>
-    <a href="messages.html"><span>💬</span>Messages</a>
-    <a href="profil.html"><span>👤</span>Profil</a>
+<a href="rencontres.html"><span>❤️</span>Rencontres</a>
+<a href="communaute.html"><span>🌍</span>Communauté</a>
+<a href="live.html"><span>🎥</span>Live</a>
+<a href="messages.html"><span>💬</span>Messages</a>
+<a href="profil.html"><span>👤</span>Profil</a>
 </nav>
 
 <script>
+
 const URL="https://eqlmdozkbzkbclxqpurg.supabase.co";
+
 const KEY="sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
 
 const client=window.supabase.createClient(URL,KEY);
 
-async function verifier(){
-    const {data,error}=await client.auth.getUser();
-    const user=data?.user;
+let user=null;
+let nomUtilisateur="Membre";
 
-    const connexion=document.getElementById("connexion");
-    const login=document.getElementById("login");
+let salonActuel=null;
+let canal=null;
+let fluxLocal=null;
 
-    if(error || !user){
-        connexion.textContent="Tu n'es pas connecté.";
-        login.style.display="inline-block";
-        return;
-    }
+let connexions={};
+let participantsActuels={};
 
-    login.style.display="none";
+let abonnementSalons=null;
 
-    let nom=user.user_metadata?.full_name ||
-             user.email;
+const configuration={
+iceServers:[
+{urls:"stun:stun.l.google.com:19302"},
+{urls:"stun:stun1.l.google.com:19302"}
+]
+};
 
-    const {data:profil}=await client
-        .from("profiles")
-        .select("full_name")
-        .eq("id",user.id)
-        .maybeSingle();
-
-    if(profil?.full_name){
-        nom=profil.full_name;
-    }
-
-    connexion.textContent="Connecté : "+nom+" ❤️";
+function afficher(id,visible){
+document.getElementById(id).classList.toggle("hidden",!visible);
 }
 
-verifier();
+function message(texte){
+document.getElementById("etat").textContent=texte;
+}
+
+async function verifierConnexion(){
+
+const {data,error}=await client.auth.getUser();
+
+user=data?.user;
+
+const connexion=document.getElementById("connexion");
+const login=document.getElementById("login");
+
+if(error || !user){
+
+connexion.textContent="Tu dois te connecter pour utiliser LoveWorld Live.";
+login.style.display="inline-block";
+
+document.getElementById("creation").classList.add("hidden");
+
+return false;
+}
+
+login.style.display="none";
+
+const {data:profil}=await client
+.from("profiles")
+.select("full_name")
+.eq("id",user.id)
+.maybeSingle();
+
+nomUtilisateur=
+profil?.full_name ||
+user.user_metadata?.full_name ||
+user.email ||
+"Membre";
+
+connexion.textContent="Connecté : "+nomUtilisateur+" ❤️";
+
+return true;
+}
+
+async function chargerSalons(){
+
+const zone=document.getElementById("salons");
+
+const {data,error}=await client
+.from("live_rooms")
+.select("*")
+.eq("is_active",true)
+.order("created_at",{ascending:false});
+
+if(error){
+
+zone.textContent="Erreur : "+error.message;
+return;
+}
+
+if(!data || data.length===0){
+
+zone.innerHTML="<p>Aucun salon actuellement. ❤️<br>Crée le premier !</p>";
+return;
+}
+
+const {data:listeParticipants}=await client
+.from("live_room_participants")
+.select("room_id");
+
+const comptes={};
+
+(listeParticipants||[]).forEach(p=>{
+comptes[p.room_id]=(comptes[p.room_id]||0)+1;
+});
+
+zone.innerHTML="";
+
+data.forEach(salon=>{
+
+const div=document.createElement("div");
+div.className="room";
+
+const titre=document.createElement("h3");
+titre.textContent=(salon.room_type==="video"?"🎥 ":"🎙️ ")+salon.name;
+
+const description=document.createElement("p");
+description.textContent=salon.description||"Salon LoveWorld";
+
+const infos=document.createElement("p");
+infos.innerHTML=
+'<span class="badge">'+
+(salon.room_type==="video"?"Salon vidéo":"Salon audio")+
+'</span> '+
+'<span class="badge">'+
+(comptes[salon.id]||0)+
+' / '+
+(salon.max_participants||6)+
+' membres</span>';
+
+const bouton=document.createElement("button");
+bouton.textContent="Rejoindre ❤️";
+bouton.onclick=()=>rejoindreSalon(salon);
+
+div.append(titre,description,infos,bouton);
+
+zone.appendChild(div);
+
+});
+
+}
+
+async function creerSalon(){
+
+if(!user)return;
+
+const name=document.getElementById("roomName").value.trim();
+
+const description=document.getElementById("roomDescription").value.trim();
+
+const room_type=document.getElementById("roomType").value;
+
+const max_participants=parseInt(
+document.getElementById("roomCapacity").value
+);
+
+if(!name){
+
+alert("Donne un nom à ton salon.");
+return;
+}
+
+const {data,error}=await client
+.from("live_rooms")
+.insert({
+name,
+description,
+room_type,
+max_participants,
+creator_id:user.id
+})
+.select()
+.single();
+
+if(error){
+
+alert("Erreur : "+error.message);
+return;
+}
+
+document.getElementById("roomName").value="";
+document.getElementById("roomDescription").value="";
+
+await chargerSalons();
+
+alert("Ton salon LoveWorld est créé ! ❤️");
+
+rejoindreSalon(data);
+
+}
+
+async function rejoindreSalon(salon){
+
+if(salonActuel){
+
+alert("Quitte d'abord ton salon actuel.");
+return;
+}
+
+salonActuel=salon;
+
+afficher("espaceSalon",true);
+
+document.getElementById("titreSalon").textContent=
+(salon.room_type==="video"?"🎥 ":"🎙️ ")+salon.name;
+
+document.getElementById("videos").innerHTML="";
+document.getElementById("participants").innerHTML="";
+
+message("Demande d'accès au microphone...");
+
+try{
+
+fluxLocal=await navigator.mediaDevices.getUserMedia({
+
+audio:true,
+
+video:salon.room_type==="video"
+
+});
+
+}catch(e){
+
+salonActuel=null;
+
+afficher("espaceSalon",false);
+
+alert("Impossible d'accéder au microphone ou à la caméra. Vérifie les autorisations de Chrome.");
+
+return;
+}
+
+const {count,error:countError}=await client
+.from("live_room_participants")
+.select("*",{count:"exact",head:true})
+.eq("room_id",salon.id);
+
+if(countError || count >= (salon.max_participants||6)){
+
+fluxLocal.getTracks().forEach(t=>t.stop());
+
+fluxLocal=null;
+salonActuel=null;
+
+afficher("espaceSalon",false);
+
+alert("Ce salon est complet ou sa disponibilité est inconnue.");
+
+return;
+}
+
+const {error}=await client
+.from("live_room_participants")
+.insert({
+room_id:salon.id,
+user_id:user.id
+});
+
+if(error){
+
+fluxLocal.getTracks().forEach(t=>t.stop());
+
+fluxLocal=null;
+salonActuel=null;
+
+afficher("espaceSalon",false);
+
+alert("Impossible de rejoindre : "+error.message);
+
+return;
+}
+
+creerVideo(
+user.id,
+nomUtilisateur,
+fluxLocal,
+true
+);
+
+canal=client.channel(
+"live-"+salon.id,
+{
+config:{
+presence:{key:user.id}
+}
+}
+);
+
+canal.on(
+"presence",
+{event:"sync"},
+synchroniserParticipants
+);
+
+canal.on(
+"postgres_changes",
+{
+event:"INSERT",
+schema:"public",
+table:"live_room_signals",
+filter:"room_id=eq."+salon.id
+},
+recevoirSignal
+);
+
+canal.subscribe(async status=>{
+
+if(status==="SUBSCRIBED"){
+
+await canal.track({
+user_id:user.id,
+name:nomUtilisateur,
+joined_at:new Date().toISOString()
+});
+
+message("Connecté au salon ❤️");
+
+}
+
+});
+
+document.getElementById("cameraBtn").style.display=
+salon.room_type==="video"?"inline-block":"none";
+
+await chargerSalons();
+
+}
+
+function synchroniserParticipants(){
+
+if(!canal || !salonActuel)return;
+
+const etats=canal.presenceState();
+
+const nouveaux={};
+
+Object.values(etats).flat().forEach(p=>{
+
+if(p.user_id && p.user_id!==user.id){
+
+nouveaux[p.user_id]=p;
+
+}
+
+});
+
+participantsActuels=nouveaux;
+
+Object.entries(nouveaux).forEach(([id,p])=>{
+
+creerParticipant(id,p.name||"Membre");
+
+if(user.id.localeCompare(id)<0){
+
+if(!connexions[id]){
+
+creerOffre(id);
+
+}
+
+}
+
+});
+
+Object.keys(connexions).forEach(id=>{
+
+if(!nouveaux[id]){
+
+fermerPeer(id);
+
+}
+
+});
+
+actualiserParticipants();
+
+}
+
+function creerParticipant(id,name){
+
+const zone=document.getElementById("participants");
+
+let element=document.getElementById("participant-"+id);
+
+if(!element){
+
+element=document.createElement("div");
+
+element.id="participant-"+id;
+element.className="participant";
+
+zone.appendChild(element);
+
+}
+
+element.textContent="👤 "+name;
+
+}
+
+function actualiserParticipants(){
+
+const zone=document.getElementById("participants");
+
+zone.querySelectorAll(".participant").forEach(p=>{
+
+if(!participantsActuels[p.id.replace("participant-","")]){
+
+p.remove();
+
+}
+
+});
+
+}
+
+function creerVideo(id,name,stream,local=false){
+
+const zone=document.getElementById("videos");
+
+let box=document.getElementById("video-"+id);
+
+if(!box){
+
+box=document.createElement("div");
+
+box.className="video-box";
+box.id="video-"+id;
+
+const video=document.createElement("video");
+
+video.autoplay=true;
+video.playsInline=true;
+
+if(local){
+
+video.muted=true;
+
+}
+
+video.id="media-"+id;
+
+const label=document.createElement("div");
+
+label.className="video-name";
+label.textContent=name+(local?" (Moi)":"");
+
+box.append(video,label);
+zone.appendChild(box);
+
+}
+
+const video=document.getElementById("media-"+id);
+
+video.srcObject=stream;
+
+if(salonActuel.room_type==="audio"){
+
+video.style.display="none";
+
+}else{
+
+video.style.display="block";
+
+}
+
+}
+
+function creerPeer(id){
+
+if(connexions[id])return connexions[id];
+
+const pc=new RTCPeerConnection(configuration);
+
+connexions[id]=pc;
+
+fluxLocal.getTracks().forEach(track=>{
+
+pc.addTrack(track,fluxLocal);
+
+});
+
+pc.onicecandidate=event=>{
+
+if(event.candidate){
+
+envoyerSignal(id,"ice",event.candidate.toJSON());
+
+}
+
+};
+
+pc.ontrack=event=>{
+
+const stream=event.streams[0];
+
+creerVideo(
+id,
+participantsActuels[id]?.name||"Membre",
+stream
+);
+
+};
+
+pc.onconnectionstatechange=()=>{
+
+if(pc.connectionState==="failed"){
+
+message("Connexion difficile avec un participant. Vérifie le réseau.");
+
+}
+
+};
+
+return pc;
+
+}
+
+async function creerOffre(id){
+
+try{
+
+const pc=creerPeer(id);
+
+const offer=await pc.createOffer();
+
+await pc.setLocalDescription(offer);
+
+await envoyerSignal(id,"offer",offer);
+
+}catch(e){
+
+console.error("Erreur offre:",e);
+
+}
+
+}
+
+async function envoyerSignal(target,type,payload){
+
+if(!salonActuel)return;
+
+const {error}=await client
+.from("live_room_signals")
+.insert({
+
+room_id:salonActuel.id,
+sender_id:user.id,
+target_id:target,
+signal_type:type,
+payload:payload
+
+});
+
+if(error){
+
+console.error("Erreur signal:",error);
+
+}
+
+}
+
+async function recevoirSignal(event){
+
+const signal=event.new;
+
+if(!signal || signal.sender_id===user.id)return;
+
+if(signal.target_id!==user.id)return;
+
+const id=signal.sender_id;
+
+try{
+
+if(signal.signal_type==="offer"){
+
+const pc=creerPeer(id);
+
+await pc.setRemoteDescription(
+new RTCSessionDescription(signal.payload)
+);
+
+const answer=await pc.createAnswer();
+
+await pc.setLocalDescription(answer);
+
+await envoyerSignal(id,"answer",answer);
+
+}
+
+else if(signal.signal_type==="answer"){
+
+const pc=connexions[id];
+
+if(pc && !pc.currentRemoteDescription){
+
+await pc.setRemoteDescription(
+new RTCSessionDescription(signal.payload)
+);
+
+}
+
+}
+
+else if(signal.signal_type==="ice"){
+
+const pc=connexions[id];
+
+if(pc && pc.remoteDescription){
+
+await pc.addIceCandidate(
+new RTCIceCandidate(signal.payload)
+);
+
+}
+
+}
+
+}catch(e){
+
+console.error("Erreur signalisation:",e);
+
+}
+
+}
+
+function basculerMicro(){
+
+if(!fluxLocal)return;
+
+const track=fluxLocal.getAudioTracks()[0];
+
+if(!track)return;
+
+track.enabled=!track.enabled;
+
+document.getElementById("microBtn").textContent=
+track.enabled?"🎤 Couper le micro":"🔇 Activer le micro";
+
+}
+
+function basculerCamera(){
+
+if(!fluxLocal)return;
+
+const track=fluxLocal.getVideoTracks()[0];
+
+if(!track)return;
+
+track.enabled=!track.enabled;
+
+document.getElementById("cameraBtn").textContent=
+track.enabled?"📷 Couper la caméra":"📹 Activer la caméra";
+
+}
+
+function fermerPeer(id){
+
+if(connexions[id]){
+
+connexions[id].close();
+
+delete connexions[id];
+
+}
+
+const video=document.getElementById("video-"+id);
+
+if(video)video.remove();
+
+const participant=document.getElementById("participant-"+id);
+
+if(participant)participant.remove();
+
+}
+
+async function quitterSalon(){
+
+if(!salonActuel)return;
+
+const idSalon=salonActuel.id;
+
+message("Fermeture du salon...");
+
+if(canal){
+
+await canal.untrack();
+
+await client.removeChannel(canal);
+
+canal=null;
+
+}
+
+Object.keys(connexions).forEach(fermerPeer);
+
+if(fluxLocal){
+
+fluxLocal.getTracks().forEach(track=>track.stop());
+
+fluxLocal=null;
+
+}
+
+await client
+.from("live_room_participants")
+.delete()
+.eq("room_id",idSalon)
+.eq("user_id",user.id);
+
+const salon=salonActuel;
+
+salonActuel=null;
+
+participantsActuels={};
+
+document.getElementById("videos").innerHTML="";
+document.getElementById("participants").innerHTML="";
+
+afficher("espaceSalon",false);
+
+await chargerSalons();
+
+}
+
+async function demarrer(){
+
+const ok=await verifierConnexion();
+
+if(ok){
+
+await chargerSalons();
+
+abonnementSalons=client
+.channel("liste-salons-live")
+.on(
+"postgres_changes",
+{
+event:"*",
+schema:"public",
+table:"live_rooms"
+},
+chargerSalons
+)
+.subscribe();
+
+}
+
+}
+
+window.addEventListener("beforeunload",()=>{
+
+if(fluxLocal){
+
+fluxLocal.getTracks().forEach(t=>t.stop());
+
+}
+
+});
+
+demarrer();
+
 </script>
 
 </body>
