@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -16,7 +16,7 @@ margin:0;
 font-family:Arial,sans-serif;
 background:#f8f3ff;
 color:#333;
-padding-bottom:90px;
+padding-bottom:85px;
 }
 
 header{
@@ -85,6 +85,8 @@ background:#f0e4fa;
 padding:7px 12px;
 border-radius:20px;
 font-size:13px;
+display:inline-block;
+margin:3px;
 }
 
 .status{
@@ -108,8 +110,7 @@ margin-top:15px;
 background:#222;
 border-radius:13px;
 overflow:hidden;
-position:relative;
-min-height:130px;
+min-height:100px;
 }
 
 .video-box video{
@@ -122,13 +123,13 @@ display:block;
 .video-name{
 background:#57218b;
 color:white;
-padding:7px;
+padding:8px;
 font-size:13px;
 }
 
 .participant{
 background:#f5effa;
-padding:10px;
+padding:12px;
 border-radius:10px;
 margin:7px 0;
 }
@@ -160,8 +161,17 @@ font-size:22px;
 margin-bottom:4px;
 }
 
+.hidden-audio{
+position:absolute;
+width:1px;
+height:1px;
+opacity:.01;
+pointer-events:none;
+}
+
 @media(max-width:420px){
 .video-box video{height:140px}
+button{font-size:14px}
 }
 </style>
 </head>
@@ -184,10 +194,10 @@ Se connecter
 </section>
 
 <section class="card" id="creation">
+
 <h2>🎙️ Créer un salon</h2>
 
-<input id="roomName"
-placeholder="Nom de ton salon">
+<input id="roomName" placeholder="Nom de ton salon">
 
 <textarea id="roomDescription"
 placeholder="Description du salon"></textarea>
@@ -203,21 +213,20 @@ placeholder="Description du salon"></textarea>
 <option value="6" selected>6 participants</option>
 </select>
 
-<button class="green" onclick="creerSalon()">
+<button class="green" id="createBtn" onclick="creerSalon()">
 ❤️ Créer mon salon
 </button>
+
 </section>
 
 <section class="card">
+
 <h2>🌍 Salons disponibles</h2>
 
-<button onclick="chargerSalons()">
-🔄 Actualiser
-</button>
+<button onclick="chargerSalons()">🔄 Actualiser</button>
 
-<div id="salons">
-Chargement des salons...
-</div>
+<div id="salons">Chargement...</div>
+
 </section>
 
 <section class="card hidden" id="espaceSalon">
@@ -252,12 +261,14 @@ Connexion au salon...
 </section>
 
 <section class="card">
+
 <h2>❤️ Continue ton expérience</h2>
 
 <a class="btn" href="rencontres.html">Rencontres</a>
 <a class="btn" href="communaute.html">Communauté</a>
 <a class="btn" href="messages.html">Messages</a>
 <a class="btn" href="espace.html">Mon espace</a>
+
 </section>
 
 </main>
@@ -287,8 +298,10 @@ let fluxLocal=null;
 
 let connexions={};
 let participantsActuels={};
+let candidatsEnAttente={};
 
 let abonnementSalons=null;
+let fermetureEnCours=false;
 
 const configuration={
 iceServers:[
@@ -305,6 +318,10 @@ function message(texte){
 document.getElementById("etat").textContent=texte;
 }
 
+function attendre(ms){
+return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
 async function verifierConnexion(){
 
 const {data,error}=await client.auth.getUser();
@@ -316,15 +333,17 @@ const login=document.getElementById("login");
 
 if(error || !user){
 
-connexion.textContent="Tu dois te connecter pour utiliser LoveWorld Live.";
+connexion.textContent="Connecte-toi pour utiliser LoveWorld Live.";
+
 login.style.display="inline-block";
 
-document.getElementById("creation").classList.add("hidden");
+afficher("creation",false);
 
 return false;
 }
 
 login.style.display="none";
+afficher("creation",true);
 
 const {data:profil}=await client
 .from("profiles")
@@ -365,9 +384,14 @@ zone.innerHTML="<p>Aucun salon actuellement. ❤️<br>Crée le premier !</p>";
 return;
 }
 
-const {data:listeParticipants}=await client
+const {data:listeParticipants,error:erreurParticipants}=await client
 .from("live_room_participants")
 .select("room_id");
+
+if(erreurParticipants){
+
+console.error(erreurParticipants);
+}
 
 const comptes={};
 
@@ -383,26 +407,37 @@ const div=document.createElement("div");
 div.className="room";
 
 const titre=document.createElement("h3");
-titre.textContent=(salon.room_type==="video"?"🎥 ":"🎙️ ")+salon.name;
+
+titre.textContent=
+(salon.room_type==="video"?"🎥 ":"🎙️ ")+salon.name;
 
 const description=document.createElement("p");
 description.textContent=salon.description||"Salon LoveWorld";
 
 const infos=document.createElement("p");
-infos.innerHTML=
-'<span class="badge">'+
-(salon.room_type==="video"?"Salon vidéo":"Salon audio")+
-'</span> '+
-'<span class="badge">'+
-(comptes[salon.id]||0)+
-' / '+
-(salon.max_participants||6)+
-' membres</span>';
+
+const type=document.createElement("span");
+type.className="badge";
+type.textContent=
+salon.room_type==="video"?"Salon vidéo":"Salon audio";
+
+const nombre=document.createElement("span");
+nombre.className="badge";
+
+nombre.textContent=
+(comptes[salon.id]||0)+" / "+
+(salon.max_participants||6)+" membres";
 
 const bouton=document.createElement("button");
+
 bouton.textContent="Rejoindre ❤️";
+
+bouton.disabled=
+(comptes[salon.id]||0)>=(salon.max_participants||6);
+
 bouton.onclick=()=>rejoindreSalon(salon);
 
+infos.append(type,nombre);
 div.append(titre,description,infos,bouton);
 
 zone.appendChild(div);
@@ -414,6 +449,8 @@ zone.appendChild(div);
 async function creerSalon(){
 
 if(!user)return;
+
+const bouton=document.getElementById("createBtn");
 
 const name=document.getElementById("roomName").value.trim();
 
@@ -431,6 +468,8 @@ alert("Donne un nom à ton salon.");
 return;
 }
 
+bouton.disabled=true;
+
 const {data,error}=await client
 .from("live_rooms")
 .insert({
@@ -442,6 +481,8 @@ creator_id:user.id
 })
 .select()
 .single();
+
+bouton.disabled=false;
 
 if(error){
 
@@ -456,11 +497,17 @@ await chargerSalons();
 
 alert("Ton salon LoveWorld est créé ! ❤️");
 
-rejoindreSalon(data);
+await rejoindreSalon(data);
 
 }
 
 async function rejoindreSalon(salon){
+
+if(!user){
+
+alert("Connecte-toi d'abord.");
+return;
+}
 
 if(salonActuel){
 
@@ -470,6 +517,8 @@ return;
 
 salonActuel=salon;
 
+fermetureEnCours=false;
+
 afficher("espaceSalon",true);
 
 document.getElementById("titreSalon").textContent=
@@ -478,19 +527,42 @@ document.getElementById("titreSalon").textContent=
 document.getElementById("videos").innerHTML="";
 document.getElementById("participants").innerHTML="";
 
+document.getElementById("microBtn").textContent="🎤 Couper le micro";
+document.getElementById("cameraBtn").textContent="📷 Couper la caméra";
+
 message("Demande d'accès au microphone...");
+
+if(!navigator.mediaDevices ||
+!navigator.mediaDevices.getUserMedia){
+
+message("Microphone indisponible. Utilise Chrome en HTTPS.");
+
+alert("Ton navigateur ne permet pas l'accès au microphone.");
+
+salonActuel=null;
+afficher("espaceSalon",false);
+return;
+}
 
 try{
 
 fluxLocal=await navigator.mediaDevices.getUserMedia({
 
-audio:true,
+audio:{
+echoCancellation:true,
+noiseSuppression:true,
+autoGainControl:true
+},
 
 video:salon.room_type==="video"
+?{width:{ideal:640},height:{ideal:480},facingMode:"user"}
+:false
 
 });
 
 }catch(e){
+
+console.error(e);
 
 salonActuel=null;
 
@@ -501,24 +573,54 @@ alert("Impossible d'accéder au microphone ou à la caméra. Vérifie les autori
 return;
 }
 
+/* Vérification du nombre de participants */
+
 const {count,error:countError}=await client
 .from("live_room_participants")
-.select("*",{count:"exact",head:true})
+.select("user_id",{count:"exact",head:true})
 .eq("room_id",salon.id);
 
-if(countError || count >= (salon.max_participants||6)){
+if(countError){
 
-fluxLocal.getTracks().forEach(t=>t.stop());
+await libererFlux();
 
-fluxLocal=null;
 salonActuel=null;
 
 afficher("espaceSalon",false);
 
-alert("Ce salon est complet ou sa disponibilité est inconnue.");
+alert("Impossible de vérifier les places : "+countError.message);
 
 return;
 }
+
+if(count >= (salon.max_participants||6)){
+
+await libererFlux();
+
+salonActuel=null;
+
+afficher("espaceSalon",false);
+
+alert("Ce salon est complet.");
+
+return;
+}
+
+/* Nettoyage d'une ancienne présence de ce compte */
+
+const {error:deleteError}=await client
+.from("live_room_participants")
+.delete()
+.eq("room_id",salon.id)
+.eq("user_id",user.id);
+
+if(deleteError){
+
+console.error(deleteError);
+
+}
+
+/* Inscription dans le salon */
 
 const {error}=await client
 .from("live_room_participants")
@@ -529,9 +631,8 @@ user_id:user.id
 
 if(error){
 
-fluxLocal.getTracks().forEach(t=>t.stop());
+await libererFlux();
 
-fluxLocal=null;
 salonActuel=null;
 
 afficher("espaceSalon",false);
@@ -541,12 +642,11 @@ alert("Impossible de rejoindre : "+error.message);
 return;
 }
 
-creerVideo(
-user.id,
-nomUtilisateur,
-fluxLocal,
-true
-);
+creerVideo(user.id,nomUtilisateur,fluxLocal,true);
+
+message("Préparation de la connexion...");
+
+/* Création du canal avant l'annonce de présence */
 
 canal=client.channel(
 "live-"+salon.id,
@@ -574,26 +674,83 @@ filter:"room_id=eq."+salon.id
 recevoirSignal
 );
 
-canal.subscribe(async status=>{
+/* Attendre que Realtime soit réellement connecté */
 
-if(status==="SUBSCRIBED"){
+const resultat=await new Promise(resolve=>{
 
-await canal.track({
-user_id:user.id,
-name:nomUtilisateur,
-joined_at:new Date().toISOString()
-});
+let termine=false;
 
-message("Connecté au salon ❤️");
+const timeout=setTimeout(()=>{
+
+if(!termine){
+termine=true;
+resolve("TIMEOUT");
+}
+
+},15000);
+
+canal.subscribe(status=>{
+
+if(status==="SUBSCRIBED" && !termine){
+
+termine=true;
+clearTimeout(timeout);
+resolve(status);
+
+}
+
+if(
+(status==="CHANNEL_ERROR" || status==="TIMED_OUT") &&
+!termine
+){
+
+termine=true;
+clearTimeout(timeout);
+resolve(status);
 
 }
 
 });
 
+});
+
+if(resultat!=="SUBSCRIBED"){
+
+await quitterSalon();
+
+alert("La connexion Realtime a échoué. Vérifie les paramètres Supabase.");
+
+return;
+}
+
+/* Annoncer la présence seulement après abonnement */
+
+await canal.track({
+
+user_id:user.id,
+name:nomUtilisateur,
+joined_at:new Date().toISOString()
+
+});
+
+message("Connecté au salon ❤️");
+
 document.getElementById("cameraBtn").style.display=
 salon.room_type==="video"?"inline-block":"none";
 
 await chargerSalons();
+
+}
+
+async function libererFlux(){
+
+if(fluxLocal){
+
+fluxLocal.getTracks().forEach(track=>track.stop());
+
+fluxLocal=null;
+
+}
 
 }
 
@@ -620,6 +777,8 @@ participantsActuels=nouveaux;
 Object.entries(nouveaux).forEach(([id,p])=>{
 
 creerParticipant(id,p.name||"Membre");
+
+/* Un seul côté crée l'offre */
 
 if(user.id.localeCompare(id)<0){
 
@@ -674,7 +833,9 @@ const zone=document.getElementById("participants");
 
 zone.querySelectorAll(".participant").forEach(p=>{
 
-if(!participantsActuels[p.id.replace("participant-","")]){
+const id=p.id.replace("participant-","");
+
+if(!participantsActuels[id]){
 
 p.remove();
 
@@ -701,14 +862,13 @@ const video=document.createElement("video");
 
 video.autoplay=true;
 video.playsInline=true;
+video.id="media-"+id;
 
 if(local){
 
 video.muted=true;
 
 }
-
-video.id="media-"+id;
 
 const label=document.createElement("div");
 
@@ -731,6 +891,14 @@ video.style.display="none";
 }else{
 
 video.style.display="block";
+
+}
+
+if(!local){
+
+video.play().catch(e=>{
+console.log("Lecture média en attente:",e);
+});
 
 }
 
@@ -764,19 +932,45 @@ pc.ontrack=event=>{
 
 const stream=event.streams[0];
 
+if(stream){
+
 creerVideo(
 id,
 participantsActuels[id]?.name||"Membre",
 stream
 );
 
+}
+
 };
 
 pc.onconnectionstatechange=()=>{
 
+if(pc.connectionState==="connected"){
+
+message("Appel connecté ❤️");
+
+}
+
 if(pc.connectionState==="failed"){
 
-message("Connexion difficile avec un participant. Vérifie le réseau.");
+message("Connexion difficile. Vérifie ton réseau.");
+
+}
+
+if(pc.connectionState==="disconnected"){
+
+message("Connexion interrompue. Tentative de récupération...");
+
+}
+
+};
+
+pc.oniceconnectionstatechange=()=>{
+
+if(pc.iceConnectionState==="failed"){
+
+message("Connexion réseau impossible. Un serveur TURN peut être nécessaire.");
 
 }
 
@@ -791,6 +985,8 @@ async function creerOffre(id){
 try{
 
 const pc=creerPeer(id);
+
+if(pc.signalingState!=="stable")return;
 
 const offer=await pc.createOffer();
 
@@ -808,7 +1004,7 @@ console.error("Erreur offre:",e);
 
 async function envoyerSignal(target,type,payload){
 
-if(!salonActuel)return;
+if(!salonActuel || fermetureEnCours)return;
 
 const {error}=await client
 .from("live_room_signals")
@@ -824,7 +1020,31 @@ payload:payload
 
 if(error){
 
-console.error("Erreur signal:",error);
+console.error("Erreur signalisation:",error);
+
+}
+
+}
+
+async function traiterCandidats(id,pc){
+
+const liste=candidatsEnAttente[id]||[];
+
+candidatsEnAttente[id]=[];
+
+for(const candidate of liste){
+
+try{
+
+await pc.addIceCandidate(
+new RTCIceCandidate(candidate)
+);
+
+}catch(e){
+
+console.error("Erreur candidat ICE:",e);
+
+}
 
 }
 
@@ -838,6 +1058,8 @@ if(!signal || signal.sender_id===user.id)return;
 
 if(signal.target_id!==user.id)return;
 
+if(!salonActuel || signal.room_id!==salonActuel.id)return;
+
 const id=signal.sender_id;
 
 try{
@@ -849,6 +1071,8 @@ const pc=creerPeer(id);
 await pc.setRemoteDescription(
 new RTCSessionDescription(signal.payload)
 );
+
+await traiterCandidats(id,pc);
 
 const answer=await pc.createAnswer();
 
@@ -862,11 +1086,13 @@ else if(signal.signal_type==="answer"){
 
 const pc=connexions[id];
 
-if(pc && !pc.currentRemoteDescription){
+if(pc && pc.signalingState==="have-local-offer"){
 
 await pc.setRemoteDescription(
 new RTCSessionDescription(signal.payload)
 );
+
+await traiterCandidats(id,pc);
 
 }
 
@@ -874,13 +1100,21 @@ new RTCSessionDescription(signal.payload)
 
 else if(signal.signal_type==="ice"){
 
-const pc=connexions[id];
+const pc=creerPeer(id);
 
-if(pc && pc.remoteDescription){
+if(pc.remoteDescription){
 
 await pc.addIceCandidate(
 new RTCIceCandidate(signal.payload)
 );
+
+}else{
+
+if(!candidatsEnAttente[id]){
+candidatsEnAttente[id]=[];
+}
+
+candidatsEnAttente[id].push(signal.payload);
 
 }
 
@@ -888,7 +1122,7 @@ new RTCIceCandidate(signal.payload)
 
 }catch(e){
 
-console.error("Erreur signalisation:",e);
+console.error("Erreur réception signal:",e);
 
 }
 
@@ -934,6 +1168,8 @@ delete connexions[id];
 
 }
 
+delete candidatsEnAttente[id];
+
 const video=document.getElementById("video-"+id);
 
 if(video)video.remove();
@@ -946,7 +1182,9 @@ if(participant)participant.remove();
 
 async function quitterSalon(){
 
-if(!salonActuel)return;
+if(!salonActuel || fermetureEnCours)return;
+
+fermetureEnCours=true;
 
 const idSalon=salonActuel.id;
 
@@ -954,40 +1192,57 @@ message("Fermeture du salon...");
 
 if(canal){
 
+try{
+
 await canal.untrack();
 
 await client.removeChannel(canal);
+
+}catch(e){
+
+console.error(e);
+
+}
 
 canal=null;
 
 }
 
-Object.keys(connexions).forEach(fermerPeer);
+Object.keys(connexions).forEach(id=>fermerPeer(id));
 
-if(fluxLocal){
+await libererFlux();
 
-fluxLocal.getTracks().forEach(track=>track.stop());
+try{
 
-fluxLocal=null;
-
-}
-
-await client
+const {error}=await client
 .from("live_room_participants")
 .delete()
 .eq("room_id",idSalon)
 .eq("user_id",user.id);
 
-const salon=salonActuel;
+if(error){
+
+console.error("Erreur suppression participant:",error);
+
+}
+
+}catch(e){
+
+console.error(e);
+
+}
 
 salonActuel=null;
 
 participantsActuels={};
+candidatsEnAttente={};
 
 document.getElementById("videos").innerHTML="";
 document.getElementById("participants").innerHTML="";
 
 afficher("espaceSalon",false);
+
+fermetureEnCours=false;
 
 await chargerSalons();
 
