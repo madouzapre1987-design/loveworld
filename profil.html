@@ -4,840 +4,335 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Profil membre - LoveWorld</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
-
-body{
- margin:0;
- padding:15px;
- font-family:Arial,sans-serif;
- background:#fff5f7;
- color:#333;
-}
-
-header{
- text-align:center;
- color:#e91e63;
-}
-
-.container{
- max-width:550px;
- margin:20px auto;
- background:white;
- padding:20px;
- border-radius:18px;
- box-shadow:0 3px 12px #0001;
-}
-
+body{margin:0;padding:15px;font-family:Arial,sans-serif;background:#fff5f7;color:#333}
+header{text-align:center;color:#e91e63}
+.container{max-width:550px;margin:20px auto;background:white;padding:20px;border-radius:18px;box-shadow:0 3px 12px #0001}
 h2{text-align:center;color:#e91e63}
-
-#photo{
- width:170px;
- height:170px;
- border-radius:50%;
- object-fit:cover;
- display:block;
- margin:15px auto;
- border:4px solid #e91e63;
- background:#fff0f5;
-}
-
-.info{
- background:#fff5f8;
- padding:15px;
- border-radius:12px;
- margin:12px 0;
- overflow-wrap:anywhere;
-}
-
-button{
- width:100%;
- padding:15px;
- margin-top:10px;
- border:0;
- border-radius:12px;
- color:white;
- font-size:17px;
- font-weight:bold;
- cursor:pointer;
-}
-
-.like{background:#e91e63}
-.message{background:#2196f3}
-.audio{background:#009688}
-.video{background:#673ab7}
-.end{background:#e53935}
-.accept{background:#4caf50}
-.reject{background:#555}
-
-#status{
- padding:12px;
- margin:12px 0;
- border-radius:10px;
- background:#fff0f5;
- text-align:center;
- overflow-wrap:anywhere;
-}
-
-#incoming{
- display:none;
- background:#fff3cd;
- padding:15px;
- border-radius:12px;
- margin-top:15px;
-}
-
-video{
- width:100%;
- background:#222;
- border-radius:12px;
- margin-top:10px;
- max-height:260px;
-}
-
-#editForm{
- display:none;
- margin-top:25px;
-}
-
-label{
- display:block;
- margin-top:15px;
- font-weight:bold;
-}
-
-input,textarea{
- width:100%;
- padding:13px;
- margin-top:7px;
- border:1px solid #ddd;
- border-radius:10px;
- font-size:16px;
-}
-
+#photo{width:170px;height:170px;border-radius:50%;object-fit:cover;display:block;margin:15px auto;border:4px solid #e91e63;background:#fff0f5}
+.info{background:#fff5f8;padding:15px;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}
+button{width:100%;padding:15px;margin-top:10px;border:0;border-radius:12px;color:white;font-size:17px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.like{background:#e91e63}.message{background:#2196f3}.audio{background:#009688}.video{background:#673ab7}.end{background:#e53935}.accept{background:#4caf50}.reject{background:#555}
+#status{padding:12px;margin:12px 0;border-radius:10px;background:#fff0f5;text-align:center;overflow-wrap:anywhere}
+#incoming{display:none;background:#fff3cd;padding:15px;border-radius:12px;margin-top:15px}
+video{width:100%;background:#222;border-radius:12px;margin-top:10px;max-height:260px}
+#editForm{display:none;margin-top:25px}
+label{display:block;margin-top:15px;font-weight:bold}
+input,textarea{width:100%;padding:13px;margin-top:7px;border:1px solid #ddd;border-radius:10px;font-size:16px}
 textarea{min-height:100px}
-
-.links{
- text-align:center;
- margin-top:20px;
-}
-
-.links a{
- display:inline-block;
- margin:8px;
- color:#e91e63;
- text-decoration:none;
-}
+.links{text-align:center;margin-top:20px}
+.links a{display:inline-block;margin:8px;color:#e91e63;text-decoration:none}
+.note{font-size:13px;color:#666;line-height:1.5}
 </style>
 </head>
-
 <body>
-
-<header>
-<h1>❤️ LoveWorld</h1>
-<p>L'amour n'a pas de frontières</p>
-</header>
-
+<header><h1>❤️ LoveWorld</h1><p>L'amour n'a pas de frontières</p></header>
 <div class="container">
-
 <h2>👤 Profil du membre</h2>
-
 <div id="status">Chargement du profil...</div>
-
-<img id="photo"
-src="https://placehold.co/200x200/fff0f5/e91e63?text=LoveWorld"
-alt="Photo du membre">
-
-<div class="info">
-<strong>Nom :</strong>
-<div id="nom">Chargement...</div>
-</div>
-
-<div class="info">
-<strong>Ville :</strong>
-<div id="ville"></div>
-</div>
-
-<div class="info">
-<strong>Pays :</strong>
-<div id="pays"></div>
-</div>
-
-<div class="info">
-<strong>Présentation :</strong>
-<div id="bio"></div>
-</div>
-
+<img id="photo" src="https://placehold.co/200x200/fff0f5/e91e63?text=LoveWorld" alt="Photo du membre">
+<div class="info"><strong>Nom :</strong><div id="nom">Chargement...</div></div>
+<div class="info"><strong>Ville :</strong><div id="ville"></div></div>
+<div class="info"><strong>Pays :</strong><div id="pays"></div></div>
+<div class="info"><strong>Présentation :</strong><div id="bio"></div></div>
 <div id="actions" hidden>
-
-<button class="like" onclick="aimer()">
-❤️ J'aime ce profil
-</button>
-
-<button class="message" onclick="ouvrirMessages()">
-💬 Envoyer un message
-</button>
-
-<button class="audio" onclick="startCall('audio')">
-📞 Appel audio
-</button>
-
-<button class="video" onclick="startCall('video')">
-🎥 Appel vidéo
-</button>
-
+<button class="like" onclick="aimer()">❤️ J'aime ce profil</button>
+<button class="message" onclick="ouvrirMessages()">💬 Envoyer un message</button>
+<button class="audio" onclick="startCall('audio')">📞 Appel audio</button>
+<button class="video" onclick="startCall('video')">🎥 Appel vidéo</button>
 </div>
-
 <div id="editForm">
-
 <h3>✏️ Modifier mon profil</h3>
-
 <form id="formProfil">
-
-<label>Nom complet</label>
-<input id="editNom" required>
-
-<label>Ville</label>
-<input id="editVille">
-
-<label>Pays</label>
-<input id="editPays">
-
-<label>Présentation</label>
-<textarea id="editBio"></textarea>
-
-<label>Photo de profil</label>
-<input type="file" id="editPhoto" accept="image/*">
-
-<button type="submit" class="like">
-❤️ Enregistrer mon profil
-</button>
-
+<label>Nom complet</label><input id="editNom" required>
+<label>Ville</label><input id="editVille">
+<label>Pays</label><input id="editPays">
+<label>Présentation</label><textarea id="editBio"></textarea>
+<label>Photo de profil</label><input type="file" id="editPhoto" accept="image/*">
+<button type="submit" class="like">❤️ Enregistrer mon profil</button>
 </form>
 </div>
-
 <hr>
-
 <h3>📞 Communication LoveWorld</h3>
-
 <div id="incoming">
-
-<h3>📲 Appel entrant !</h3>
-
-<p id="callerText"></p>
-
-<button class="accept" onclick="acceptCall()">
-✅ Accepter
-</button>
-
-<button class="reject" onclick="rejectCall()">
-❌ Refuser
-</button>
-
+<h3>📲 Appel entrant !</h3><p id="callerText"></p>
+<button class="accept" onclick="acceptCall()">✅ Accepter</button>
+<button class="reject" onclick="rejectCall()">❌ Refuser</button>
 </div>
-
 <video id="localVideo" autoplay muted playsinline></video>
 <video id="remoteVideo" autoplay playsinline></video>
-
 <audio id="remoteAudio" autoplay></audio>
-
-<button class="end" onclick="hangUp()">
-🔴 Raccrocher
-</button>
-
+<button class="end" onclick="hangUp()">🔴 Raccrocher</button>
+<p class="note">Autorise le microphone et la caméra dans Chrome. Les appels nécessitent HTTPS. Selon le réseau mobile, un serveur TURN peut aussi être nécessaire pour établir certains appels.</p>
 <div class="links">
-<a href="espace.html">🏠 Accueil</a>
-<a href="rencontres.html">💕 Rencontres</a>
-<a href="matchs.html">❤️ Mes Matchs</a>
-<a href="messages.html">💬 Messages</a>
+<a href="espace.html">🏠 Accueil</a><a href="rencontres.html">💕 Rencontres</a>
+<a href="matchs.html">❤️ Mes Matchs</a><a href="messages.html">💬 Messages</a>
 </div>
-
 </div>
-
 <script>
-
+"use strict";
 const client=window.supabase.createClient(
-"https://eqlmdozkbzkbclxqpurg.supabase.co",
-"sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-"
+  "https://eqlmdozkbzkbclxqpurg.supabase.co",
+  "sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-"
 );
-
 const $=id=>document.getElementById(id);
+let currentUser=null,member=null,currentMatch=null;
+let peer=null,localStream=null,callId=null,incomingCall=null,signalChannel=null;
+let queuedCandidates=[],processedSignals=new Set(),callMode="audio";
+let isHandlingOffer=false;
 
-let currentUser=null;
-let member=null;
-let currentMatch=null;
-
-let peer=null;
-let localStream=null;
-let callId=null;
-let incomingCall=null;
-let signalChannel=null;
-
-let pendingCandidates=[];
-let processedSignals=new Set();
-
-function status(text){
-$("status").textContent=text;
-}
-
-function otherUserId(){
-return member?.id;
+function status(message){$("status").textContent=message;}
+function otherParticipant(match){
+  if(!match||!currentUser)return null;
+  if(match.user1_id===currentUser.id)return match.user2_id;
+  if(match.user2_id===currentUser.id)return match.user1_id;
+  return null;
 }
 
 async function init(){
-
-try{
-
-const {data,error}=await client.auth.getUser();
-
-if(error)throw error;
-
-if(!data.user){
-status("Connecte-toi pour consulter les profils.");
-return;
+  try{
+    const {data,error}=await client.auth.getUser();
+    if(error)throw error;
+    if(!data.user){status("Connecte-toi pour consulter les profils.");return;}
+    currentUser=data.user;
+    const params=new URLSearchParams(location.search);
+    const targetId=params.get("user_id")||params.get("id")||params.get("profile_id")||currentUser.id;
+    const {data:profile,error:profileError}=await client.from("profiles").select("*").eq("id",targetId).maybeSingle();
+    if(profileError)throw profileError;
+    if(!profile){status("Profil introuvable.");return;}
+    member=profile;
+    displayProfile(profile);
+    if(member.id===currentUser.id){
+      $("editForm").style.display="block";
+      fillEditForm(profile);
+      status("Bienvenue dans ton profil Ahmed ❤️");
+    }else{
+      $("actions").hidden=false;
+      await loadMatch();
+      if(!currentMatch){
+        $("actions").querySelectorAll("button").forEach(b=>b.disabled=true);
+        status("Ce membre doit être ton Match pour communiquer.");
+      }else status("Profil chargé ! Bonne rencontre ❤️");
+    }
+    // L'écoute est activée aussi sur le profil personnel, pour recevoir un appel.
+    await listenCalls();
+  }catch(e){console.error(e);status("Erreur : "+(e.message||e));}
 }
-
-currentUser=data.user;
-
-const params=new URLSearchParams(location.search);
-
-const targetId=
-params.get("user_id")||
-params.get("id")||
-params.get("profile_id")||
-currentUser.id;
-
-const {data:profile,error:profileError}=await client
-.from("profiles")
-.select("*")
-.eq("id",targetId)
-.maybeSingle();
-
-if(profileError)throw profileError;
-
-if(!profile){
-status("Profil introuvable.");
-return;
+function displayProfile(profile){
+  $("nom").textContent=profile.full_name||"Membre LoveWorld";
+  $("ville").textContent=profile.city||profile.ville||"Non renseignée";
+  $("pays").textContent=profile.country||profile.pays||"Non renseigné";
+  $("bio").textContent=profile.bio||"Ce membre n'a pas encore de présentation.";
+  $("photo").src=profile.profile_photo||profile.photo_url||profile.avatar_url||"https://placehold.co/200x200/fff0f5/e91e63?text=LoveWorld";
 }
-
-member=profile;
-
-$("nom").textContent=profile.full_name||"Membre LoveWorld";
-$("ville").textContent=profile.city||profile.ville||"Non renseignée";
-$("pays").textContent=profile.country||profile.pays||"Non renseigné";
-$("bio").textContent=profile.bio||"Ce membre n'a pas encore de présentation.";
-
-const photo=
-profile.profile_photo||
-profile.photo_url||
-profile.avatar_url;
-
-if(photo)$("photo").src=photo;
-
-if(member.id===currentUser.id){
-
-$("editForm").style.display="block";
-
-$("editNom").value=profile.full_name||"";
-$("editVille").value=profile.city||"";
-$("editPays").value=profile.country||"";
-$("editBio").value=profile.bio||"";
-
-status("Bienvenue dans ton profil Ahmed ❤️");
-
-}else{
-
-$("actions").hidden=false;
-
-await loadMatch();
-
-if(!currentMatch){
-
-$("actions").querySelectorAll("button").forEach(b=>{
-b.disabled=true;
-});
-
-status("Ce membre doit être ton Match pour communiquer.");
-
-}else{
-
-status("Profil chargé ! Bonne rencontre ❤️");
-
+function fillEditForm(profile){
+  $("editNom").value=profile.full_name||"";
+  $("editVille").value=profile.city||"";
+  $("editPays").value=profile.country||"";
+  $("editBio").value=profile.bio||"";
 }
-
-}
-
-await listenCalls();
-
-}catch(e){
-
-console.error(e);
-status("Erreur : "+e.message);
-
-}
-
-}
-
 async function loadMatch(){
-
-const id=otherUserId();
-
-const {data,error}=await client
-.from("matches")
-.select("*")
-.or(
-"user1_id.eq."+currentUser.id+",user2_id.eq."+currentUser.id
-);
-
-if(error)throw error;
-
-currentMatch=(data||[]).find(m=>
-(m.user1_id===currentUser.id&&m.user2_id===id)||
-(m.user2_id===currentUser.id&&m.user1_id===id)
-)||null;
-
+  const {data,error}=await client.from("matches").select("*")
+    .or("user1_id.eq."+currentUser.id+",user2_id.eq."+currentUser.id);
+  if(error)throw error;
+  currentMatch=(data||[]).find(m=>otherParticipant(m)===member.id)||null;
 }
-
-function ouvrirMessages(){
-
-if(!currentMatch)return;
-
-location.href="messages.html?match_id="+encodeURIComponent(currentMatch.id);
-
+async function getMatchForSignal(signal){
+  if(currentMatch&&currentMatch.id===signal.match_id)return currentMatch;
+  const {data,error}=await client.from("matches").select("*").eq("id",signal.match_id).maybeSingle();
+  if(error)throw error;
+  if(!data||!otherParticipant(data))return null;
+  currentMatch=data;
+  return data;
 }
-
-async function aimer(){
-
-if(!currentMatch){
-status("Un Match est nécessaire pour cette action.");
-return;
+async function loadMemberProfile(userId){
+  const {data,error}=await client.from("profiles").select("*").eq("id",userId).maybeSingle();
+  if(error)throw error;
+  if(data){member=data;displayProfile(data);}
+  return data;
 }
-
-location.href="messages.html?match_id="+encodeURIComponent(currentMatch.id);
-
-}
+function ouvrirMessages(){if(currentMatch)location.href="messages.html?match_id="+encodeURIComponent(currentMatch.id);}
+function aimer(){if(!currentMatch){status("Un Match est nécessaire pour cette action.");return;}ouvrirMessages();}
 
 $("formProfil").addEventListener("submit",async e=>{
-
-e.preventDefault();
-
-try{
-
-const nom=$("editNom").value.trim();
-const ville=$("editVille").value.trim();
-const pays=$("editPays").value.trim();
-const bio=$("editBio").value.trim();
-
-if(!nom)throw new Error("Entre ton nom.");
-
-const update={
-full_name:nom,
-city:ville,
-country:pays,
-bio:bio
-};
-
-const file=$("editPhoto").files[0];
-
-if(file){
-
-if(!file.type.startsWith("image/"))
-throw new Error("Image invalide.");
-
-if(file.size>5*1024*1024)
-throw new Error("Photo trop grande (5 Mo maximum).");
-
-const ext=file.name.split(".").pop().toLowerCase();
-
-const path=currentUser.id+"/"+Date.now()+"."+ext;
-
-const {data,error}=await client.storage
-.from("profile-photos")
-.upload(path,file,{
-upsert:false,
-contentType:file.type
-});
-
-if(error)throw error;
-
-const {data:url}=client.storage
-.from("profile-photos")
-.getPublicUrl(data.path);
-
-update.avatar_url=url.publicUrl;
-
-}
-
-const {error}=await client
-.from("profiles")
-.update(update)
-.eq("id",currentUser.id);
-
-if(error)throw error;
-
-status("Profil enregistré avec succès ❤️");
-
-await init();
-
-}catch(e){
-
-console.error(e);
-status("Erreur : "+e.message);
-
-}
-
+  e.preventDefault();
+  try{
+    const nom=$("editNom").value.trim();
+    if(!nom)throw new Error("Entre ton nom.");
+    const update={full_name:nom,city:$("editVille").value.trim(),country:$("editPays").value.trim(),bio:$("editBio").value.trim()};
+    const file=$("editPhoto").files[0];
+    if(file){
+      if(!file.type.startsWith("image/"))throw new Error("Image invalide.");
+      if(file.size>5*1024*1024)throw new Error("Photo trop grande (5 Mo maximum).");
+      const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+      const path=currentUser.id+"/"+Date.now()+"."+ext;
+      const {data,error}=await client.storage.from("profile-photos").upload(path,file,{upsert:false,contentType:file.type});
+      if(error)throw error;
+      const {data:urlData}=client.storage.from("profile-photos").getPublicUrl(data.path);
+      update.avatar_url=urlData.publicUrl;
+    }
+    const {error}=await client.from("profiles").update(update).eq("id",currentUser.id);
+    if(error)throw error;
+    const {data:updated,error:readError}=await client.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
+    if(readError)throw readError;
+    if(updated){member=updated;displayProfile(updated);fillEditForm(updated);}
+    $("editPhoto").value="";
+    status("Profil enregistré avec succès ❤️");
+  }catch(e){console.error(e);status("Erreur : "+(e.message||e));}
 });
 
 async function listenCalls(){
-
-signalChannel=client
-.channel("loveworld-profile-calls-"+currentUser.id)
-.on(
-"postgres_changes",
-{
-event:"INSERT",
-schema:"public",
-table:"call_signals",
-filter:"receiver_id=eq."+currentUser.id
-},
-e=>handleSignal(e.new).catch(console.error)
-)
-.subscribe();
-
+  if(signalChannel)return;
+  signalChannel=client.channel("loveworld-profile-calls-"+currentUser.id)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"call_signals",filter:"receiver_id=eq."+currentUser.id},event=>{
+      handleSignal(event.new).catch(err=>{console.error("Signal entrant :",err);status("Erreur de réception : "+(err.message||err));});
+    })
+    .subscribe((state,err)=>{
+      if(state==="SUBSCRIBED")console.log("Écoute des appels LoveWorld active.");
+      if(state==="CHANNEL_ERROR"||state==="TIMED_OUT")console.error("Canal d'appels :",state,err);
+    });
 }
-
 async function sendSignal(type,payload={}){
-
-if(!currentMatch||!callId)throw new Error("Appel indisponible.");
-
-const receiverId=member.id===currentUser.id
-?currentMatch.user1_id
-:member.id;
-
-const {error}=await client
-.from("call_signals")
-.insert({
-match_id:currentMatch.id,
-call_id:callId,
-sender_id:currentUser.id,
-receiver_id:receiverId,
-type,
-payload
-});
-
-if(error)throw error;
-
+  if(!currentMatch||!callId)throw new Error("Appel indisponible : Match ou identifiant manquant.");
+  const receiverId=otherParticipant(currentMatch);
+  if(!receiverId)throw new Error("Correspondant de l'appel introuvable.");
+  const {error}=await client.from("call_signals").insert({
+    match_id:currentMatch.id,call_id:callId,sender_id:currentUser.id,receiver_id:receiverId,type,payload
+  });
+  if(error)throw error;
 }
-
 async function handleSignal(s){
+  if(!s||!s.id||processedSignals.has(s.id))return;
+  processedSignals.add(s.id);
+  if(s.sender_id===currentUser.id)return;
+  const match=await getMatchForSignal(s);
+  if(!match)return;
+  const callerId=otherParticipant(match);
+  if(callerId!==s.sender_id)return;
 
-if(!s||processedSignals.has(s.id))return;
-
-processedSignals.add(s.id);
-
-if(s.match_id!==currentMatch?.id)return;
-if(s.sender_id===currentUser.id)return;
-
-if(s.type==="offer"){
-
-if(peer||incomingCall)return;
-
-incomingCall=s;
-
-$("incoming").style.display="block";
-
-$("callerText").textContent=
-"Appel de "+(member.full_name||"votre correspondant")+
-" ("+(s.payload.mode||"audio")+")";
-
-status("📲 Appel entrant !");
-
-return;
-
+  // Les candidats ICE arrivant avant l'offre sont gardés par call_id.
+  if(s.type==="candidate"){
+    if(callId===s.call_id&&peer&&peer.remoteDescription)await addCandidate(s);
+    else queuedCandidates.push(s);
+    return;
+  }
+  if(s.type==="offer"){
+    if(peer||incomingCall||isHandlingOffer)return;
+    isHandlingOffer=true;
+    try{
+      if(!member||member.id!==s.sender_id)await loadMemberProfile(s.sender_id);
+      incomingCall=s;callId=s.call_id;
+      callMode=s.payload&&s.payload.mode==="video"?"video":"audio";
+      $("incoming").style.display="block";
+      $("callerText").textContent="Appel de "+(member?.full_name||"ton correspondant")+" ("+callMode+")";
+      status("📲 Appel entrant !");
+    }finally{isHandlingOffer=false;}
+    return;
+  }
+  if(!callId||s.call_id!==callId)return;
+  if(s.type==="answer"&&peer&&!peer.remoteDescription){
+    await peer.setRemoteDescription(new RTCSessionDescription(s.payload.sdp));
+    await flushCandidates();
+    status("❤️ Réponse reçue. Connexion en cours...");
+  }else if(s.type==="reject")cleanup("Appel refusé.");
+  else if(s.type==="hangup")cleanup("Appel terminé par ton correspondant.");
 }
-
-if(s.call_id!==callId)return;
-
-if(s.type==="answer"&&peer){
-
-await peer.setRemoteDescription(s.payload.sdp);
-
-await flushCandidates();
-
-status("❤️ Appel connecté !");
-
+async function addCandidate(signal){
+  if(!peer||!peer.remoteDescription){queuedCandidates.push(signal);return;}
+  try{await peer.addIceCandidate(new RTCIceCandidate(signal.payload.candidate));}
+  catch(e){console.warn("Candidat ICE ignoré :",e);}
 }
-
-if(s.type==="candidate"&&peer){
-
-const candidate=new RTCIceCandidate(s.payload.candidate);
-
-if(peer.remoteDescription)
-await peer.addIceCandidate(candidate);
-else
-pendingCandidates.push(candidate);
-
-}
-
-if(s.type==="reject"||s.type==="hangup"){
-
-cleanup(s.type==="reject"?"Appel refusé.":"Appel terminé.");
-
-}
-
-}
-
 function createPeer(){
-
-peer=new RTCPeerConnection({
-
-iceServers:[
-{urls:"stun:stun.l.google.com:19302"},
-{urls:"stun:stun1.l.google.com:19302"}
-]
-
-});
-
-peer.onicecandidate=async e=>{
-
-if(e.candidate){
-
-try{
-
-await sendSignal("candidate",{
-candidate:e.candidate.toJSON()
-});
-
-}catch(err){
-
-console.error(err);
-
+  peer=new RTCPeerConnection({iceServers:[
+    {urls:"stun:stun.l.google.com:19302"},
+    {urls:"stun:stun1.l.google.com:19302"}
+  ]});
+  peer.onicecandidate=async event=>{
+    if(event.candidate&&callId){try{await sendSignal("candidate",{candidate:event.candidate.toJSON()});}
+      catch(err){console.error("Envoi candidat ICE :",err);}}
+  };
+  peer.ontrack=event=>{
+    const stream=event.streams&&event.streams[0];if(!stream)return;
+    if(stream.getVideoTracks().length){$("remoteVideo").srcObject=stream;$("remoteVideo").play().catch(()=>{});}
+    else{$("remoteAudio").srcObject=stream;$("remoteAudio").play().catch(()=>{});}
+  };
+  peer.onconnectionstatechange=()=>{
+    if(!peer)return;
+    if(peer.connectionState==="connected")status("❤️ Communication établie.");
+    else if(peer.connectionState==="failed")status("Connexion WebRTC impossible. Un serveur TURN peut être nécessaire.");
+    else if(peer.connectionState==="disconnected")status("Connexion interrompue. Tentative de rétablissement...");
+  };
 }
-
-}
-
-};
-
-peer.ontrack=e=>{
-
-const stream=e.streams[0];
-
-if(!stream)return;
-
-if(stream.getVideoTracks().length)
-$("remoteVideo").srcObject=stream;
-else
-$("remoteAudio").srcObject=stream;
-
-};
-
-peer.onconnectionstatechange=()=>{
-
-if(!peer)return;
-
-if(peer.connectionState==="connected")
-status("❤️ Communication établie.");
-
-if(peer.connectionState==="failed")
-cleanup("Connexion impossible. Vérifie ton réseau.");
-
-};
-
-}
-
 async function flushCandidates(){
-
-if(!peer||!peer.remoteDescription)return;
-
-for(const c of pendingCandidates)
-await peer.addIceCandidate(c);
-
-pendingCandidates=[];
-
+  if(!peer||!peer.remoteDescription||!callId)return;
+  const keep=[];const list=queuedCandidates.splice(0);
+  for(const item of list){
+    if(item.call_id!==callId){keep.push(item);continue;}
+    try{await peer.addIceCandidate(new RTCIceCandidate(item.payload.candidate));}
+    catch(e){console.warn("Candidat ICE en attente ignoré :",e);}
+  }
+  queuedCandidates.push(...keep);
 }
-
 async function startCall(mode){
-
-if(!currentMatch){
-alert("Un Match est nécessaire pour appeler ce membre.");
-return;
+  if(!currentMatch){alert("Un Match est nécessaire pour appeler ce membre.");return;}
+  if(peer||incomingCall){alert("Un appel est déjà en cours.");return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("Les appels nécessitent HTTPS et un navigateur compatible.");return;}
+  try{
+    status("Préparation de l'appel...");callMode=mode;queuedCandidates=[];
+    localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:mode==="video"});
+    $("localVideo").srcObject=mode==="video"?localStream:null;
+    callId=crypto.randomUUID();createPeer();
+    localStream.getTracks().forEach(track=>peer.addTrack(track,localStream));
+    const offer=await peer.createOffer();await peer.setLocalDescription(offer);
+    await sendSignal("offer",{sdp:peer.localDescription,mode});
+    status(mode==="video"?"🎥 Appel vidéo lancé. En attente de réponse...":"📞 Appel audio lancé. En attente de réponse...");
+  }catch(e){console.error(e);cleanup("Erreur d'appel : "+(e.message||e));alert("Impossible de lancer l'appel : "+(e.message||e));}
 }
-
-if(peer||incomingCall){
-alert("Un appel est déjà en cours.");
-return;
-}
-
-try{
-
-status("Préparation de l'appel...");
-
-localStream=await navigator.mediaDevices.getUserMedia({
-audio:true,
-video:mode==="video"
-});
-
-$("localVideo").srcObject=
-mode==="video"?localStream:null;
-
-callId=crypto.randomUUID();
-
-createPeer();
-
-localStream.getTracks().forEach(track=>
-peer.addTrack(track,localStream)
-);
-
-const offer=await peer.createOffer();
-
-await peer.setLocalDescription(offer);
-
-await sendSignal("offer",{
-sdp:peer.localDescription,
-mode
-});
-
-status(mode==="video"?"🎥 Appel vidéo lancé !":"📞 Appel audio lancé !");
-
-}catch(e){
-
-console.error(e);
-
-cleanup("Erreur d'appel : "+e.message);
-
-alert("Impossible de lancer l'appel : "+e.message);
-
-}
-
-}
-
 async function acceptCall(){
-
-if(!incomingCall)return;
-
-try{
-
-const offer=incomingCall;
-
-callId=offer.call_id;
-
-const mode=offer.payload.mode||"audio";
-
-localStream=await navigator.mediaDevices.getUserMedia({
-audio:true,
-video:mode==="video"
-});
-
-$("localVideo").srcObject=
-mode==="video"?localStream:null;
-
-createPeer();
-
-localStream.getTracks().forEach(track=>
-peer.addTrack(track,localStream)
-);
-
-await peer.setRemoteDescription(offer.payload.sdp);
-
-await flushCandidates();
-
-const answer=await peer.createAnswer();
-
-await peer.setLocalDescription(answer);
-
-await sendSignal("answer",{
-sdp:peer.localDescription
-});
-
-incomingCall=null;
-
-$("incoming").style.display="none";
-
-status("❤️ Appel accepté !");
-
-}catch(e){
-
-console.error(e);
-
-cleanup("Impossible de répondre : "+e.message);
-
+  if(!incomingCall)return;
+  const offer=incomingCall;
+  try{
+    callId=offer.call_id;callMode=offer.payload&&offer.payload.mode==="video"?"video":"audio";
+    status("Activation du microphone...");
+    localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:callMode==="video"});
+    $("localVideo").srcObject=callMode==="video"?localStream:null;
+    createPeer();localStream.getTracks().forEach(track=>peer.addTrack(track,localStream));
+    await peer.setRemoteDescription(new RTCSessionDescription(offer.payload.sdp));
+    await flushCandidates();
+    const answer=await peer.createAnswer();await peer.setLocalDescription(answer);
+    await sendSignal("answer",{sdp:peer.localDescription});
+    incomingCall=null;$("incoming").style.display="none";
+    status("❤️ Appel accepté. Connexion en cours...");
+  }catch(e){
+    console.error(e);try{await sendSignal("reject");}catch(_){}
+    cleanup("Impossible de répondre : "+(e.message||e));
+  }
 }
-
-}
-
 async function rejectCall(){
-
-if(!incomingCall)return;
-
-callId=incomingCall.call_id;
-
-try{
-await sendSignal("reject");
-}catch(e){
-console.error(e);
+  if(!incomingCall)return;
+  callId=incomingCall.call_id;
+  try{await sendSignal("reject");}catch(e){console.error("Refus non envoyé :",e);}
+  cleanup("Appel refusé.");
 }
-
-cleanup("Appel refusé.");
-
-}
-
 async function hangUp(){
-
-if(!peer&&!incomingCall)return;
-
-if(incomingCall)callId=incomingCall.call_id;
-
-try{
-
-if(callId)await sendSignal("hangup");
-
-}catch(e){
-
-console.error(e);
-
+  if(!peer&&!incomingCall&&!callId)return;
+  try{if(callId)await sendSignal("hangup");}catch(e){console.error("Signal de fin non envoyé :",e);}
+  cleanup("Appel terminé.");
 }
-
-cleanup("Appel terminé.");
-
-}
-
 function cleanup(message){
-
-if(peer){
-
-peer.close();
-peer=null;
-
+  if(peer){peer.onicecandidate=null;peer.ontrack=null;peer.close();peer=null;}
+  if(localStream){localStream.getTracks().forEach(track=>track.stop());localStream=null;}
+  $("localVideo").srcObject=null;$("remoteVideo").srcObject=null;$("remoteAudio").srcObject=null;
+  $("incoming").style.display="none";incomingCall=null;callId=null;queuedCandidates=[];
+  status(message);
 }
-
-if(localStream){
-
-localStream.getTracks().forEach(t=>t.stop());
-localStream=null;
-
-}
-
-$("localVideo").srcObject=null;
-$("remoteVideo").srcObject=null;
-$("remoteAudio").srcObject=null;
-
-$("incoming").style.display="none";
-
-incomingCall=null;
-callId=null;
-
-pendingCandidates=[];
-
-status(message);
-
-}
-
+window.addEventListener("beforeunload",()=>{
+  if(peer)peer.close();if(localStream)localStream.getTracks().forEach(track=>track.stop());
+});
 init();
-
 </script>
-
 </body>
 </html>
