@@ -1,131 +1,547 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
+
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inscription LoveWorld</title>
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1">
+
+<title>LoveWorld - Connexion et inscription</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-body {
-  font-family: Arial;
-  background: #fff5f7;
-  text-align: center;
-  padding: 20px;
+
+*{
+box-sizing:border-box;
 }
-.box {
-  background: white;
-  padding: 20px;
-  border-radius: 15px;
-  max-width: 400px;
-  margin: auto;
+
+body{
+
+font-family:Arial,sans-serif;
+background:#fff5f7;
+text-align:center;
+padding:20px;
+margin:0;
+
 }
-input {
-  width: 90%;
-  padding: 12px;
-  margin: 8px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+
+.box{
+
+background:white;
+padding:25px;
+border-radius:18px;
+max-width:430px;
+margin:25px auto;
+box-shadow:0 4px 15px rgba(0,0,0,0.08);
+
 }
-button {
-  background: #e91e63;
-  color: white;
-  border: 0;
-  padding: 13px 25px;
-  border-radius: 20px;
-  margin: 10px;
+
+h1{
+
+color:#e91e63;
+font-size:30px;
+
 }
+
+h2{
+
+color:#444;
+font-size:22px;
+
+}
+
+p{
+
+font-size:16px;
+
+}
+
+input{
+
+width:100%;
+padding:15px;
+margin:9px 0;
+border:1px solid #ddd;
+border-radius:10px;
+font-size:17px;
+
+}
+
+button{
+
+width:100%;
+background:#e91e63;
+color:white;
+border:0;
+padding:15px;
+border-radius:25px;
+margin:12px 0;
+font-size:18px;
+font-weight:bold;
+cursor:pointer;
+
+}
+
+button:disabled{
+
+opacity:0.6;
+cursor:not-allowed;
+
+}
+
+hr{
+
+border:0;
+border-top:1px solid #eee;
+margin:25px 0;
+
+}
+
+#message{
+
+font-size:16px;
+font-weight:bold;
+line-height:1.5;
+overflow-wrap:anywhere;
+
+}
+
 </style>
+
 </head>
+
 <body>
 
 <div class="box">
+
 <h1>❤️ LoveWorld</h1>
+
 <p>L'amour n'a pas de frontières</p>
 
 <h2>Créer un compte</h2>
 
-<input id="name" placeholder="Ton nom">
-<input id="birth" type="date">
-<input id="city" placeholder="Ta ville">
-<input id="email" type="email" placeholder="Ton adresse e-mail">
-<input id="password" type="password" placeholder="Mot de passe">
+<input
+id="name"
+type="text"
+placeholder="Ton nom complet"
+autocomplete="name"
+>
 
-<button onclick="inscription()">S'inscrire</button>
+<input
+id="birth"
+type="date"
+>
+
+<input
+id="city"
+type="text"
+placeholder="Ta ville"
+autocomplete="address-level2"
+>
+
+<input
+id="email"
+type="email"
+placeholder="Ton adresse e-mail"
+autocomplete="email"
+>
+
+<input
+id="password"
+type="password"
+placeholder="Créer un mot de passe"
+autocomplete="new-password"
+>
+
+<button id="signupBtn" onclick="inscription()">
+
+❤️ S'inscrire
+
+</button>
 
 <hr>
 
 <h2>Déjà membre ?</h2>
-<input id="emailLogin" type="email" placeholder="Adresse e-mail">
-<input id="passwordLogin" type="password" placeholder="Mot de passe">
 
-<button onclick="connexion()">Se connecter</button>
+<input
+id="emailLogin"
+type="email"
+placeholder="Adresse e-mail"
+autocomplete="username"
+>
 
-<p id="message"></p>
+<input
+id="passwordLogin"
+type="password"
+placeholder="Mot de passe"
+autocomplete="current-password"
+>
+
+<button id="loginBtn" onclick="connexion()">
+
+🔐 Se connecter
+
+</button>
+
+<p id="message" aria-live="polite"></p>
+
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-const client = supabase.createClient(
-"https://eqlmdozkbzkbclxqpurg.supabase.co",
-"sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-"
+
+const SUPABASE_URL =
+"https://eqlmdozkbzkbclxqpurg.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
+
+const client = window.supabase.createClient(
+
+SUPABASE_URL,
+
+SUPABASE_KEY,
+
+{
+
+auth:{
+
+persistSession:true,
+
+autoRefreshToken:true,
+
+detectSessionInUrl:true
+
+}
+
+}
+
 );
 
-async function inscription() {
-  const name = document.getElementById("name").value;
-  const birth = document.getElementById("birth").value;
-  const city = document.getElementById("city").value;
-  const email = document.getElementById("email").value;
-  const password = document.getElementById("password").value;
+const message =
+document.getElementById("message");
 
-  if (!name || !birth || !city || !email || !password) {
-    message.textContent = "Remplis tous les champs.";
-    return;
-  }
+function afficherMessage(texte,couleur){
 
-  const age = (Date.now() - new Date(birth)) /
-    (365.25 * 24 * 60 * 60 * 1000);
+message.textContent = texte;
 
-  if (age < 18) {
-    message.textContent = "LoveWorld est réservé aux adultes de 18 ans et plus.";
-    return;
-  }
+message.style.color = couleur;
 
-  const { error } = await client.auth.signUp({
-    email,
-    password,
-    options: {
-      data: {
-        full_name: name,
-        birth_date: birth,
-        city: city
-      }
-    }
-  });
-
-  message.textContent = error
-    ? error.message
-    : "Compte créé ! Vérifie tes e-mails pour confirmer ton inscription.";
 }
 
-async function connexion() {
-  const email = document.getElementById("emailLogin").value;
-  const password = document.getElementById("passwordLogin").value;
+// Calcul de l'âge
 
-  const { error } = await client.auth.signInWithPassword({
-    email,
-    password
-  });
+function calculerAge(dateNaissance){
 
-  if (error) {
-  message.textContent = error.message;
-} else {
-  message.textContent = "Connexion réussie ! ❤️";
-  setTimeout(() => {
-    window.location.href = "espace.html";
-  }, 1000);
+const naissance = new Date(
+dateNaissance + "T00:00:00"
+);
+
+const aujourdHui = new Date();
+
+let age =
+aujourdHui.getFullYear() -
+naissance.getFullYear();
+
+const mois =
+aujourdHui.getMonth() -
+naissance.getMonth();
+
+if(
+mois < 0 ||
+(
+mois === 0 &&
+aujourdHui.getDate() < naissance.getDate()
+)
+){
+
+age--;
+
 }
+
+return age;
+
 }
+
+// INSCRIPTION
+
+async function inscription(){
+
+const bouton =
+document.getElementById("signupBtn");
+
+const name =
+document.getElementById("name").value.trim();
+
+const birth =
+document.getElementById("birth").value;
+
+const city =
+document.getElementById("city").value.trim();
+
+const email =
+document.getElementById("email").value.trim();
+
+const password =
+document.getElementById("password").value;
+
+if(
+!name ||
+!birth ||
+!city ||
+!email ||
+!password
+){
+
+afficherMessage(
+"Remplis tous les champs.",
+"#e91e63"
+);
+
+return;
+
+}
+
+if(!email.includes("@")){
+
+afficherMessage(
+"Adresse e-mail invalide.",
+"#e91e63"
+);
+
+return;
+
+}
+
+if(password.length < 6){
+
+afficherMessage(
+"Le mot de passe doit contenir au moins 6 caractères.",
+"#e91e63"
+);
+
+return;
+
+}
+
+const age = calculerAge(birth);
+
+if(age < 18){
+
+afficherMessage(
+"LoveWorld est réservé aux adultes de 18 ans et plus.",
+"#e91e63"
+);
+
+return;
+
+}
+
+bouton.disabled = true;
+
+bouton.textContent = "Création du compte...";
+
+afficherMessage(
+"Création de ton compte en cours...",
+"#555"
+);
+
+try{
+
+const {data,error} =
+await client.auth.signUp({
+
+email:email,
+
+password:password,
+
+options:{
+
+data:{
+
+full_name:name,
+
+birth_date:birth,
+
+city:city
+
+}
+
+}
+
+});
+
+if(error){
+
+throw error;
+
+}
+
+if(data.session){
+
+afficherMessage(
+"Compte créé avec succès ! ❤️",
+"green"
+);
+
+setTimeout(function(){
+
+window.location.replace("espace.html");
+
+},1000);
+
+}else{
+
+afficherMessage(
+"Compte créé ! ❤️ Vérifie tes e-mails pour confirmer ton inscription avant de te connecter.",
+"green"
+);
+
+}
+
+}catch(error){
+
+console.error(error);
+
+afficherMessage(
+"Erreur : " + error.message,
+"#e91e63"
+);
+
+}finally{
+
+bouton.disabled = false;
+
+bouton.textContent = "❤️ S'inscrire";
+
+}
+
+}
+
+// CONNEXION
+
+async function connexion(){
+
+const bouton =
+document.getElementById("loginBtn");
+
+const email =
+document.getElementById("emailLogin").value.trim();
+
+const password =
+document.getElementById("passwordLogin").value;
+
+if(!email || !password){
+
+afficherMessage(
+"Entre ton adresse e-mail et ton mot de passe.",
+"#e91e63"
+);
+
+return;
+
+}
+
+bouton.disabled = true;
+
+bouton.textContent = "Connexion...";
+
+afficherMessage(
+"Vérification de ton compte...",
+"#555"
+);
+
+try{
+
+const {data,error} =
+await client.auth.signInWithPassword({
+
+email:email,
+
+password:password
+
+});
+
+if(error){
+
+throw error;
+
+}
+
+if(!data.session){
+
+throw new Error(
+"Impossible de récupérer ta session."
+);
+
+}
+
+afficherMessage(
+"Connexion réussie ! Bienvenue sur LoveWorld ❤️",
+"green"
+);
+
+setTimeout(function(){
+
+window.location.replace("espace.html");
+
+},700);
+
+}catch(error){
+
+console.error(error);
+
+afficherMessage(
+"Connexion impossible : " + error.message,
+"#e91e63"
+);
+
+bouton.disabled = false;
+
+bouton.textContent = "🔐 Se connecter";
+
+}
+
+}
+
+// Vérification d'une session existante
+
+async function verifierSession(){
+
+try{
+
+const {data,error} =
+await client.auth.getSession();
+
+if(error){
+
+throw error;
+
+}
+
+if(data.session){
+
+window.location.replace("espace.html");
+
+}
+
+}catch(error){
+
+console.error(
+"Vérification session :",
+error
+);
+
+}
+
+}
+
+verifierSession();
+
 </script>
 
 </body>
-</html> 
- 
+
+</html>
