@@ -1,4 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>LoveWorld - Mon espace</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#fff5f7;
+ color:#333;
+ padding-bottom:90px;
+}
+
+header{
+ background:#e91e63;
+ color:white;
+ text-align:center;
+ padding:22px 12px;
+}
+
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0}
+
+.container{
+ max-width:650px;
+ margin:20px auto;
+ padding:12px;
+}
+
+.box{
+ background:white;
+ border-radius:16px;
+ padding:20px;
+ margin-bottom:18px;
+ box-shadow:0 3px 12px #ddd;
+ text-align:center;
+}
+
+#userName{
+ color:#c2185b;
+ font-weight:bold;
+ font-size:18px;
+}
+
+button{
+ border:0;
+ border-radius:25px;
+ padding:12px 20px;
+ background:#e91e63;
+ color:white;
+ font-size:16px;
+ margin:6px;
+}
+
+#logoutBtn{background:#555}
+
+.menu{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+
+.menu a{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ min-height:85px;
+ background:white;
+ border-radius:15px;
+ text-decoration:none;
+ color:#c2185b;
+ font-weight:bold;
+ font-size:17px;
+ padding:12px;
+ box-shadow:0 2px 8px #ddd;
+ text-align:center;
+}
+
+.menu a:active{
+ background:#ffe0eb;
+}
+
+.badge{
+ background:#e91e63;
+ color:white;
+ border-radius:20px;
+ padding:3px 9px;
+ font-size:13px;
+}
+
+footer{
+ text-align:center;
+ padding:20px;
+ color:#777;
+}
+
+@media(max-width:350px){
+ .menu{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>❤️ LoveWorld</h1>
+<p>L'amour n'a pas de frontières</p>
+</header>
+
+<div class="container">
+
+<div class="box">
+
+<h2>❤️ Bienvenue dans ton espace</h2>
+
+<p id="userName">Vérification de connexion...</p>
+
+<p>
+Notifications :
+<span class="badge" id="notificationCount">0</span>
+</p>
+
+<button id="loginBtn"
+onclick="location.href='inscription.html'">
+Se connecter
+</button>
+
+<button id="logoutBtn" style="display:none">
+Déconnexion
+</button>
+
+</div>
+
+<h2 style="text-align:center;color:#c2185b">
+❤️ Découvre LoveWorld
+</h2>
+
+<div class="menu">
+
+<a href="rencontres.html">💕 Rencontres</a>
+
+<a href="matchs.html">💬 Mes Matchs</a>
+
+<a href="communaute.html">👥 Communauté</a>
+
+<a href="messages.html">💌 Messages</a>
+
+<a href="audios.html">🎵 Audios</a>
+
+<a href="videos.html">🎬 Vidéos</a>
+
+<a href="messages.html">📞 Appels audio</a>
+
+<a href="messages.html">🎥 Appels vidéo</a>
+
+<a href="live.html">🔴 LoveWorld Live</a>
+
+<a href="notifications.html">
+🔔 Notifications
+</a>
+
+<a href="favoris.html">❤️ Mes favoris</a>
+
+<a href="profil.html">👤 Mon profil</a>
+
+<a href="abonnements.html">⭐ Abonnements</a>
+
+</div>
+
+</div>
+
+<footer>
+❤️ LoveWorld — L'amour n'a pas de frontières
+</footer>
+
 <script>
+
 const SUPABASE_URL =
 "https://eqlmdozkbzkbclxqpurg.supabase.co";
 
@@ -6,144 +190,140 @@ const SUPABASE_KEY =
 "sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
 
 const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY,
-    {
-        auth: {
-            persistSession: true,
-            autoRefreshToken: true,
-            detectSessionInUrl: true
-        }
-    }
+SUPABASE_URL,
+SUPABASE_KEY,
+{
+ auth:{
+  persistSession:true,
+  autoRefreshToken:true,
+  detectSessionInUrl:true
+ }
+}
 );
 
 async function verifierConnexion(){
 
-    const userName = document.getElementById("userName");
-    const loginBtn = document.getElementById("loginBtn");
-    const logoutBtn = document.getElementById("logoutBtn");
+ const userName=document.getElementById("userName");
+ const loginBtn=document.getElementById("loginBtn");
+ const logoutBtn=document.getElementById("logoutBtn");
 
-    try {
+ try{
 
-        const { data, error } =
-            await supabaseClient.auth.getSession();
+  const {data,error}=
+  await supabaseClient.auth.getSession();
 
-        if(error) throw error;
+  if(error) throw error;
 
-        const user = data.session?.user;
+  const user=data.session?.user;
 
-        if(!user){
+  if(!user){
 
-            userName.textContent = "Tu n'es pas connecté.";
+   userName.textContent="Tu n'es pas connecté.";
 
-            loginBtn.style.display = "inline-block";
-            logoutBtn.style.display = "none";
+   loginBtn.style.display="inline-block";
+   logoutBtn.style.display="none";
 
-            document.getElementById(
-                "notificationCount"
-            ).textContent = "0";
+   document.getElementById(
+   "notificationCount").textContent="0";
 
-            return;
-        }
+   return;
+  }
 
-        loginBtn.style.display = "none";
-        logoutBtn.style.display = "inline-block";
+  loginBtn.style.display="none";
+  logoutBtn.style.display="inline-block";
 
-        let nom =
-            user.user_metadata?.full_name ||
-            user.user_metadata?.name ||
-            user.email ||
-            "Membre LoveWorld";
+  let nom=
+  user.user_metadata?.full_name ||
+  user.user_metadata?.name ||
+  user.email ||
+  "Membre LoveWorld";
 
-        const { data: profil } = await supabaseClient
-            .from("profiles")
-            .select("full_name")
-            .eq("id", user.id)
-            .maybeSingle();
+  const {data:profil}=await supabaseClient
+  .from("profiles")
+  .select("full_name")
+  .eq("id",user.id)
+  .maybeSingle();
 
-        if(profil?.full_name){
-            nom = profil.full_name;
-        }
+  if(profil?.full_name){
+   nom=profil.full_name;
+  }
 
-        userName.textContent = "Connecté : " + nom;
+  userName.textContent="Connecté : "+nom;
 
-        await chargerNotifications(user.id);
+  await chargerNotifications(user.id);
 
-    } catch(error) {
+ }catch(error){
 
-        console.error("Erreur connexion :", error);
+  console.error(error);
 
-        userName.textContent =
-            "Impossible de vérifier la connexion.";
+  userName.textContent=
+  "Impossible de vérifier la connexion.";
 
-    }
+ }
 }
 
 async function chargerNotifications(userId){
 
-    const { count, error } = await supabaseClient
-        .from("notifications")
-        .select("*", {
-            count: "exact",
-            head: true
-        })
-        .eq("user_id", userId)
-        .eq("is_read", false);
+ const {count,error}=await supabaseClient
+ .from("notifications")
+ .select("*",{count:"exact",head:true})
+ .eq("user_id",userId)
+ .eq("is_read",false);
 
-    if(!error){
+ if(!error){
 
-        document.getElementById(
-            "notificationCount"
-        ).textContent = count || 0;
+  document.getElementById(
+  "notificationCount").textContent=count||0;
 
-    }
+ }
 }
 
 document.getElementById("logoutBtn")
-.addEventListener("click", async function(){
+.addEventListener("click",async function(){
 
-    const bouton = this;
+ const bouton=this;
 
-    bouton.disabled = true;
-    bouton.textContent = "Déconnexion...";
+ bouton.disabled=true;
+ bouton.textContent="Déconnexion...";
 
-    try {
+ try{
 
-        const { error } =
-            await supabaseClient.auth.signOut({
-                scope: "local"
-            });
+  const {error}=await supabaseClient.auth.signOut({
+   scope:"local"
+  });
 
-        if(error) throw error;
+  if(error) throw error;
 
-        window.location.replace("inscription.html");
+  window.location.replace("inscription.html");
 
-    } catch(error) {
+ }catch(error){
 
-        console.error("Erreur déconnexion :", error);
+  console.error(error);
 
-        alert("La déconnexion a échoué. Réessaie.");
+  alert("La déconnexion a échoué.");
 
-        bouton.disabled = false;
-        bouton.textContent = "Déconnexion";
+  bouton.disabled=false;
+  bouton.textContent="Déconnexion";
 
-    }
-
+ }
 });
 
 supabaseClient.auth.onAuthStateChange(
-    (event, session) => {
+(event,session)=>{
 
-        if(event === "SIGNED_IN" ||
-           event === "SIGNED_OUT" ||
-           event === "TOKEN_REFRESHED") {
+ if(event==="SIGNED_IN"||
+ event==="SIGNED_OUT"||
+ event==="TOKEN_REFRESHED"){
 
-            setTimeout(verifierConnexion, 300);
+  setTimeout(verifierConnexion,300);
 
-        }
+ }
 
-    }
-);
+});
 
 verifierConnexion();
+
 </script>
+
+</body>
+</html>
