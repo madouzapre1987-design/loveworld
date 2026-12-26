@@ -9,37 +9,46 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-*{box-sizing:border-box}
+*{
+ box-sizing:border-box;
+}
 
 body{
  margin:0;
  font-family:Arial,sans-serif;
  background:#fff5f7;
  color:#333;
- padding-bottom:90px;
+ padding-bottom:30px;
 }
 
 header{
  background:#e91e63;
  color:white;
  text-align:center;
- padding:22px 12px;
+ padding:25px 12px;
 }
 
-header h1{margin:0;font-size:27px}
-header p{margin:8px 0 0}
+header h1{
+ margin:0;
+ font-size:29px;
+}
+
+header p{
+ margin:8px 0 0;
+ font-size:16px;
+}
 
 .container{
- max-width:650px;
+ max-width:700px;
  margin:20px auto;
  padding:12px;
 }
 
 .box{
  background:white;
- border-radius:16px;
+ border-radius:18px;
  padding:20px;
- margin-bottom:18px;
+ margin-bottom:20px;
  box-shadow:0 3px 12px #ddd;
  text-align:center;
 }
@@ -47,63 +56,85 @@ header p{margin:8px 0 0}
 #userName{
  color:#c2185b;
  font-weight:bold;
- font-size:18px;
+ font-size:19px;
 }
 
 button{
  border:0;
  border-radius:25px;
- padding:12px 20px;
+ padding:14px 22px;
  background:#e91e63;
  color:white;
- font-size:16px;
- margin:6px;
-}
-
-#logoutBtn{background:#555}
-
-.menu{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:12px;
-}
-
-.menu a{
- display:flex;
- align-items:center;
- justify-content:center;
- min-height:85px;
- background:white;
- border-radius:15px;
- text-decoration:none;
- color:#c2185b;
- font-weight:bold;
  font-size:17px;
- padding:12px;
- box-shadow:0 2px 8px #ddd;
- text-align:center;
+ margin:6px;
+ cursor:pointer;
 }
 
-.menu a:active{
- background:#ffe0eb;
+button:disabled{
+ opacity:.6;
+}
+
+#logoutBtn{
+ background:#555;
 }
 
 .badge{
  background:#e91e63;
  color:white;
  border-radius:20px;
- padding:3px 9px;
- font-size:13px;
+ padding:4px 10px;
+ font-size:15px;
+}
+
+.menu{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:13px;
+}
+
+.menu a{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ min-height:90px;
+ background:white;
+ border-radius:16px;
+ text-decoration:none;
+ color:#c2185b;
+ font-weight:bold;
+ font-size:18px;
+ padding:12px;
+ box-shadow:0 2px 9px #ddd;
+ text-align:center;
+ transition:.2s;
+}
+
+.menu a:active{
+ background:#ffe0eb;
+ transform:scale(.97);
+}
+
+.section-title{
+ text-align:center;
+ color:#c2185b;
+ margin:25px 0 18px;
+ font-size:23px;
 }
 
 footer{
  text-align:center;
- padding:20px;
+ padding:25px 10px;
  color:#777;
+ font-size:14px;
 }
 
 @media(max-width:350px){
- .menu{grid-template-columns:1fr}
+ .menu{
+  grid-template-columns:1fr;
+ }
+ .menu a{
+  min-height:75px;
+ }
 }
 </style>
 </head>
@@ -121,57 +152,82 @@ footer{
 
 <h2>❤️ Bienvenue dans ton espace</h2>
 
-<p id="userName">Vérification de connexion...</p>
+<p id="userName">
+Vérification de connexion...
+</p>
 
 <p>
-Notifications :
+🔔 Notifications :
 <span class="badge" id="notificationCount">0</span>
 </p>
 
-<button id="loginBtn"
-onclick="location.href='inscription.html'">
+<button
+ id="loginBtn"
+ onclick="location.href='inscription.html'">
 Se connecter
 </button>
 
-<button id="logoutBtn" style="display:none">
+<button
+ id="logoutBtn"
+ style="display:none">
 Déconnexion
 </button>
 
 </div>
 
-<h2 style="text-align:center;color:#c2185b">
+<h2 class="section-title">
 ❤️ Découvre LoveWorld
 </h2>
 
 <div class="menu">
 
-<a href="rencontres.html">💕 Rencontres</a>
+<a href="rencontres.html">
+💕 Rencontres
+</a>
 
-<a href="matchs.html">💬 Mes Matchs</a>
+<a href="matchs.html">
+💬 Mes Matchs
+</a>
 
-<a href="communaute.html">👥 Communauté</a>
+<a href="communaute.html">
+👥 Communauté
+</a>
 
-<a href="messages.html">💌 Messages</a>
+<a href="messages.html">
+💌 Messages
+</a>
 
-<a href="audios.html">🎵 Audios</a>
+<a href="audios.html">
+🎵 Audios
+</a>
 
-<a href="videos.html">🎬 Vidéos</a>
+<a href="videos.html">
+🎬 Vidéos
+</a>
 
-<a href="messages.html">📞 Appels audio</a>
+<a href="messages.html">
+📞 Appels audio
+</a>
 
-<a href="messages.html">🎥 Appels vidéo</a>
+<a href="messages.html">
+🎥 Appels vidéo
+</a>
 
-<a href="live.html">🔴 LoveWorld Live</a>
+<a href="Live.html">
+🔴 LoveWorld Live
+</a>
 
 <a href="notifications.html">
 🔔 Notifications
 </a>
 
-<a href="favoris.html">❤️ Mes favoris</a>
+<a href="profil.html">
+👤 Mon profil
+</a>
 
-<a href="profil.html">👤 Mon profil</a>
-
-<a href="abonnements.html">⭐ Abonnements</a>
+<a href="abonnements.html">
+⭐ Abonnements
+</a>
 
 </div>
 
@@ -179,6 +235,8 @@ Déconnexion
 
 <footer>
 ❤️ LoveWorld — L'amour n'a pas de frontières
+<br><br>
+Amour • Respect • Confiance • Sincérité
 </footer>
 
 <script>
@@ -203,25 +261,34 @@ SUPABASE_KEY,
 
 async function verifierConnexion(){
 
- const userName=document.getElementById("userName");
- const loginBtn=document.getElementById("loginBtn");
- const logoutBtn=document.getElementById("logoutBtn");
+ const userName =
+ document.getElementById("userName");
+
+ const loginBtn =
+ document.getElementById("loginBtn");
+
+ const logoutBtn =
+ document.getElementById("logoutBtn");
 
  try{
 
-  const {data,error}=
+  const {data,error} =
   await supabaseClient.auth.getSession();
 
   if(error) throw error;
 
-  const user=data.session?.user;
+  const user = data.session?.user;
 
   if(!user){
 
-   userName.textContent="Tu n'es pas connecté.";
+   userName.textContent =
+   "Tu n'es pas connecté.";
 
-   loginBtn.style.display="inline-block";
-   logoutBtn.style.display="none";
+   loginBtn.style.display =
+   "inline-block";
+
+   logoutBtn.style.display =
+   "none";
 
    document.getElementById(
    "notificationCount").textContent="0";
@@ -230,15 +297,17 @@ async function verifierConnexion(){
   }
 
   loginBtn.style.display="none";
+
   logoutBtn.style.display="inline-block";
 
-  let nom=
+  let nom =
   user.user_metadata?.full_name ||
   user.user_metadata?.name ||
   user.email ||
   "Membre LoveWorld";
 
-  const {data:profil}=await supabaseClient
+  const {data:profil,error:profilError} =
+  await supabaseClient
   .from("profiles")
   .select("full_name")
   .eq("id",user.id)
@@ -248,7 +317,8 @@ async function verifierConnexion(){
    nom=profil.full_name;
   }
 
-  userName.textContent="Connecté : "+nom;
+  userName.textContent =
+  "Connecté : "+nom;
 
   await chargerNotifications(user.id);
 
@@ -256,7 +326,7 @@ async function verifierConnexion(){
 
   console.error(error);
 
-  userName.textContent=
+  userName.textContent =
   "Impossible de vérifier la connexion.";
 
  }
@@ -264,16 +334,25 @@ async function verifierConnexion(){
 
 async function chargerNotifications(userId){
 
- const {count,error}=await supabaseClient
- .from("notifications")
- .select("*",{count:"exact",head:true})
- .eq("user_id",userId)
- .eq("is_read",false);
+ try{
 
- if(!error){
+  const {count,error} =
+  await supabaseClient
+  .from("notifications")
+  .select("*",{count:"exact",head:true})
+  .eq("user_id",userId)
+  .eq("is_read",false);
+
+  if(error) throw error;
 
   document.getElementById(
   "notificationCount").textContent=count||0;
+
+ }catch(error){
+
+  console.error(
+  "Erreur notifications :",error
+  );
 
  }
 }
@@ -284,17 +363,21 @@ document.getElementById("logoutBtn")
  const bouton=this;
 
  bouton.disabled=true;
+
  bouton.textContent="Déconnexion...";
 
  try{
 
-  const {error}=await supabaseClient.auth.signOut({
+  const {error} =
+  await supabaseClient.auth.signOut({
    scope:"local"
   });
 
   if(error) throw error;
 
-  window.location.replace("inscription.html");
+  window.location.replace(
+  "inscription.html"
+  );
 
  }catch(error){
 
@@ -303,17 +386,21 @@ document.getElementById("logoutBtn")
   alert("La déconnexion a échoué.");
 
   bouton.disabled=false;
+
   bouton.textContent="Déconnexion";
 
  }
+
 });
 
 supabaseClient.auth.onAuthStateChange(
 (event,session)=>{
 
- if(event==="SIGNED_IN"||
- event==="SIGNED_OUT"||
- event==="TOKEN_REFRESHED"){
+ if(
+ event==="SIGNED_IN" ||
+ event==="SIGNED_OUT" ||
+ event==="TOKEN_REFRESHED"
+ ){
 
   setTimeout(verifierConnexion,300);
 
