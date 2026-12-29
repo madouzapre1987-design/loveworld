@@ -230,7 +230,7 @@ font-size:14px;
 Vérification de la connexion...
 </div>
 
-<a href="inscription.html"
+<a href="inscription-page.html"
 class="btn"
 id="login">
 
@@ -1907,39 +1907,38 @@ await chargerSalons();
    AUTHENTIFICATION EN TEMPS REEL
 ===================================== */
 
-client.auth.onAuthStateChange(
-async(event,session)=>{
+client.auth.onAuthStateChange((event, session) => {
 
-if(event==="SIGNED_IN"){
+    setTimeout(async () => {
 
-user = session?.user || null;
+        if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
 
-await verifierConnexion();
+            user = session?.user || null;
 
-await chargerSalons();
+            if (user) {
+                await verifierConnexion();
+                await chargerSalons();
+            }
+        }
 
-}
+        if (event === "SIGNED_OUT") {
 
-if(event==="SIGNED_OUT"){
+            user = null;
+            nomUtilisateur = "Membre";
 
-user = null;
+            afficher("creation", false);
 
-nomUtilisateur = "Membre";
+            element("connexion").textContent =
+                "Tu n'es pas connecté. ❤️";
 
-afficher("creation",false);
+            element("login").style.display = "inline-block";
 
-element("connexion").textContent =
-"Tu n'es pas connecté. ❤️";
+            await chargerSalons();
+        }
 
-element("login").style.display =
-"inline-block";
+    }, 0);
 
-await chargerSalons();
-
-}
-
-}
-);
+});
 
 
 /* =====================================
