@@ -1,12 +1,1059 @@
-ALTER TABLE public.loveworld_coin_transactions
-DROP CONSTRAINT loveworld_coin_transactions_transaction_type_check;
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoveWorld Live ❤️</title>
 
-ALTER TABLE public.loveworld_coin_transactions
-ADD CONSTRAINT loveworld_coin_transactions_transaction_type_check
-CHECK (
-    transaction_type IN (
-        'credit',
-        'debit',
-        'gift_sent'
-    )
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#fff5f7;
+    color:#333;
+    font-size:17px;
+}
+
+header{
+    background:linear-gradient(135deg,#e91e63,#9c27b0);
+    color:white;
+    text-align:center;
+    padding:24px 12px;
+}
+
+header h1{margin:0 0 8px;font-size:27px}
+
+.container{
+    max-width:850px;
+    margin:auto;
+    padding:14px;
+}
+
+.card{
+    background:white;
+    padding:18px;
+    border-radius:16px;
+    margin-bottom:17px;
+    box-shadow:0 3px 12px #00000012;
+}
+
+h2{
+    color:#d81b60;
+    font-size:21px;
+    margin-top:0;
+}
+
+input,textarea,select{
+    width:100%;
+    padding:14px;
+    border:1px solid #ddd;
+    border-radius:10px;
+    font-size:17px;
+    margin:7px 0 13px;
+}
+
+button{
+    border:0;
+    border-radius:10px;
+    padding:13px 17px;
+    font-size:17px;
+    cursor:pointer;
+    background:#e91e63;
+    color:white;
+    margin:4px 0;
+}
+
+button:disabled{
+    opacity:.45;
+    cursor:not-allowed;
+}
+
+.secondary{background:#673ab7}
+.green{background:#168b54}
+.red{background:#d32f2f}
+.gold{background:#d99b00}
+
+.small{
+    font-size:14px;
+    color:#777;
+}
+
+.status{
+    padding:12px;
+    border-radius:10px;
+    background:#fff0f4;
+    margin:10px 0;
+    overflow-wrap:anywhere;
+}
+
+.room{
+    border:1px solid #f1c6d5;
+    padding:14px;
+    border-radius:12px;
+    margin:12px 0;
+}
+
+.room h3{margin:0 0 8px;color:#c2185b}
+
+.badge{
+    display:inline-block;
+    padding:5px 9px;
+    background:#fce4ec;
+    border-radius:20px;
+    font-size:13px;
+    margin:3px;
+}
+
+.wallet{
+    background:linear-gradient(135deg,#fff0c2,#ffe08a);
+    border-radius:14px;
+    padding:16px;
+    text-align:center;
+    font-weight:bold;
+    color:#704800;
+    margin:12px 0;
+}
+
+.wallet strong{
+    display:block;
+    font-size:29px;
+    margin-top:7px;
+}
+
+.gifts{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+}
+
+.gift{
+    border:1px solid #f2c4d4;
+    background:#fff8fb;
+    color:#333;
+    border-radius:13px;
+    padding:12px 7px;
+    text-align:center;
+    min-width:0;
+}
+
+.gift .emoji{
+    display:block;
+    font-size:32px;
+    margin-bottom:5px;
+}
+
+.gift .price{
+    display:block;
+    color:#b77900;
+    font-weight:bold;
+    margin:6px 0;
+}
+
+.gift button{
+    width:100%;
+    padding:10px 5px;
+    font-size:15px;
+}
+
+.history-item{
+    border-bottom:1px solid #eee;
+    padding:10px 0;
+    font-size:15px;
+}
+
+.participant{
+    padding:10px;
+    border-bottom:1px solid #eee;
+    overflow-wrap:anywhere;
+}
+
+footer{
+    text-align:center;
+    padding:20px;
+    color:#777;
+    font-size:14px;
+}
+
+a{color:#d81b60}
+
+@media(min-width:600px){
+    .gifts{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🎥 LOVEWORLD LIVE ❤️</h1>
+    <div>L’amour n’a pas de frontières</div>
+    <p>Ensemble, partageons des moments en direct</p>
+</header>
+
+<div class="container">
+
+    <div class="card">
+        <h2>❤️ Bienvenue dans LoveWorld Live</h2>
+        <div id="connectionStatus" class="status">
+            Vérification de la connexion...
+        </div>
+        <a href="inscription.html">Se connecter</a>
+    </div>
+
+    <div class="card" id="createCard">
+        <h2>➕ Créer un salon</h2>
+
+        <label>Nom du salon</label>
+        <input id="roomName" maxlength="80"
+               placeholder="Exemple : Rencontre entre amis">
+
+        <label>Description</label>
+        <textarea id="roomDescription" rows="3"
+                  maxlength="300"
+                  placeholder="Présente ton salon..."></textarea>
+
+        <label>Type de salon</label>
+        <select id="roomType">
+            <option value="audio">🎙️ Salon audio</option>
+            <option value="video">🎥 Salon vidéo</option>
+        </select>
+
+        <p class="small">
+            Jusqu’à 50 participants et 12 intervenants par salon.
+        </p>
+
+        <button onclick="createRoom()">Créer mon salon ❤️</button>
+        <div id="createMessage" class="status" hidden></div>
+    </div>
+
+    <div class="card">
+        <h2>🌍 Salons disponibles</h2>
+        <button class="secondary" onclick="loadRooms()">
+            🔄 Actualiser les salons
+        </button>
+        <div id="roomsList">Chargement des salons...</div>
+    </div>
+
+    <div class="card" id="insideRoom" hidden>
+        <h2 id="currentRoomTitle">Mon salon</h2>
+
+        <div id="roomStatus" class="status"></div>
+
+        <div class="wallet">
+            🪙 MON PORTEFEUILLE LOVEWORLD
+            <strong id="walletBalance">Chargement...</strong>
+            <span>pièces disponibles</span>
+            <div id="walletMessage" class="small"></div>
+        </div>
+
+        <h2>🎁 Envoyer un cadeau</h2>
+
+        <p class="small">
+            Les cadeaux sont payés avec tes pièces LoveWorld.
+            70 % de la valeur revient au créateur du salon et
+            30 % à LoveWorld.
+        </p>
+
+        <div id="giftStatus" class="status">
+            Chargement des cadeaux...
+        </div>
+
+        <div id="giftCatalog" class="gifts"></div>
+
+        <h2 style="margin-top:22px">👥 Participants du salon</h2>
+
+        <div id="roomStats" class="status"></div>
+
+        <div id="participantsList"></div>
+
+        <h2 style="margin-top:22px">🎁 Mes cadeaux récents</h2>
+        <div id="giftHistory">
+            Aucun cadeau pour le moment.
+        </div>
+
+        <p class="small">
+            Les cadeaux affichés ici sont ceux envoyés ou reçus
+            par ton compte.
+        </p>
+
+        <button class="red" onclick="leaveRoom()">
+            🚪 Quitter le salon
+        </button>
+    </div>
+
+    <div class="card">
+        <h2>ℹ️ Informations LoveWorld Live</h2>
+        <p>🎙️ Salons audio et vidéo.</p>
+        <p>👥 Jusqu’à 50 participants.</p>
+        <p>🎤 Jusqu’à 12 intervenants.</p>
+        <p>🪙 Pièces et cadeaux virtuels.</p>
+        <p>💎 Partage des revenus : 70 % créateur, 30 % LoveWorld.</p>
+        <p class="small">
+            La diffusion réelle du son et de la vidéo nécessite
+            encore l'intégration d'un service média comme LiveKit.
+        </p>
+    </div>
+
+    <p style="text-align:center">
+        <a href="espace.html">⬅️ Retour à LoveWorld</a>
+    </p>
+
+</div>
+
+<footer>
+    LoveWorld ❤️ — L’amour n’a pas de frontières
+</footer>
+
+<script>
+const SUPABASE_URL =
+"https://eqlmdozkbzkbclxqpurg.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY,
+    {
+        auth:{
+            persistSession:true,
+            autoRefreshToken:true,
+            detectSessionInUrl:true
+        }
+    }
 );
+
+let currentUser = null;
+let activeRoom = null;
+let refreshTimer = null;
+let giftCatalog = [];
+let pendingGiftRequest = null;
+
+function escapeHTML(value){
+    return String(value ?? "").replace(/[&<>"']/g, function(char){
+        return {
+            "&":"&amp;",
+            "<":"&lt;",
+            ">":"&gt;",
+            '"':"&quot;",
+            "'":"&#039;"
+        }[char];
+    });
+}
+
+function shortId(id){
+    return id ? String(id).substring(0,8) : "Membre";
+}
+
+function showMessage(id,message){
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.textContent = message;
+    el.hidden = false;
+}
+
+function uuid(){
+    if(window.crypto && crypto.randomUUID){
+        return crypto.randomUUID();
+    }
+
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,
+        function(c){
+            const r = Math.random()*16|0;
+            const v = c === "x" ? r : (r&0x3|0x8);
+            return v.toString(16);
+        }
+    );
+}
+
+/* CONNEXION */
+
+async function checkConnection(){
+
+    const {data,error} = await db.auth.getSession();
+
+    if(error){
+        showMessage("connectionStatus","Erreur de connexion : "+error.message);
+        return;
+    }
+
+    currentUser = data.session ? data.session.user : null;
+
+    if(currentUser){
+        showMessage(
+            "connectionStatus",
+            "✅ Connecté à LoveWorld. Ton compte est prêt."
+        );
+
+        document.getElementById("createCard").hidden = false;
+
+        await loadGifts();
+        await loadRooms();
+
+    }else{
+        showMessage(
+            "connectionStatus",
+            "Tu n'es pas connecté. Connecte-toi pour créer ou rejoindre un salon."
+        );
+
+        document.getElementById("createCard").hidden = true;
+        document.getElementById("roomsList").textContent =
+            "Connecte-toi pour accéder aux salons.";
+    }
+}
+
+/* CADEAUX */
+
+async function loadGifts(){
+
+    const {data,error} = await db
+        .from("loveworld_gifts")
+        .select("id,code,name,emoji,price,is_active")
+        .eq("is_active",true)
+        .order("price",{ascending:true});
+
+    if(error){
+        console.error(error);
+        giftCatalog = [];
+        document.getElementById("giftCatalog").textContent =
+            "Impossible de charger les cadeaux.";
+        return;
+    }
+
+    giftCatalog = data || [];
+
+    renderGifts();
+}
+
+function renderGifts(){
+
+    const box = document.getElementById("giftCatalog");
+    box.innerHTML = "";
+
+    if(!giftCatalog.length){
+        box.textContent = "Aucun cadeau disponible.";
+        return;
+    }
+
+    giftCatalog.forEach(gift=>{
+
+        const div = document.createElement("div");
+        div.className = "gift";
+
+        const emoji = document.createElement("span");
+        emoji.className = "emoji";
+        emoji.textContent = gift.emoji || "🎁";
+
+        const name = document.createElement("strong");
+        name.textContent = gift.name;
+
+        const price = document.createElement("span");
+        price.className = "price";
+        price.textContent = Number(gift.price).toLocaleString("fr-FR")
+            + " pièces";
+
+        const button = document.createElement("button");
+        button.textContent = "Envoyer 🎁";
+        button.onclick = ()=>sendGift(gift);
+
+        div.appendChild(emoji);
+        div.appendChild(name);
+        div.appendChild(price);
+        div.appendChild(button);
+
+        box.appendChild(div);
+    });
+
+    updateGiftButtons();
+}
+
+function updateGiftButtons(){
+
+    const buttons = document.querySelectorAll("#giftCatalog button");
+
+    buttons.forEach(button=>{
+        const creatorIsMe =
+            activeRoom &&
+            currentUser &&
+            activeRoom.creator_id === currentUser.id;
+
+        button.disabled = !currentUser || !activeRoom || creatorIsMe;
+    });
+
+    if(activeRoom && currentUser &&
+       activeRoom.creator_id === currentUser.id){
+
+        showMessage(
+            "giftStatus",
+            "Tu es le créateur de ce salon. Tu ne peux pas t'envoyer de cadeaux."
+        );
+
+    }else if(activeRoom){
+
+        showMessage(
+            "giftStatus",
+            "Choisis un cadeau pour soutenir le créateur du salon ❤️"
+        );
+    }
+}
+
+/* PORTEFEUILLE */
+
+async function refreshWallet(){
+
+    if(!currentUser) return;
+
+    document.getElementById("walletBalance").textContent =
+        "Chargement...";
+
+    const {data,error} = await db
+        .from("love_coin_wallets")
+        .select("balance")
+        .eq("user_id",currentUser.id)
+        .maybeSingle();
+
+    if(error){
+        console.error(error);
+        document.getElementById("walletBalance").textContent = "Indisponible";
+        document.getElementById("walletMessage").textContent =
+            "Impossible de consulter ton portefeuille.";
+        return;
+    }
+
+    if(!data){
+        document.getElementById("walletBalance").textContent = "0";
+        document.getElementById("walletMessage").textContent =
+            "Aucun portefeuille trouvé pour ce compte.";
+        return;
+    }
+
+    document.getElementById("walletBalance").textContent =
+        Number(data.balance || 0).toLocaleString("fr-FR");
+
+    document.getElementById("walletMessage").textContent =
+        "Solde actualisé.";
+}
+
+/* ENVOI DES CADEAUX */
+
+async function sendGift(gift){
+
+    if(!currentUser || !activeRoom){
+        alert("Connecte-toi et rejoins un salon.");
+        return;
+    }
+
+    if(activeRoom.creator_id === currentUser.id){
+        alert("Tu ne peux pas t'envoyer un cadeau à toi-même.");
+        return;
+    }
+
+    const price = Number(gift.price);
+
+    if(!confirm(
+        "Envoyer "+gift.emoji+" "+gift.name+
+        " pour "+price+" pièces ?"
+    )){
+        return;
+    }
+
+    const key = activeRoom.id+"_"+gift.id;
+
+    if(!pendingGiftRequest || pendingGiftRequest.key !== key){
+        pendingGiftRequest = {
+            key:key,
+            id:uuid()
+        };
+    }
+
+    const requestId = pendingGiftRequest.id;
+
+    const buttons = document.querySelectorAll("#giftCatalog button");
+    buttons.forEach(button=>button.disabled=true);
+
+    showMessage("giftStatus","Envoi du cadeau en cours...");
+
+    const {data,error} = await db.rpc("send_loveworld_gift",{
+        p_recipient_id:activeRoom.creator_id,
+        p_gift_id:gift.id,
+        p_room_id:activeRoom.id,
+        p_request_id:requestId
+    });
+
+    if(error){
+
+        console.error(error);
+
+        showMessage(
+            "giftStatus",
+            "Échec de l'envoi : "+error.message+
+            " Tu peux réessayer sans risquer un double débit."
+        );
+
+        updateGiftButtons();
+        return;
+    }
+
+    pendingGiftRequest = null;
+
+    showMessage(
+        "giftStatus",
+        "✅ "+gift.emoji+" "+gift.name+
+        " envoyé avec succès au créateur !"
+    );
+
+    await refreshWallet();
+    await loadGiftHistory();
+
+    updateGiftButtons();
+}
+
+/* HISTORIQUE DES CADEAUX */
+
+async function loadGiftHistory(){
+
+    if(!currentUser || !activeRoom) return;
+
+    const {data,error} = await db
+        .from("loveworld_gift_events")
+        .select("id,sender_id,recipient_id,gift_id,price,created_at")
+        .eq("room_id",activeRoom.id)
+        .or(
+            "sender_id.eq."+currentUser.id+
+            ",recipient_id.eq."+currentUser.id
+        )
+        .order("created_at",{ascending:false})
+        .limit(20);
+
+    const box = document.getElementById("giftHistory");
+    box.innerHTML = "";
+
+    if(error){
+        console.error(error);
+        box.textContent = "Historique momentanément indisponible.";
+        return;
+    }
+
+    if(!data || !data.length){
+        box.textContent = "Aucun cadeau envoyé ou reçu pour le moment.";
+        return;
+    }
+
+    data.forEach(event=>{
+
+        const gift = giftCatalog.find(g=>g.id === event.gift_id);
+
+        const isSender = event.sender_id === currentUser.id;
+
+        const div = document.createElement("div");
+        div.className = "history-item";
+
+        const name = gift ? gift.name : "Cadeau";
+        const emoji = gift ? gift.emoji : "🎁";
+
+        const date = event.created_at
+            ? new Date(event.created_at).toLocaleString("fr-FR")
+            : "";
+
+        div.textContent =
+            emoji+" "+name+" — "+
+            (isSender
+                ? "Tu as envoyé un cadeau au créateur."
+                : "Tu as reçu un cadeau.")+
+            " ("+Number(event.price).toLocaleString("fr-FR")+" pièces) "+
+            date;
+
+        box.appendChild(div);
+    });
+}
+
+/* CRÉATION D'UN SALON */
+
+async function createRoom(){
+
+    if(!currentUser){
+        alert("Connecte-toi d'abord.");
+        return;
+    }
+
+    const name = document.getElementById("roomName").value.trim();
+    const description =
+        document.getElementById("roomDescription").value.trim();
+    const roomType = document.getElementById("roomType").value;
+
+    if(!name){
+        alert("Donne un nom à ton salon.");
+        return;
+    }
+
+    const button = document.querySelector("#createCard button");
+    button.disabled = true;
+
+    showMessage("createMessage","Création du salon...");
+
+    const {data,error} = await db
+        .from("live_rooms")
+        .insert({
+            name:name,
+            description:description,
+            room_type:roomType,
+            max_participants:50,
+            max_speakers:12,
+            creator_id:currentUser.id,
+            is_active:true
+        })
+        .select()
+        .single();
+
+    button.disabled = false;
+
+    if(error){
+        console.error(error);
+        showMessage("createMessage","Erreur : "+error.message);
+        return;
+    }
+
+    document.getElementById("roomName").value = "";
+    document.getElementById("roomDescription").value = "";
+
+    await joinRoom(data.id);
+    await loadRooms();
+}
+
+/* LISTE DES SALONS */
+
+async function loadRooms(){
+
+    const box = document.getElementById("roomsList");
+
+    if(!currentUser){
+        box.textContent = "Connecte-toi pour voir les salons.";
+        return;
+    }
+
+    box.textContent = "Chargement des salons...";
+
+    const {data,error} = await db
+        .from("live_rooms")
+        .select("*")
+        .eq("is_active",true)
+        .order("created_at",{ascending:false});
+
+    if(error){
+        console.error(error);
+        box.textContent = "Impossible de charger les salons : "+error.message;
+        return;
+    }
+
+    box.innerHTML = "";
+
+    if(!data || !data.length){
+        box.textContent = "Aucun salon actif pour le moment. Crée le premier !";
+        return;
+    }
+
+    for(const room of data){
+
+        const {data:participants,error:participantError} = await db
+            .from("live_room_participants")
+            .select("user_id,role")
+            .eq("room_id",room.id);
+
+        const list = participants || [];
+
+        const div = document.createElement("div");
+        div.className = "room";
+
+        const title = document.createElement("h3");
+        title.textContent =
+            (room.room_type === "video" ? "🎥 " : "🎙️ ")+room.name;
+
+        const description = document.createElement("p");
+        description.textContent = room.description || "Bienvenue dans ce salon.";
+
+        const count = document.createElement("p");
+        count.textContent = "👥 "+list.length+" / 50 participants";
+
+        const creator = document.createElement("p");
+        creator.className = "small";
+        creator.textContent = "Créateur : "+shortId(room.creator_id);
+
+        const button = document.createElement("button");
+        button.textContent = "Rejoindre ❤️";
+        button.onclick = ()=>joinRoom(room.id);
+
+        div.appendChild(title);
+        div.appendChild(description);
+        div.appendChild(count);
+        div.appendChild(creator);
+
+        if(participantError){
+            const warning = document.createElement("p");
+            warning.className = "small";
+            warning.textContent = "Nombre de participants indisponible.";
+            div.appendChild(warning);
+        }
+
+        div.appendChild(button);
+        box.appendChild(div);
+    }
+}
+
+/* REJOINDRE UN SALON */
+
+async function joinRoom(roomId){
+
+    if(!currentUser){
+        alert("Connecte-toi pour rejoindre un salon.");
+        return;
+    }
+
+    const {data:room,error:roomError} = await db
+        .from("live_rooms")
+        .select("*")
+        .eq("id",roomId)
+        .eq("is_active",true)
+        .single();
+
+    if(roomError || !room){
+        alert("Ce salon n'est plus disponible.");
+        return;
+    }
+
+    const {data:existing,error:existingError} = await db
+        .from("live_room_participants")
+        .select("id")
+        .eq("room_id",roomId)
+        .eq("user_id",currentUser.id)
+        .maybeSingle();
+
+    if(existingError){
+        alert("Impossible de vérifier ta participation : "+existingError.message);
+        return;
+    }
+
+    if(!existing){
+
+        const {count,error:countError} = await db
+            .from("live_room_participants")
+            .select("*",{count:"exact",head:true})
+            .eq("room_id",roomId);
+
+        if(countError){
+            alert("Impossible de vérifier le nombre de participants.");
+            return;
+        }
+
+        if((count || 0) >= Number(room.max_participants || 50)){
+            alert("Ce salon est complet.");
+            return;
+        }
+
+        const {error:joinError} = await db
+            .from("live_room_participants")
+            .insert({
+                room_id:roomId,
+                user_id:currentUser.id
+            });
+
+        if(joinError){
+            alert("Impossible de rejoindre le salon : "+joinError.message);
+            return;
+        }
+    }
+
+    activeRoom = room;
+    pendingGiftRequest = null;
+
+    document.getElementById("insideRoom").hidden = false;
+
+    document.getElementById("currentRoomTitle").textContent =
+        (room.room_type === "video" ? "🎥 " : "🎙️ ")+room.name;
+
+    document.getElementById("roomStatus").textContent =
+        "Tu as rejoint le salon. Bienvenue !";
+
+    renderGifts();
+
+    await refreshRoom();
+    await refreshWallet();
+    await loadGiftHistory();
+
+    if(refreshTimer) clearInterval(refreshTimer);
+
+    refreshTimer = setInterval(async()=>{
+        if(activeRoom){
+            await refreshRoom();
+            await refreshWallet();
+            await loadGiftHistory();
+        }
+    },10000);
+
+    document.getElementById("insideRoom").scrollIntoView({
+        behavior:"smooth"
+    });
+}
+
+/* ACTUALISER LE SALON */
+
+async function refreshRoom(){
+
+    if(!activeRoom || !currentUser) return;
+
+    const {data:participants,error} = await db
+        .from("live_room_participants")
+        .select("*")
+        .eq("room_id",activeRoom.id);
+
+    if(error){
+        console.error(error);
+        document.getElementById("roomStats").textContent =
+            "Erreur de chargement des participants.";
+        return;
+    }
+
+    const list = participants || [];
+
+    const me = list.find(p=>p.user_id === currentUser.id);
+
+    if(!me){
+        document.getElementById("insideRoom").hidden = true;
+        activeRoom = null;
+
+        if(refreshTimer) clearInterval(refreshTimer);
+
+        alert("Tu as quitté ce salon ou ta participation n'est plus active.");
+        await loadRooms();
+        return;
+    }
+
+    renderParticipants(list);
+
+    const speakers = list.filter(p=>
+        p.role === "speaker" ||
+        p.role === "moderator" ||
+        p.user_id === activeRoom.creator_id
+    ).length;
+
+    document.getElementById("roomStats").textContent =
+        "👥 "+list.length+" participant(s) / 50 — "+
+        "🎤 "+speakers+" intervenant(s) / 12";
+
+    updateGiftButtons();
+}
+
+/* AFFICHER LES PARTICIPANTS */
+
+function renderParticipants(list){
+
+    const box = document.getElementById("participantsList");
+    box.innerHTML = "";
+
+    if(!list.length){
+        box.textContent = "Aucun participant.";
+        return;
+    }
+
+    list.forEach(person=>{
+
+        const div = document.createElement("div");
+        div.className = "participant";
+
+        let role = person.role || "listener";
+
+        if(person.user_id === activeRoom.creator_id){
+            role = "Créateur";
+        }else if(role === "speaker"){
+            role = "Intervenant";
+        }else if(role === "moderator"){
+            role = "Modérateur";
+        }else{
+            role = "Auditeur";
+        }
+
+        const name = document.createElement("strong");
+        name.textContent =
+            person.user_id === currentUser.id
+                ? "Toi"
+                : "Membre "+shortId(person.user_id);
+
+        const details = document.createElement("div");
+        details.innerHTML =
+            '<span class="badge">'+escapeHTML(role)+'</span>'+
+            (person.hand_raised
+                ? '<span class="badge">✋ Demande de parole</span>'
+                : '')+
+            (person.microphone_enabled
+                ? '<span class="badge">🎙️ Micro actif</span>'
+                : '<span class="badge">🔇 Micro coupé</span>')+
+            (person.camera_enabled
+                ? '<span class="badge">📷 Caméra active</span>'
+                : '');
+
+        div.appendChild(name);
+        div.appendChild(details);
+        box.appendChild(div);
+    });
+}
+
+/* QUITTER LE SALON */
+
+async function leaveRoom(){
+
+    if(!activeRoom || !currentUser) return;
+
+    if(!confirm("Veux-tu vraiment quitter ce salon ?")) return;
+
+    const roomId = activeRoom.id;
+
+    const {error} = await db
+        .from("live_room_participants")
+        .delete()
+        .eq("room_id",roomId)
+        .eq("user_id",currentUser.id);
+
+    if(error){
+        alert("Impossible de quitter le salon : "+error.message);
+        return;
+    }
+
+    if(refreshTimer) clearInterval(refreshTimer);
+
+    refreshTimer = null;
+    activeRoom = null;
+    pendingGiftRequest = null;
+
+    document.getElementById("insideRoom").hidden = true;
+
+    await loadRooms();
+
+    window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* CHANGEMENT DE CONNEXION */
+
+db.auth.onAuthStateChange((event,session)=>{
+
+    currentUser = session ? session.user : null;
+
+    if(!currentUser){
+        activeRoom = null;
+
+        if(refreshTimer) clearInterval(refreshTimer);
+
+        refreshTimer = null;
+        document.getElementById("insideRoom").hidden = true;
+    }
+
+    setTimeout(checkConnection,200);
+});
+
+checkConnection();
+
+</script>
+</body>
+</html>
