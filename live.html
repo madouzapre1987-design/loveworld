@@ -3,1004 +3,369 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
 <title>LoveWorld Live ❤️</title>
-
 <link rel="stylesheet" href="loveworld-mobile.css">
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
-
-body{
- margin:0;
- background:#f7f1f8;
- font-family:Arial,sans-serif;
- color:#302638;
-}
-
-header{
- background:linear-gradient(135deg,#8b168e,#e52d78);
- color:white;
- padding:25px 15px;
- text-align:center;
-}
-
+body{margin:0;background:#f7f1f8;font-family:Arial,sans-serif;color:#302638}
+header{background:linear-gradient(135deg,#8b168e,#e52d78);color:white;padding:25px 15px;text-align:center}
 header h1{margin:0;font-size:27px}
-
-main{
- max-width:650px;
- margin:auto;
- padding:15px;
-}
-
-.card{
- background:white;
- padding:18px;
- margin-bottom:16px;
- border-radius:16px;
- box-shadow:0 3px 12px #00000012;
-}
-
-h2{
- font-size:20px;
- color:#9b247f;
-}
-
-input,textarea,select{
- width:100%;
- padding:14px;
- margin:7px 0;
- border:1px solid #ddd;
- border-radius:10px;
- font-size:16px;
-}
-
-button{
- border:none;
- border-radius:12px;
- padding:14px;
- background:#a3228c;
- color:white;
- font-size:16px;
- font-weight:bold;
- width:100%;
- margin-top:9px;
- cursor:pointer;
-}
-
+main{max-width:650px;margin:auto;padding:15px}
+.card{background:white;padding:18px;margin-bottom:16px;border-radius:16px;box-shadow:0 3px 12px #00000012}
+h2{font-size:20px;color:#9b247f}
+input,textarea,select{width:100%;padding:14px;margin:7px 0;border:1px solid #ddd;border-radius:10px;font-size:16px}
+button{border:0;border-radius:12px;padding:14px;background:#a3228c;color:white;font-size:16px;font-weight:bold;width:100%;margin-top:9px;cursor:pointer}
 button.secondary{background:#555}
-button.green{background:#16834c}
 button.red{background:#c62828}
 button:disabled{opacity:.5}
-
-.room,.participant{
- border:1px solid #ead9e9;
- padding:15px;
- border-radius:13px;
- margin:12px 0;
- background:#fffaff;
-}
-
-.room h3,.participant h3{
- color:#922184;
- margin:0 0 8px;
-}
-
-.info{
- padding:12px;
- background:#f6eafa;
- border-radius:10px;
- margin:10px 0;
- font-size:14px;
-}
-
-.status{
- padding:12px;
- border-radius:10px;
- background:#fff1d9;
- margin:10px 0;
- font-size:14px;
-}
-
+.room,.participant{border:1px solid #ead9e9;padding:15px;border-radius:13px;margin:12px 0;background:#fffaff}
+.room h3,.participant h3{color:#922184;margin:0 0 8px}
+.info{padding:12px;background:#f6eafa;border-radius:10px;margin:10px 0;font-size:14px;line-height:1.5}
+.status{padding:12px;border-radius:10px;background:#fff1d9;margin:10px 0;font-size:14px;line-height:1.5}
 .hidden{display:none!important}
-
-.badge{
- display:inline-block;
- background:#f1e1f3;
- color:#8b168e;
- padding:6px 10px;
- border-radius:20px;
- font-size:13px;
- margin:3px;
-}
-
-.actions{
- display:flex;
- gap:7px;
- flex-wrap:wrap;
-}
-
-.actions button{
- width:auto;
- flex:1;
- min-width:100px;
-}
-
-footer{
- text-align:center;
- padding:20px;
- color:#777;
-}
+.badge{display:inline-block;background:#f1e1f3;color:#8b168e;padding:6px 10px;border-radius:20px;font-size:13px;margin:3px}
+footer{text-align:center;padding:20px;color:#777}
+a{text-decoration:none}
 </style>
 </head>
-
 <body>
-
 <header>
 <h1>🎥 LOVEWORLD LIVE ❤️</h1>
 <p>Ensemble, partageons des moments en direct</p>
 </header>
-
 <main>
-
-<div class="card">
-
+<section class="card">
 <h2>❤️ Bienvenue dans LoveWorld Live</h2>
+<div id="connection" class="status">Vérification de la connexion...</div>
+<a href="inscription.html"><button class="secondary" type="button">Se connecter</button></a>
+</section>
 
-<div id="connection" class="status">
-Vérification de la connexion...
-</div>
-
-<a href="inscription.html">
-<button class="secondary">Se connecter</button>
-</a>
-
-</div>
-
-
-<div class="card hidden" id="createCard">
-
+<section class="card hidden" id="createCard">
 <h2>➕ Créer un salon</h2>
-
-<input id="roomName"
-placeholder="Nom du salon">
-
-<textarea id="roomDescription"
-placeholder="Description du salon"></textarea>
-
+<input id="roomName" maxlength="80" placeholder="Nom du salon">
+<textarea id="roomDescription" maxlength="500" placeholder="Description du salon"></textarea>
 <select id="roomType">
 <option value="audio">🎙️ Salon audio</option>
 <option value="video">🎥 Salon vidéo</option>
 </select>
+<div class="info">👥 Maximum souhaité : 50 participants<br>🎤 Maximum souhaité : 12 intervenants</div>
+<button id="createButton" type="button">❤️ Créer mon salon</button>
+<div id="createMessage" class="status hidden"></div>
+</section>
 
-<div class="info">
-👥 Maximum : 50 participants<br>
-🎤 Maximum : 12 intervenants
-</div>
-
-<button id="createButton" onclick="createRoom()">
-❤️ Créer mon salon
-</button>
-
-<div id="createMessage"></div>
-
-</div>
-
-
-<div class="card">
-
+<section class="card">
 <h2>🌍 Salons disponibles</h2>
+<button class="secondary" id="refreshButton" type="button">🔄 Actualiser</button>
+<div id="rooms">Chargement des salons...</div>
+</section>
 
-<button class="secondary" onclick="loadRooms()">
-🔄 Actualiser
-</button>
-
-<div id="rooms">
-Chargement des salons...
-</div>
-
-</div>
-
-
-<div class="card hidden" id="insideRoom">
-
+<section class="card hidden" id="insideRoom">
 <h2>❤️ Mon salon</h2>
-
-<div id="currentRoom"></div>
-
-<div class="info">
-🎤 12 intervenants maximum.<br>
-👥 50 participants maximum.<br>
-✋ Les auditeurs peuvent demander la parole.
-</div>
-
+<div id="currentRoom" class="info"></div>
+<div class="info">Les limites affichées sont celles prévues par LoveWorld. La diffusion audio/vidéo en direct nécessite encore l'intégration d'un service comme LiveKit.</div>
 <h2>👥 Participants</h2>
-
 <div id="participantStats" class="status"></div>
+<div id="participants">Chargement des participants...</div>
+<div id="speakerInfo" class="info"></div>
+<button class="red" id="leaveButton" type="button">Quitter le salon</button>
+</section>
 
-<div id="participants">
-Chargement des participants...
-</div>
-
-<div id="speakerRequestArea"></div>
-
-<div id="pendingRequestsArea"></div>
-
-<div id="myControls"></div>
-
-<button class="red" onclick="leaveRoom()">
-Quitter le salon
-</button>
-
-</div>
-
-
-<div class="card">
-
+<section class="card">
 <h2>❤️ LoveWorld</h2>
-
 <p>L'amour n'a pas de frontières.</p>
-
-<a href="espace.html">
-<button>Retour à mon espace</button>
-</a>
-
-</div>
-
+<a href="espace.html"><button type="button">Retour à mon espace</button></a>
+</section>
 </main>
-
-<footer>
-LoveWorld ❤️ Amour • Respect • Confiance
-</footer>
-
+<footer>LoveWorld ❤️ Amour • Respect • Confiance</footer>
 
 <script>
+"use strict";
 
-const SUPABASE_URL =
-"https://eqlmdozkbzkbclxqpurg.supabase.co";
-
-const SUPABASE_KEY =
-"sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
-
-const db=supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY,
-{
- auth:{
-  persistSession:true,
-  autoRefreshToken:true,
-  detectSessionInUrl:true
- }
+const SUPABASE_URL = "https://eqlmdozkbzkbclxqpurg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_F1xhDUJ3mXr_sJlklMVItA_GJlj8C4-";
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true }
 });
 
-let currentUser=null;
-let activeRoom=null;
-let myParticipant=null;
-let refreshTimer=null;
-let actionBusy=false;
+let currentUser = null;
+let activeRoom = null;
+let myParticipant = null;
+let refreshTimer = null;
+let actionBusy = false;
 
-
-function escapeHTML(value){
-
- return String(value ?? "").replace(/[&<>"']/g,c=>({
- "&":"&amp;",
- "<":"&lt;",
- ">":"&gt;",
- '"':"&quot;",
- "'":"&#39;"
- })[c]);
-
+const el = id => document.getElementById(id);
+function showMessage(id, text, isError=false) {
+  const node = el(id);
+  node.textContent = text;
+  node.classList.remove("hidden");
+  if (isError) node.style.background = "#ffe5e5";
+  else node.style.background = "";
+}
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[c]);
 }
 
-
-function message(id,text){
-
- document.getElementById(id).textContent=text;
-
-}
-
-
-async function checkConnection(){
-
- const {data,error}=await db.auth.getSession();
-
- if(error){
-
-  message("connection","❌ "+error.message);
-
-  return;
- }
-
- currentUser=data.session?.user || null;
-
- document.getElementById("createCard")
- .classList.toggle("hidden",!currentUser);
-
- message(
- "connection",
- currentUser
- ?"✅ Connecté à LoveWorld"
- :"⚠️ Connecte-toi pour utiliser LoveWorld Live."
- );
-
- await loadRooms();
-
-}
-
-
-async function createRoom(){
-
- if(!currentUser){
-
-  alert("Connecte-toi d'abord.");
-
-  return;
- }
-
- const name=document.getElementById("roomName")
- .value.trim();
-
- const description=document.getElementById("roomDescription")
- .value.trim();
-
- const type=document.getElementById("roomType").value;
-
- if(!name){
-
-  alert("Donne un nom à ton salon.");
-
-  return;
- }
-
- const button=document.getElementById("createButton");
-
- button.disabled=true;
-
- button.textContent="Création en cours...";
-
- const {data,error}=await db
- .from("live_rooms")
- .insert({
-
-  name:name,
-
-  description:description,
-
-  room_type:type,
-
-  max_participants:50,
-
-  max_speakers:12,
-
-  creator_id:currentUser.id,
-
-  is_active:true
-
- })
- .select()
- .single();
-
- button.disabled=false;
-
- button.textContent="❤️ Créer mon salon";
-
- if(error){
-
-  message("createMessage","❌ "+error.message);
-
-  return;
- }
-
- document.getElementById("roomName").value="";
-
- document.getElementById("roomDescription").value="";
-
- message("createMessage","✅ Salon créé avec succès !");
-
- await loadRooms();
-
- await joinRoom(data.id);
-
-}
-
-
-async function loadRooms(){
-
- const container=document.getElementById("rooms");
-
- container.textContent="Chargement des salons...";
-
- const {data,error}=await db
- .from("live_rooms")
- .select("*")
- .eq("is_active",true)
- .order("created_at",{ascending:false});
-
- if(error){
-
-  container.textContent="Erreur : "+error.message;
-
-  return;
- }
-
- if(!data || !data.length){
-
-  container.textContent="❤️ Aucun salon disponible.";
-
-  return;
- }
-
- container.innerHTML="";
-
- for(const room of data){
-
-  const {data:members,error:memberError}=await db
-  .from("live_room_participants")
-  .select("role")
-  .eq("room_id",room.id);
-
-  const count=memberError?null:(members||[]).length;
-
-  const speakers=memberError
-  ?"?"
-  :(members||[]).filter(p=>
-   p.role==="speaker" ||
-   p.role==="creator" ||
-   p.role==="moderator"
-  ).length;
-
-  const div=document.createElement("div");
-
-  div.className="room";
-
-  div.innerHTML=`
-
-   <h3>
-   ${room.room_type==="video"?"🎥":"🎙️"}
-   ${escapeHTML(room.name)}
-   </h3>
-
-   <p>${escapeHTML(room.description || "")}</p>
-
-   <p>
-   👥 ${count===null?"Indisponible":count+"/50"}
-   <br>
-   🎤 ${speakers}/12 intervenants
-   </p>
-
-   <button>
-   ❤️ Rejoindre ce salon
-   </button>
-
-  `;
-
-  div.querySelector("button").onclick=()=>
-   joinRoom(room.id);
-
-  container.appendChild(div);
-
- }
-
-}
-
-
-async function joinRoom(roomId){
-
- if(!currentUser){
-
-  alert("Connecte-toi pour rejoindre.");
-
-  return;
- }
-
- if(actionBusy)return;
-
- actionBusy=true;
-
- try{
-
-  const {data:room,error:roomError}=await db
-  .from("live_rooms")
-  .select("*")
-  .eq("id",roomId)
-  .eq("is_active",true)
-  .single();
-
-  if(roomError)throw roomError;
-
-  const {data:existing,error:existingError}=await db
-  .from("live_room_participants")
-  .select("*")
-  .eq("room_id",roomId)
-  .eq("user_id",currentUser.id)
-  .maybeSingle();
-
-  if(existingError)throw existingError;
-
-  if(existing){
-
-   myParticipant=existing;
-
-  }else{
-
-   const {count,error:countError}=await db
-   .from("live_room_participants")
-   .select("*",{count:"exact",head:true})
-   .eq("room_id",roomId);
-
-   if(countError)throw countError;
-
-   if(count>=50){
-
-    alert("Ce salon est complet.");
-
+async function checkConnection() {
+  const {data, error} = await db.auth.getSession();
+  if (error) {
+    showMessage("connection", "❌ Connexion Supabase impossible : " + error.message, true);
     return;
-   }
-
-   const {data:created,error:insertError}=await db
-   .from("live_room_participants")
-   .insert({
-
-    room_id:roomId,
-
-    user_id:currentUser.id
-
-   })
-   .select()
-   .single();
-
-   if(insertError)throw insertError;
-
-   myParticipant=created;
-
   }
-
-  activeRoom=room;
-
-  document.getElementById("insideRoom")
-  .classList.remove("hidden");
-
-  await refreshRoom();
-
-  document.getElementById("insideRoom")
-  .scrollIntoView({behavior:"smooth"});
-
-  startRefresh();
-
- }catch(error){
-
-  alert("Impossible de rejoindre : "+error.message);
-
- }finally{
-
-  actionBusy=false;
-
- }
-
+  currentUser = data.session ? data.session.user : null;
+  el("createCard").classList.toggle("hidden", !currentUser);
+  el("connection").textContent = currentUser
+    ? "✅ Connecté à LoveWorld. Tu peux créer ou rejoindre un salon."
+    : "⚠️ Tu n'es pas connecté. Connecte-toi pour créer ou rejoindre un salon.";
+  await loadRooms();
 }
 
+async function createRoom() {
+  if (!currentUser) {
+    alert("Connecte-toi d'abord.");
+    return;
+  }
+  const name = el("roomName").value.trim();
+  const description = el("roomDescription").value.trim();
+  const type = el("roomType").value;
+  if (!name) {
+    alert("Donne un nom à ton salon.");
+    el("roomName").focus();
+    return;
+  }
 
-async function refreshRoom(){
+  const button = el("createButton");
+  button.disabled = true;
+  button.textContent = "Création en cours...";
+  const {data, error} = await db.from("live_rooms").insert({
+    name,
+    description,
+    room_type:type,
+    max_participants:50,
+    max_speakers:12,
+    creator_id:currentUser.id,
+    is_active:true
+  }).select().single();
 
- if(!activeRoom || !currentUser)return;
+  button.disabled = false;
+  button.textContent = "❤️ Créer mon salon";
 
- const {data:members,error}=await db
- .from("live_room_participants")
- .select("*")
- .eq("room_id",activeRoom.id)
- .order("joined_at",{ascending:true});
+  if (error) {
+    showMessage("createMessage", "❌ Création impossible : " + error.message, true);
+    return;
+  }
+  el("roomName").value = "";
+  el("roomDescription").value = "";
+  showMessage("createMessage", "✅ Salon créé. Ouverture du salon...");
+  await loadRooms();
+  await joinRoom(data.id);
+}
 
- if(error){
+async function loadRooms() {
+  const container = el("rooms");
+  container.textContent = "Chargement des salons...";
+  const {data, error} = await db.from("live_rooms")
+    .select("*").eq("is_active", true).order("created_at", {ascending:false});
 
-  message("participants","Erreur : "+error.message);
+  if (error) {
+    container.textContent = "Erreur de chargement : " + error.message;
+    return;
+  }
+  if (!data || data.length === 0) {
+    container.textContent = "❤️ Aucun salon disponible pour le moment.";
+    return;
+  }
 
-  return;
- }
+  container.innerHTML = "";
+  for (const room of data) {
+    const {data:members, error:memberError} = await db.from("live_room_participants")
+      .select("role").eq("room_id", room.id);
+    const count = memberError ? null : (members || []).length;
+    const speakers = memberError ? null : (members || []).filter(p =>
+      ["speaker","creator","moderator"].includes(p.role)).length;
 
- const list=members||[];
+    const box = document.createElement("div");
+    box.className = "room";
+    const title = document.createElement("h3");
+    title.textContent = (room.room_type === "video" ? "🎥 " : "🎙️ ") + room.name;
+    const desc = document.createElement("p");
+    desc.textContent = room.description || "Aucune description.";
+    const stats = document.createElement("p");
+    stats.textContent = "👥 " + (count === null ? "Nombre indisponible" : count + "/50 participants")
+      + " | 🎤 " + (speakers === null ? "?" : speakers) + "/12 intervenants";
+    const join = document.createElement("button");
+    join.type = "button";
+    join.textContent = "❤️ Rejoindre ce salon";
+    join.addEventListener("click", () => joinRoom(room.id));
+    box.append(title, desc, stats, join);
+    container.appendChild(box);
+  }
+}
 
- myParticipant=list.find(p=>
-  p.user_id===currentUser.id
- );
+async function joinRoom(roomId) {
+  if (!currentUser) {
+    alert("Connecte-toi pour rejoindre un salon.");
+    return;
+  }
+  if (actionBusy) return;
+  actionBusy = true;
 
- if(!myParticipant){
+  try {
+    const {data:room, error:roomError} = await db.from("live_rooms")
+      .select("*").eq("id", roomId).eq("is_active", true).single();
+    if (roomError) throw roomError;
 
+    const {data:existing, error:existingError} = await db.from("live_room_participants")
+      .select("*").eq("room_id", roomId).eq("user_id", currentUser.id).maybeSingle();
+    if (existingError) throw existingError;
+
+    if (existing) {
+      myParticipant = existing;
+    } else {
+      const {count, error:countError} = await db.from("live_room_participants")
+        .select("*", {count:"exact", head:true}).eq("room_id", roomId);
+      if (countError) throw countError;
+      if (count !== null && count >= 50) {
+        alert("Ce salon est complet.");
+        return;
+      }
+      const {data:created, error:insertError} = await db.from("live_room_participants")
+        .insert({room_id:roomId, user_id:currentUser.id}).select().single();
+      if (insertError) throw insertError;
+      myParticipant = created;
+    }
+
+    activeRoom = room;
+    el("insideRoom").classList.remove("hidden");
+    await refreshRoom();
+    el("insideRoom").scrollIntoView({behavior:"smooth"});
+    startRefresh();
+  } catch (error) {
+    alert("Impossible de rejoindre le salon : " + error.message);
+  } finally {
+    actionBusy = false;
+  }
+}
+
+async function refreshRoom() {
+  if (!activeRoom || !currentUser) return;
+  const {data:members, error} = await db.from("live_room_participants")
+    .select("*").eq("room_id", activeRoom.id);
+  if (error) {
+    el("participants").textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  const list = members || [];
+  myParticipant = list.find(p => p.user_id === currentUser.id);
+  if (!myParticipant) {
+    stopRefresh();
+    activeRoom = null;
+    el("insideRoom").classList.add("hidden");
+    alert("Tu ne fais plus partie de ce salon.");
+    return;
+  }
+
+  const speakers = list.filter(p =>
+    ["speaker","creator","moderator"].includes(p.role));
+  el("participantStats").textContent =
+    "👥 " + list.length + "/50 participants | 🎤 " + speakers.length + "/12 intervenants";
+
+  el("currentRoom").textContent =
+    (activeRoom.room_type === "video" ? "🎥 " : "🎙️ ") + activeRoom.name
+    + (activeRoom.description ? " — " + activeRoom.description : "");
+
+  renderParticipants(list);
+  el("speakerInfo").textContent =
+    myParticipant.hand_raised
+      ? "✋ Ta demande de parole est signalée dans ton profil de participant."
+      : "La demande de parole et l'acceptation des intervenants seront activées après vérification des autorisations et fonctions Supabase. Aucun appel SQL non vérifié n'est envoyé.";
+}
+
+function renderParticipants(list) {
+  const container = el("participants");
+  container.innerHTML = "";
+  if (!list.length) {
+    container.textContent = "Aucun participant.";
+    return;
+  }
+  list.forEach(p => {
+    const box = document.createElement("div");
+    box.className = "participant";
+    let role = "👂 Auditeur";
+    if (p.user_id === activeRoom.creator_id) role = "👑 Créateur";
+    else if (p.role === "moderator") role = "🛡️ Modérateur";
+    else if (p.role === "speaker") role = "🎤 Intervenant";
+    else if (p.role === "creator") role = "👑 Créateur";
+    const heading = document.createElement("h3");
+    heading.textContent = role;
+    const member = document.createElement("p");
+    member.textContent = "Membre : " + String(p.user_id).slice(0,8) + "...";
+    box.append(heading, member);
+    if (p.hand_raised) {
+      const badge = document.createElement("span");
+      badge.className = "badge";
+      badge.textContent = "✋ Demande de parole";
+      box.appendChild(badge);
+    }
+    const mic = document.createElement("span");
+    mic.className = "badge";
+    mic.textContent = p.microphone_enabled ? "🎙️ Micro activé" : "🔇 Micro désactivé";
+    box.appendChild(mic);
+    if (p.camera_enabled) {
+      const camera = document.createElement("span");
+      camera.className = "badge";
+      camera.textContent = "📹 Caméra activée";
+      box.appendChild(camera);
+    }
+    container.appendChild(box);
+  });
+}
+
+async function leaveRoom() {
+  if (!activeRoom || !currentUser) return;
   stopRefresh();
-
-  activeRoom=null;
-
-  document.getElementById("insideRoom")
-  .classList.add("hidden");
-
-  alert("Tu ne fais plus partie de ce salon.");
-
-  return;
- }
-
- const speakers=list.filter(p=>
-  p.role==="speaker" ||
-  p.role==="creator" ||
-  p.role==="moderator"
- );
-
- const pending=list.filter(p=>
-  p.hand_raised
- );
-
- document.getElementById("participantStats").textContent=
- "👥 "+list.length+"/50 participants | 🎤 "+
- speakers.length+"/12 intervenants";
-
- renderParticipants(list);
-
- renderRequestArea();
-
- renderPendingRequests(pending);
-
- renderControls();
-
-}
-
-
-function renderParticipants(list){
-
- const container=document.getElementById("participants");
-
- container.innerHTML="";
-
- if(!list.length){
-
-  container.textContent="Aucun participant.";
-
-  return;
- }
-
- list.forEach(p=>{
-
-  const div=document.createElement("div");
-
-  div.className="participant";
-
-  let role="👂 Auditeur";
-
-  if(p.user_id===activeRoom.creator_id){
-
-   role="👑 Créateur";
-
-  }else if(p.role==="moderator"){
-
-   role="🛡️ Modérateur";
-
-  }else if(p.role==="speaker"){
-
-   role="🎤 Intervenant";
-
+  const roomId = activeRoom.id;
+  const {error} = await db.from("live_room_participants").delete()
+    .eq("room_id", roomId).eq("user_id", currentUser.id);
+  if (error) {
+    alert("Impossible de quitter le salon : " + error.message);
+    startRefresh();
+    return;
   }
-
-  div.innerHTML=`
-
-   <h3>${role}</h3>
-
-   <p>
-   Membre : ${escapeHTML(p.user_id.slice(0,8))}...
-   </p>
-
-   ${p.hand_raised
-    ?'<span class="badge">✋ Demande de parole</span>'
-    :''}
-
-   ${p.microphone_enabled
-    ?'<span class="badge">🎙️ Micro activé</span>'
-    :'<span class="badge">🔇 Micro désactivé</span>'}
-
-   ${p.camera_enabled
-    ?'<span class="badge">📹 Caméra activée</span>'
-    :''}
-
-  `;
-
-  container.appendChild(div);
-
- });
-
+  activeRoom = null;
+  myParticipant = null;
+  el("insideRoom").classList.add("hidden");
+  await loadRooms();
 }
 
-
-function renderRequestArea(){
-
- const container=document.getElementById("speakerRequestArea");
-
- container.innerHTML="";
-
- if(myParticipant.role==="listener"){
-
-  const button=document.createElement("button");
-
-  button.textContent=myParticipant.hand_raised
-  ?"✋ Demande de parole envoyée"
-  :"✋ Demander la parole";
-
-  button.disabled=myParticipant.hand_raised;
-
-  button.onclick=requestToSpeak;
-
-  container.appendChild(button);
-
- }
-
+function startRefresh() {
+  stopRefresh();
+  refreshTimer = setInterval(() => {
+    if (activeRoom) refreshRoom();
+  }, 5000);
+}
+function stopRefresh() {
+  if (refreshTimer) {
+    clearInterval(refreshTimer);
+    refreshTimer = null;
+  }
 }
 
-
-async function requestToSpeak(){
-
- if(!activeRoom)return;
-
- const {data,error}=await db.rpc(
- "live_request_to_speak",
- {
-  p_room_id:activeRoom.id
- }
- );
-
- if(error){
-
-  alert("Erreur : "+error.message);
-
-  return;
- }
-
- alert(data || "Demande envoyée !");
-
- await refreshRoom();
-
-}
-
-
-function renderPendingRequests(pending){
-
- const container=document.getElementById("pendingRequestsArea");
-
- container.innerHTML="";
-
- const isManager=
- currentUser.id===activeRoom.creator_id ||
- myParticipant.role==="moderator";
-
- if(!isManager)return;
-
- const title=document.createElement("h2");
-
- title.textContent="✋ Demandes de parole";
-
- container.appendChild(title);
-
- if(!pending.length){
-
-  const p=document.createElement("p");
-
-  p.textContent="Aucune demande actuellement.";
-
-  container.appendChild(p);
-
-  return;
- }
-
- pending.forEach(p=>{
-
-  const div=document.createElement("div");
-
-  div.className="participant";
-
-  const label=document.createElement("p");
-
-  label.textContent=
-  "Membre : "+p.user_id.slice(0,8)+"...";
-
-  const actions=document.createElement("div");
-
-  actions.className="actions";
-
-  const accept=document.createElement("button");
-
-  accept.className="green";
-
-  accept.textContent="✅ Accepter";
-
-  accept.onclick=()=>decideRequest(p.user_id,true);
-
-  const reject=document.createElement("button");
-
-  reject.className="red";
-
-  reject.textContent="❌ Refuser";
-
-  reject.onclick=()=>decideRequest(p.user_id,false);
-
-  actions.append(accept,reject);
-
-  div.append(label,actions);
-
-  container.appendChild(div);
-
- });
-
-}
-
-
-async function decideRequest(userId,accept){
-
- if(!activeRoom)return;
-
- const {data,error}=await db.rpc(
- "live_decide_speaker_request",
- {
-  p_room_id:activeRoom.id,
-  p_user_id:userId,
-  p_accept:accept
- }
- );
-
- if(error){
-
-  alert("Erreur : "+error.message);
-
-  return;
- }
-
- alert(data || (accept
- ?"Intervenant accepté."
- :"Demande refusée."));
-
- await refreshRoom();
-
-}
-
-
-function renderControls(){
-
- const container=document.getElementById("myControls");
-
- container.innerHTML="";
-
- const title=document.createElement("h2");
-
- title.textContent="🎛️ Mes commandes";
-
- container.appendChild(title);
-
- if(myParticipant.role==="speaker" ||
- myParticipant.role==="creator" ||
- myParticipant.role==="moderator"){
-
-  const info=document.createElement("div");
-
-  info.className="info";
-
-  info.textContent=
-  "Tu as le statut d'intervenant. Les commandes audio/vidéo réelles seront activées avec LiveKit.";
-
-  container.appendChild(info);
-
- }
-
- const mic=document.createElement("button");
-
- mic.className="secondary";
-
- mic.textContent="🎤 "+(
- myParticipant.microphone_enabled
- ?"Micro activé"
- :"Micro désactivé"
- );
-
- mic.onclick=()=>{
-
-  alert("Le contrôle réel du micro sera connecté avec LiveKit.");
-
- };
-
- container.appendChild(mic);
-
- if(activeRoom.room_type==="video"){
-
-  const camera=document.createElement("button");
-
-  camera.className="secondary";
-
-  camera.textContent="📹 Caméra";
-
-  camera.onclick=()=>{
-
-   alert("Le contrôle réel de la caméra sera connecté avec LiveKit.");
-
-  };
-
-  container.appendChild(camera);
-
- }
-
-}
-
-
-function startRefresh(){
-
- stopRefresh();
-
- refreshTimer=setInterval(()=>{
-
-  if(activeRoom)refreshRoom();
-
- },5000);
-
-}
-
-
-function stopRefresh(){
-
- if(refreshTimer){
-
-  clearInterval(refreshTimer);
-
-  refreshTimer=null;
-
- }
-
-}
-
-
-async function leaveRoom(){
-
- if(!activeRoom || !currentUser)return;
-
- stopRefresh();
-
- const roomId=activeRoom.id;
-
- const {error}=await db
- .from("live_room_participants")
- .delete()
- .eq("room_id",roomId)
- .eq("user_id",currentUser.id);
-
- if(error){
-
-  alert("Erreur : "+error.message);
-
-  startRefresh();
-
-  return;
- }
-
- activeRoom=null;
-
- myParticipant=null;
-
- document.getElementById("insideRoom")
- .classList.add("hidden");
-
- await loadRooms();
-
-}
-
-
-db.auth.onAuthStateChange((event,session)=>{
-
- currentUser=session?.user || null;
-
- if(event==="SIGNED_IN" || event==="SIGNED_OUT"){
-
-  setTimeout(checkConnection,0);
-
- }
-
+el("createButton").addEventListener("click", createRoom);
+el("refreshButton").addEventListener("click", loadRooms);
+el("leaveButton").addEventListener("click", leaveRoom);
+
+db.auth.onAuthStateChange((event, session) => {
+  currentUser = session ? session.user : null;
+  if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
+    setTimeout(checkConnection, 0);
+  }
 });
-
 
 checkConnection();
-
 </script>
-
 </body>
 </html>
